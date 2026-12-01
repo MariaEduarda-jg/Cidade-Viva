@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
   id: d1_motorista
   npc: 3
-  objetivo: Entre no Cruzamento Central e ajude o guarda Beto.
+  objetivo: Entre na Central de Sinais e ajude o guarda Beto.
   falas:
   - "Ol\xE1! Os sem\xE1foros da cidade voltaram a ligar."
   - "Mas antes de liberar o tr\xE2nsito, eles precisam ser testados."
-  - Me ajuda a dirigir o carrinho de teste pelo bairro? Entre no cruzamento!
+  - Me ajuda a dirigir o carrinho de teste pelo bairro? Entre na Central de Sinais!
   agradecimento: "Tudo testado! O primeiro sem\xE1foro j\xE1 est\xE1 de p\xE9 no cruzamento."
   cena: Minigame_Sinais
   modo: 0

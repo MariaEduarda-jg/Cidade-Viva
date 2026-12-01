@@ -41,9 +41,9 @@ namespace CidadeViva.EditorArte
         [MenuItem("Cidade Viva/Teste/Caos do Hub/Obras da Cidade/0%")] static void Obras0() { SimularCaos("Obras da Cidade", 0f); }
         [MenuItem("Cidade Viva/Teste/Caos do Hub/Obras da Cidade/50%")] static void Obras50() { SimularCaos("Obras da Cidade", .5f); }
         [MenuItem("Cidade Viva/Teste/Caos do Hub/Obras da Cidade/100%")] static void Obras100() { SimularCaos("Obras da Cidade", 1f); }
-        [MenuItem("Cidade Viva/Teste/Caos do Hub/Cruzamento Central/0%")] static void Cruzamento0() { SimularCaos("Cruzamento Central", 0f); }
-        [MenuItem("Cidade Viva/Teste/Caos do Hub/Cruzamento Central/50%")] static void Cruzamento50() { SimularCaos("Cruzamento Central", .5f); }
-        [MenuItem("Cidade Viva/Teste/Caos do Hub/Cruzamento Central/100%")] static void Cruzamento100() { SimularCaos("Cruzamento Central", 1f); }
+        [MenuItem("Cidade Viva/Teste/Caos do Hub/Central de Sinais/0%")] static void Cruzamento0() { SimularCaos("Central de Sinais", 0f); }
+        [MenuItem("Cidade Viva/Teste/Caos do Hub/Central de Sinais/50%")] static void Cruzamento50() { SimularCaos("Central de Sinais", .5f); }
+        [MenuItem("Cidade Viva/Teste/Caos do Hub/Central de Sinais/100%")] static void Cruzamento100() { SimularCaos("Central de Sinais", 1f); }
         [MenuItem("Cidade Viva/Teste/Caos do Hub/Rua Viva/0%")] static void RuaViva0() { SimularCaos("Rua Viva", 0f); }
         [MenuItem("Cidade Viva/Teste/Caos do Hub/Rua Viva/50%")] static void RuaViva50() { SimularCaos("Rua Viva", .5f); }
         [MenuItem("Cidade Viva/Teste/Caos do Hub/Rua Viva/100%")] static void RuaViva100() { SimularCaos("Rua Viva", 1f); }

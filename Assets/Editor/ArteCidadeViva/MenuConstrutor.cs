@@ -228,7 +228,8 @@ namespace CidadeViva.EditorArte
             TelaCodigo(canvas.transform, menu, icones);
             TelaVisitante(canvas.transform, menu);
             TelaCreditos(canvas.transform, menu);
-            foreach (var tela in new[] { menu.telaLista, menu.telaNome, menu.telaAvatar, menu.telaCodigo, menu.telaVisitante, menu.telaCreditos })
+            TelaMaisJogos(canvas.transform, menu);
+            foreach (var tela in new[] { menu.telaLista, menu.telaNome, menu.telaAvatar, menu.telaCodigo, menu.telaVisitante, menu.telaCreditos, menu.telaMaisJogos })
                 tela.SetActive(false);
 
             OtimizacaoWebGL.TirarSombraDosPequenos();
@@ -311,6 +312,24 @@ namespace CidadeViva.EditorArte
             var abertura = Botao("Botao_Ver_Abertura", tela, "Ver abertura", "Branco", new Vector2(-440, -75), new Vector2(300, 96), 38);
             TravessiaConstrutor.Ancorar(abertura, new Vector2(1, 1));
             UnityEventTools.AddPersistentListener(abertura.onClick, menu.VerAbertura);
+            // "Mais jogos" (2026-11-30): Travessia Segura e Corre, Correndo! saíram do Hub e ficam aqui.
+            var maisJogos = Botao("Botao_Mais_Jogos", tela, "Mais jogos", "Rosa", new Vector2(-765, -75), new Vector2(300, 96), 38);
+            TravessiaConstrutor.Ancorar(maisJogos, new Vector2(1, 1));
+            UnityEventTools.AddPersistentListener(maisJogos.onClick, menu.AbrirMaisJogos);
+        }
+
+        // "Mais jogos": os dois jogos extras, cada um num botão grande com uma frase curta.
+        static void TelaMaisJogos(Transform canvas, MenuInicial menu)
+        {
+            var tela = Tela("Tela_Mais_Jogos", canvas);
+            menu.telaMaisJogos = tela.gameObject;
+            var cartao = Cartao(tela, menu, "Mais jogos", out _);
+            var travessia = Botao("Botao_Jogar_Travessia", cartao, "Travessia Segura", "Petroleo_Claro", new Vector2(-370, -20), new Vector2(620, 420), 60, S("ui_pedestre_siga"));
+            var corre = Botao("Botao_Jogar_Corre", cartao, "Corre, Correndo!", "Laranja", new Vector2(370, -20), new Vector2(620, 420), 60, S("ui_escudo"));
+            Texto("Frase_Travessia", cartao, "Atravesse a rua com segurança.", 34, C("Grafite"), new Vector2(-370, -290), new Vector2(600, 60), FontStyle.Normal);
+            Texto("Frase_Corre", cartao, "Corra pela rua e desvie dos buracos.", 34, C("Grafite"), new Vector2(370, -290), new Vector2(600, 60), FontStyle.Normal);
+            UnityEventTools.AddPersistentListener(travessia.onClick, menu.JogarTravessia);
+            UnityEventTools.AddPersistentListener(corre.onClick, menu.JogarCorre);
         }
 
         // Créditos: texto gerado do Assets/Art/CREDITOS.md (CreditosConstrutor), numa lista que rola.
@@ -503,36 +522,46 @@ namespace CidadeViva.EditorArte
             // Sem navegação por teclado: as setas e o espaço são do jogador, não podem acionar o botão.
             NovoEventSystem(false);
 
-            var cartao = Imagem("Painel_Do_Perfil", canvas.transform, arredondado, C("Branco", .92f), new Vector2(300, -105), new Vector2(560, 170), true);
+            // Perfil (2026-11-30): só o ícone do bichinho no canto de cima à esquerda; tocar abre o balão com o nome
+            // e "Trocar de perfil".
+            var cartao = Imagem("Painel_Do_Perfil", canvas.transform, circulo, C("Branco", .95f), new Vector2(80, -78), new Vector2(116, 116), true);
             var rt = (RectTransform)cartao.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
-            Imagem("Avatar_Fundo", cartao.transform, circulo, C("Vidro"), new Vector2(-195, 0), new Vector2(140, 140));
-            var avatar = Imagem("Avatar", cartao.transform, icones.avatares[0], Color.white, new Vector2(-195, 0), new Vector2(118, 118));
-            var nomeDoPerfil = Texto("Nome", cartao.transform, "Nome", 44, C("Petroleo_Escuro"), new Vector2(75, 42), new Vector2(380, 60));
-            nomeDoPerfil.resizeTextForBestFit = true; nomeDoPerfil.resizeTextMinSize = 26; nomeDoPerfil.resizeTextMaxSize = 44;
-            var trocar = Botao("Botao_Trocar_De_Perfil", cartao.transform, "Trocar de perfil", "Petroleo", new Vector2(75, -38), new Vector2(360, 72), 32);
+            var botaoDoIcone = cartao.gameObject.AddComponent<Button>();
+            botaoDoIcone.targetGraphic = cartao;
+            botaoDoIcone.navigation = new Navigation { mode = Navigation.Mode.None };
+            Imagem("Avatar_Fundo", cartao.transform, circulo, C("Vidro"), Vector2.zero, new Vector2(100, 100));
+            var avatar = Imagem("Avatar", cartao.transform, icones.avatares[0], Color.white, Vector2.zero, new Vector2(84, 84));
+            var balao = Imagem("Balao_Do_Perfil", cartao.transform, arredondado, C("Branco", .96f), new Vector2(270, -30), new Vector2(400, 150), true);
+            var nomeDoPerfil = Texto("Nome", balao.transform, "Nome", 40, C("Petroleo_Escuro"), new Vector2(0, 36), new Vector2(370, 56));
+            nomeDoPerfil.resizeTextForBestFit = true; nomeDoPerfil.resizeTextMinSize = 26; nomeDoPerfil.resizeTextMaxSize = 40;
+            var trocar = Botao("Botao_Trocar_De_Perfil", balao.transform, "Trocar de perfil", "Petroleo", new Vector2(0, -32), new Vector2(340, 68), 30);
 
-            var aviso = Imagem("Aviso_Visitante", canvas.transform, arredondado, C("Mostarda_Clara", .95f), new Vector2(300, -240), new Vector2(560, 76));
+            // Aviso do Visitante: aparece uma vez, por alguns segundos, embaixo do ícone (PainelDoPerfil).
+            var aviso = Imagem("Aviso_Visitante", canvas.transform, arredondado, C("Mostarda_Clara", .95f), new Vector2(330, -78), new Vector2(480, 70));
             var rtAviso = (RectTransform)aviso.transform;
             rtAviso.anchorMin = rtAviso.anchorMax = new Vector2(0, 1);
-            Imagem("Icone", aviso.transform, S("ui_aviso"), Color.white, new Vector2(-240, 0), new Vector2(56, 56));
-            Texto("Texto", aviso.transform, "Seu progresso não será guardado", 28, C("Grafite"), new Vector2(28, 0), new Vector2(480, 60));
+            Imagem("Icone", aviso.transform, S("ui_aviso"), Color.white, new Vector2(-205, 0), new Vector2(50, 50));
+            Texto("Texto", aviso.transform, "Seu progresso não será guardado", 26, C("Grafite"), new Vector2(25, 0), new Vector2(420, 56));
 
             var painel = cartao.gameObject.AddComponent<PainelDoPerfil>();
             painel.icones = icones;
             painel.avatar = avatar;
             painel.nome = nomeDoPerfil;
+            painel.balao = balao.gameObject;
+            painel.botaoDoIcone = botaoDoIcone;
             painel.avisoDoVisitante = aviso.gameObject;
             UnityEventTools.AddPersistentListener(trocar.onClick, painel.TrocarDePerfil);
 
             // Botão "Álbum", fixo no canto de cima à direita: abre o Álbum Glotrânsito.
-            var album = Botao("Botao_Album", canvas.transform, "Álbum", "Mostarda", new Vector2(-210, -110), new Vector2(340, 150), 64);
+            // Coluna de botões menores à direita (2026-11-30): Álbum, moedas e Loja.
+            var album = Botao("Botao_Album", canvas.transform, "Álbum", "Mostarda", new Vector2(-118, -78), new Vector2(200, 112), 40);
             var rtAlbum = (RectTransform)album.transform;
             rtAlbum.anchorMin = rtAlbum.anchorMax = new Vector2(1, 1);
             ((RectTransform)album.transform.Find("Frente/Texto")).anchoredPosition = new Vector2(0, 16);
-            var contador = Imagem("Contador", album.transform.Find("Frente"), arredondado, C("Petroleo"), new Vector2(0, -44), new Vector2(150, 50));
+            var contador = Imagem("Contador", album.transform.Find("Frente"), arredondado, C("Petroleo"), new Vector2(0, -30), new Vector2(110, 38));
             var botaoDoAlbum = album.gameObject.AddComponent<BotaoDoAlbum>();
-            botaoDoAlbum.contador = Texto("Texto", contador.transform, "0/38", 34, C("Branco"), Vector2.zero, new Vector2(140, 46));
+            botaoDoAlbum.contador = Texto("Texto", contador.transform, "0/38", 26, C("Branco"), Vector2.zero, new Vector2(104, 36));
             UnityEventTools.AddPersistentListener(album.onClick, botaoDoAlbum.Abrir);
 
             // Moedas e loja (versão final), embaixo do Álbum.

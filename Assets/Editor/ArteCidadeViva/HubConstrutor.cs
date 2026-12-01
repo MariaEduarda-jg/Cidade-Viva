@@ -24,8 +24,8 @@ namespace CidadeViva.EditorArte
         const string CaminhoDaCena = "Assets/Scenes/Hub.unity";
         const string PastaCinza = "Assets/Art/Texturas_Paleta/Cinza";
 
-        // Onde o jogador começa e volta dos extras: no meio da superquadra.
-        public static readonly Vector3 Inicio = new Vector3(50f, 1f, -3f);
+        // Onde o jogador começa e volta dos extras: na praça do meio da superquadra (a mãe fica nela também).
+        public static readonly Vector3 Inicio = new Vector3(59.8f, 1f, .4f);
 
         [MenuItem("Cidade Viva/Hub/Reconstruir a cidade do Hub")]
         public static void ReconstruirPeloMenu()
@@ -72,7 +72,7 @@ namespace CidadeViva.EditorArte
 
             Jogador();
             MenuConstrutor.PainelDoHub();
-            MapaDoHubConstrutor.Interface(MapaDoHubConstrutor.Desenhar(), LugaresDoMapa);
+            MapaDoHubConstrutor.Interface(MapaDoHubConstrutor.Desenhar(), MapaDoHubConstrutor.DesenharDetalhe(), LugaresDoMapa);
             CampanhaConstrutor.NoHub();
             OtimizacaoWebGL.TirarSombraDosPequenos();
             Colisores();
@@ -91,11 +91,9 @@ namespace CidadeViva.EditorArte
         static readonly MapaDoHubConstrutor.LugarDoMapa[] LugaresDoMapa =
         {
             new MapaDoHubConstrutor.LugarDoMapa { nome = "Oficina", objeto = "Area_Oficina", cor = "Laranja" },
-            new MapaDoHubConstrutor.LugarDoMapa { nome = "Obras da Cidade", objeto = "Area_ObrasDaCidade", cor = "Mostarda" },
-            new MapaDoHubConstrutor.LugarDoMapa { nome = "Cruzamento Central", objeto = "Area_CruzamentoCentral", cor = "Vermelho" },
-            new MapaDoHubConstrutor.LugarDoMapa { nome = "Rua Viva", objeto = "Area_RuaViva", cor = "Rosa" },
-            new MapaDoHubConstrutor.LugarDoMapa { nome = "Travessia Segura", objeto = "Area_TravessiaSegura", cor = "Petroleo_Claro" },
-            new MapaDoHubConstrutor.LugarDoMapa { nome = "Corre, Correndo!", objeto = "Area_CorreCorrendo", cor = "Laranja" },
+            new MapaDoHubConstrutor.LugarDoMapa { nome = "Obras da Cidade", objeto = "Area_ObrasDaCidade", cor = "Azul" },
+            new MapaDoHubConstrutor.LugarDoMapa { nome = "Central de Sinais", objeto = "Area_CruzamentoCentral", cor = "Mostarda" },
+            new MapaDoHubConstrutor.LugarDoMapa { nome = "Rua Viva", objeto = "Area_RuaViva", cor = "Verde_Vivo" },
         };
 
         // A criança não atravessa prédios, árvores, carros, objetos e pessoas (2026-11-22). O jogador tem
@@ -205,6 +203,8 @@ namespace CidadeViva.EditorArte
         static readonly string[] AreasQueSairam =
         {
             "Area_OndeEuVou", "Area_ReciclaComigo", "Area_PedalSeguro", "Area_SobeSobe", "Area_SemaforoMagico", "Area_OlhoVivo", "Area_GuardaOSinal",
+            // 2026-11-30: os dois extras saíram do Hub e abrem pelo "Mais jogos" do menu inicial (as cenas continuam no build).
+            "Area_TravessiaSegura", "Area_CorreCorrendo",
         };
 
         // Cenas que saem do Build Settings na versão final (os arquivos ficam no projeto).
@@ -225,12 +225,11 @@ namespace CidadeViva.EditorArte
             EditorBuildSettings.scenes = lista.ToArray();
         }
 
-        // Os dois extras, na superquadra: a Travessia na faixa de pedestre da entrequadra (perto do comércio)
-        // e o Corre, Correndo! no gramado entre o bloco do norte e o lago.
+        // Os dois extras ficam juntos no quarto sudeste da quadra, perto do parquinho e da placa "Extras",
+        // fora das calçadas principais (o cenário de cada um fica ao sul do marcador).
         static readonly (string objeto, System.Action<Transform, Transform, Transform> montar, string cor, Vector3 centro, float giro, float zDoLetreiro)[] Extras =
         {
-            ("Area_TravessiaSegura", TravessiaSegura, "Petroleo_Claro", new Vector3(60f, .5f, -29.5f), 180f, 8.2f),
-            ("Area_CorreCorrendo", CorreCorrendo, "Laranja", new Vector3(74f, .5f, 6f), 0f, 6.15f),
+            // Vazio desde 2026-11-30: Travessia Segura e Corre, Correndo! abrem pelo "Mais jogos" do menu inicial.
         };
 
         // Cada extra tem três grupos, todos com o chão em y = 0:
@@ -413,16 +412,16 @@ namespace CidadeViva.EditorArte
         static readonly AreaDeVerbetes[] AreasDeVerbetes =
         {
             new AreaDeVerbetes { objeto = "Area_Oficina", nome = "Oficina", areaName = "Oficina de Veículos", cena = "Minigame_Oficina",
-                grupos = new[] { GrupoDeVerbete.Veiculos }, centro = new Vector3(40f, .5f, -38.5f), giro = 180f, marcador = "Laranja",
+                grupos = new[] { GrupoDeVerbete.Veiculos }, centro = new Vector3(62f, .5f, -26.5f), giro = 180f, marcador = "Laranja",
                 zDoLetreiro = 3f, luz = new Vector3(0, 4f, 7f), montar = Oficina },
             new AreaDeVerbetes { objeto = "Area_ObrasDaCidade", nome = "Obras da Cidade", areaName = ObrasConstrutor.NomeDaArea, cena = ObrasConstrutor.NomeDaCena,
-                grupos = new[] { GrupoDeVerbete.ViasEEstruturas }, centro = new Vector3(81.5f, .5f, -6f), giro = 90f, marcador = "Mostarda",
+                grupos = new[] { GrupoDeVerbete.ViasEEstruturas }, centro = new Vector3(94f, .5f, 3f), giro = 90f, marcador = "Azul",
                 zDoLetreiro = 3.6f, luz = new Vector3(0, 7f, 7f), montar = ObrasDaCidade },
-            new AreaDeVerbetes { objeto = "Area_CruzamentoCentral", nome = "Cruzamento Central", areaName = "Cruzamento Central", cena = SinaisConstrutor.NomeDaCena,
-                grupos = new[] { GrupoDeVerbete.Sinais }, centro = new Vector3(30.5f, .5f, -5.5f), giro = -90f, marcador = "Vermelho",
+            new AreaDeVerbetes { objeto = "Area_CruzamentoCentral", nome = "Central de Sinais", areaName = "Central de Sinais", cena = SinaisConstrutor.NomeDaCena,
+                grupos = new[] { GrupoDeVerbete.Sinais }, centro = new Vector3(32f, .5f, -1.5f), giro = -90f, marcador = "Mostarda",
                 zDoLetreiro = 3.6f, luz = new Vector3(0, 7f, 8f), montar = CruzamentoCentral },
             new AreaDeVerbetes { objeto = "Area_RuaViva", nome = "Rua Viva", areaName = RuaVivaCarroConstrutor.NomeDaArea, cena = RuaVivaCarroConstrutor.NomeDaCena,
-                grupos = new[] { GrupoDeVerbete.PessoasESeguranca, GrupoDeVerbete.Situacao }, centro = new Vector3(30.5f, .5f, 16f), giro = -90f, marcador = "Rosa",
+                grupos = new[] { GrupoDeVerbete.PessoasESeguranca, GrupoDeVerbete.Situacao }, centro = new Vector3(32f, .5f, 33f), giro = -90f, marcador = "Verde_Vivo",
                 zDoLetreiro = 3f, luz = new Vector3(0, 6f, 7f), montar = RuaViva },
         };
 
@@ -510,8 +509,9 @@ namespace CidadeViva.EditorArte
         // Posições no espaço da área (girada): +Z = pra onde fica o cenário, -Z = de onde o jogador chega.
         // Um carro andando pro norte do mundo tem giro local = -(giro da área).
 
-        // Oficina (giro 180, cenário ao sul): marcador na varanda do comércio local; a oficina é a loja maior da
-        // fileira, com duas vagas abertas pra varanda (galpão de z = 4 a 12). Atrás do jogador, a rua da entrequadra.
+        // Oficina (giro 180, cenário ao sul): marcador na varanda do comércio local, no fim da calçada laranja; a
+        // oficina é a loja maior da fileira, com duas vagas abertas pra varanda (galpão de z = 4 a 12). Atrás do
+        // jogador (z < -2) ficam o portal e o anel de blocos: nada do cenário vai pra lá.
         static void Oficina(Transform v, Transform[] c, Transform[] o)
         {
             // Não há prefab de galpão: paredes, teto e faixa da fachada são formas da paleta.
@@ -535,19 +535,19 @@ namespace CidadeViva.EditorArte
             P(c[0], "Lixo_Reciclagem/Pilha_De_Lixo", F.V(9f, .1f, 1.2f), 200);
             P(c[0], "Lixo_Reciclagem/Saco_De_Lixo_Preto_1", F.V(-5f, .1f, .8f));
             P(c[0], "Lixo_Reciclagem/Lata_Amassada", F.V(2.5f, .1f, 1.5f), 40, 2.4f);
-            P(c[0], "Lixo_Reciclagem/Garrafa_Pet_Amassada", F.V(-8f, .1f, -1f), 100, 2.2f);
+            P(c[0], "Lixo_Reciclagem/Garrafa_Pet_Amassada", F.V(-8f, .1f, .6f), 100, 2.2f);
 
             P(c[1], "Enchente/Chao_De_Lama", F.V(3.5f, .11f, 6f), 20, .7f);
-            P(c[1], "Enchente/Chao_De_Lama", F.V(-6f, .03f, -4f), 70, .6f);
+            P(c[1], "Enchente/Chao_De_Lama", F.V(-6f, .1f, .9f), 70, .6f);
             P(c[1], "Enchente/Arvore_Seca_1", F.V(-10.6f, .1f, 2.4f), 40, .9f);
             P(c[1], "Enchente/Arbusto_Seco", F.V(10.6f, .1f, 2.2f), 0, .8f);
 
-            Virar(P(c[2], "Carros/Carro_Hatch", F.V(-8f, 1.05f, -4.5f), 60));
+            Tombar(P(c[2], "Props/Placa_Pare", F.V(-10.5f, .3f, 1.4f), 60, 1.1f));
             Virar(P(c[2], "Carros/Moto", F.V(-3f, .47f, 7f), 110), 84);
             Virar(P(c[2], "Carros/Bicicleta_Q1", F.V(5f, .3f, 5.4f), 30), 82);
             P(c[2], "Props/Cone_Caido", F.V(0, .1f, 2.6f), 70);
 
-            P(c[3], "Enchente/Entulho_De_Concreto", F.V(9.6f, .03f, -1.5f), 30, .45f);
+            P(c[3], "Enchente/Entulho_De_Concreto", F.V(9.6f, .1f, .8f), 30, .45f);
             P(c[3], "Enchente/Cavalete_Medio_1", F.V(-2.4f, .12f, 5.6f), 200);
             P(c[3], "Enchente/Cone_Quebrado_2", F.V(-9f, .1f, 1.6f), 50);
             P(c[3], "Enchente/Bloco_Concreto_Lascado_1", F.V(3.4f, .12f, 10.4f), 20);
@@ -559,11 +559,11 @@ namespace CidadeViva.EditorArte
             P(o[2], "Oficina/Pronto_Quadriciclo", F.V(-3.6f, .12f, 7.6f), 160);
             P(o[2], "Oficina/Pronto_Motoneta", F.V(-5.6f, .12f, 6f), 180);
             P(o[2], "Carros/Bicicleta_Q1", F.V(5f, .12f, 5.2f), 180);
-            P(o[2], "Carros/Carro_Hatch", F.V(-8f, .02f, -4.5f), 90);
+            P(o[2], "Props/Placa_Pare", F.V(-10.5f, .1f, 1.4f), 180, 1.1f);
             P(o[3], "Natureza/Passaro", F.V(-4f, 4.85f, 4.1f), 200, 1.6f);
             P(o[3], "Natureza/Passaro", F.V(5f, 4.85f, 4.1f), 150, 1.6f);
             P(o[3], "Props/Cone", F.V(-9f, .1f, 1.6f));
-            P(o[3], "Props/Cone", F.V(9.6f, .1f, -1.5f));
+            P(o[3], "Props/Cone", F.V(9.6f, .1f, .8f));
         }
 
         // Obras (giro 90, cenário a leste): a borda da quadra na beira do lago. A enchente derrubou o píer;
@@ -593,7 +593,7 @@ namespace CidadeViva.EditorArte
             Tombar(P(c[2], "Props/Sinalizador_Obra", F.V(2.6f, .2f, 2.6f), 220));
             P(c[2], "Enchente/Cavalete_Grande_1", F.V(-3f, .02f, 2.2f), 30).transform.Rotate(0, 0, 80);
             P(c[2], "Props/Cone_Caido", F.V(1f, .02f, .6f), 100);
-            Virar(P(c[2], "Carros/Carro_Picape", F.V(-8f, .98f, -2.5f), 20));
+            P(c[2], "Enchente/Cavalete_Grande_1", F.V(-8f, .02f, -1.5f), 20).transform.Rotate(0, 0, 80);
 
             // Pedaços do píer na água: tábuas boiando e estacas tortas.
             P(c[3], "Enchente/Pedacos_De_Rua", F.V(0, .06f, 9f), 90, .7f);
@@ -613,7 +613,7 @@ namespace CidadeViva.EditorArte
             P(o[1], "Natureza/Grama_Alta", F.V(-5f, .03f, 2.6f), 0, 1.3f);
             P(o[2], "Props/Sinalizador_Obra", F.V(4.3f, .05f, 2.6f), 180);
             P(o[2], "Props/Cone", F.V(-4.3f, .05f, 2.6f));
-            P(o[2], "Carros/Carro_Picape", F.V(-8f, .02f, -2.5f));
+            P(o[2], "Enchente/Cavalete_Grande_1", F.V(-8f, .02f, -1.5f), 90);
             // O píer de volta: deck de madeira sobre estacas, guarda-corpo e um mirante na ponta.
             F.Caixa(o[3], "Pier_Deck", "Marrom_Claro", 0, .35f, 11f, 3.2f, .2f, 13f);
             F.Caixa(o[3], "Pier_Mirante", "Marrom_Claro", 0, .35f, 18.5f, 6f, .2f, 3f);
@@ -679,63 +679,64 @@ namespace CidadeViva.EditorArte
             P(o[3], "Natureza/Passaro", F.V(-1.6f, .08f, -3f), 40, 1.6f);
         }
 
-        // Rua Viva (giro -90, cenário a oeste): da calçada da quadra se vê, de perto pra longe: a ciclovia com a
-        // família (z de 3,3 a 5,5), o Eixinho engarrafado no sentido sul (z = 12,5) e o ponto de ônibus do outro
-        // lado (z = 16), com o ônibus parado e os passageiros esperando.
+        // Rua Viva (giro -90, cenário a oeste): no ponto de ônibus do Eixinho, a noroeste da quadra. Da calçada se vê,
+        // de perto pra longe: a ciclovia com a família (z de 3,3 a 5,5), o Eixinho engarrafado no sentido sul (z = 12,5)
+        // e o ponto de ônibus do outro lado (z = 16,3), com o ônibus parado e os passageiros. Atrás do jogador (z < 0)
+        // fica a calçada verde: nada do cenário vai pra lá além do canto da calçada do Eixinho.
         static void RuaViva(Transform v, Transform[] c, Transform[] o)
         {
             P(v, "Personagens/Familia_Pai_Animado", F.V(-3.4f, .06f, 4.4f), 90);
             P(v, "Carros/Bicicleta_Q1", F.V(-2.3f, .06f, 4.4f), -90);
             P(v, "Personagens/Familia_Mae_Animado", F.V(-5f, .06f, 4.2f), 90);
-            P(v, "Personagens/Familia_Filha_Animado", F.V(3f, .08f, 1.6f), 200);
-            P(v, "Personagens/Familia_FilhoMaisNovo_Animado", F.V(4f, .08f, 1.8f), 160);
-            P(v, "Natureza/Cachorro_Caramelo", F.V(4.9f, .08f, 1.2f), 200);
-            P(v, "Props/Banco", F.V(-6f, .05f, -.6f), 180);
+            P(v, "Personagens/Familia_Filha_Animado", F.V(3.2f, .08f, 1.6f), 200);
+            P(v, "Personagens/Familia_FilhoMaisNovo_Animado", F.V(4.2f, .08f, 1.8f), 160);
+            P(v, "Natureza/Cachorro_Caramelo", F.V(5.1f, .08f, 1.2f), 200);
+            P(v, "Props/Banco", F.V(-7f, .08f, 1.6f), 180);
             // Engarrafamento no sentido sul (giro local -90 = sul do mundo), com o ônibus parado no ponto.
             var fila = new (string carro, float x)[]
             {
-                ("Carro_Sedan", -7.5f), ("Carro_Hatch", -2.9f), ("Onibus_Urbano", 4.6f), ("Carro_Van", 12.6f), ("Carro_Taxi", 17.2f),
-                ("Carro_SUV", 21.8f), ("Carro_Compacto_Azul", 26.4f), ("Carro_Picape", 31f), ("Carro_Entregas", 35.6f),
+                ("Carro_Sedan", -13f), ("Carro_Hatch", -8.4f), ("Onibus_Urbano", 0f), ("Carro_Van", 8.6f), ("Carro_Taxi", 13.2f), ("Carro_SUV", 17.8f),
             };
             foreach (var f in fila) P(v, "Carros/" + f.carro, F.V(f.x, .02f, 12.5f), -90);
-            P(v, "Props/Ponto_De_Onibus", F.V(3f, .08f, 16.3f), 180);
-            P(v, "Personagens/Idosa", F.V(2.2f, .08f, 17.2f), 180);
-            P(v, "Personagens/Pedestre_Mulher", F.V(3.8f, .08f, 17.2f), 170);
-            P(v, "Personagens/Mini_Homem_4", F.V(5.6f, .08f, 17f), 190, .9f);
+            P(v, "Carros/Carro_Compacto_Azul", F.V(-17f, .02f, 8.5f), 90);
+            P(v, "Props/Ponto_De_Onibus", F.V(.8f, .08f, 16.3f), 180);
+            P(v, "Personagens/Idosa", F.V(0f, .08f, 17.2f), 180);
+            P(v, "Personagens/Pedestre_Mulher", F.V(1.6f, .08f, 17.2f), 170);
+            P(v, "Personagens/Mini_Homem_4", F.V(3.4f, .08f, 17f), 190, .9f);
 
             P(c[0], "Enchente/Papeis_Espalhados", F.V(-1f, .08f, 4.4f), 20, 1.3f);
-            P(c[0], "Lixo_Reciclagem/Saco_De_Lixo_Preto_1", F.V(6.6f, .08f, .8f));
+            P(c[0], "Lixo_Reciclagem/Saco_De_Lixo_Preto_1", F.V(6.6f, .08f, 1f));
             P(c[0], "Lixo_Reciclagem/Casca_De_Banana", F.V(1.6f, .08f, 4.8f), 0, 2.6f);
-            P(c[0], "Lixo_Reciclagem/Lixeira_Transbordando", F.V(-7.4f, .08f, 1.4f), 180);
+            P(c[0], "Lixo_Reciclagem/Lixeira_Transbordando", F.V(-8.6f, .08f, 1.4f), 180);
             P(c[0], "Lixo_Reciclagem/Embalagem_Batata", F.V(-3f, .05f, -2f), 50, 2.4f);
 
             P(c[1], "Enchente/Chao_De_Lama", F.V(6f, .08f, 4.4f), 40, .5f);
-            P(c[1], "Enchente/Chao_De_Lama", F.V(-5f, .05f, -2.6f), 0, .6f);
-            P(c[1], "Enchente/Arvore_Seca_2", F.V(-7.6f, .05f, -3.6f), 30, .9f);
-            P(c[1], "Enchente/Arbusto_Seco", F.V(7.6f, .05f, -3.6f), 0, .8f);
+            P(c[1], "Enchente/Chao_De_Lama", F.V(-5f, .05f, -3f), 0, .6f);
+            P(c[1], "Enchente/Arvore_Seca_2", F.V(-7.6f, .05f, -4.2f), 30, .9f);
+            P(c[1], "Enchente/Arbusto_Seco", F.V(7.6f, .05f, -3f), 0, .8f);
 
             Tombar(P(c[2], "Props/Placa_Ciclovia", F.V(-7f, .28f, 2.2f), 130, 1.15f));
-            Tombar(P(c[2], "Props/Placa_De_Ponto_De_Onibus", F.V(7.4f, .26f, 16.8f), 215));
+            Tombar(P(c[2], "Props/Placa_De_Ponto_De_Onibus", F.V(5.4f, .26f, 16.8f), 215));
             Virar(P(c[2], "Carros/Bicicleta_Azul", F.V(1f, .3f, 4.4f), 70), 82);
             P(c[2], "Props/Pilarete", F.V(7.8f, .08f, 2.6f)).transform.Rotate(0, 0, 40);
 
             Tombar(P(c[3], "Enchente/Arvore_Seca_3", F.V(-9.5f, .42f, 3.8f), 15, .9f), 82);
             P(c[3], "Enchente/Cavalete_Pequeno_2", F.V(8.4f, .06f, 4.4f), 100);
-            P(c[3], "Enchente/Entulho_De_Concreto", F.V(-7.4f, .08f, 16.8f), 100, .45f);
+            P(c[3], "Enchente/Entulho_De_Concreto", F.V(-6.4f, .08f, 16.8f), 100, .45f);
             P(c[3], "Enchente/Cone_Quebrado_1", F.V(2.2f, .08f, 2.4f), 60);
 
-            P(o[0], "Natureza/Flores", F.V(6.6f, .08f, .8f), 0, 1.4f);
-            P(o[0], "Props/Lixeira_De_Rua", F.V(-7.4f, .08f, 1.4f), 180);
-            P(o[0], "Props/Floreira_De_Madeira", F.V(6f, .05f, -2.4f), 180);
-            P(o[1], "Natureza/Arvore_Comum_1", F.V(-7.6f, .05f, -3.6f), 0, .7f);
-            P(o[1], "Natureza/Arbusto_Frutinhas", F.V(7.6f, .05f, -3.6f), 0, .8f);
+            P(o[0], "Natureza/Flores", F.V(6.6f, .08f, 1f), 0, 1.4f);
+            P(o[0], "Props/Lixeira_De_Rua", F.V(-8.6f, .08f, 1.4f), 180);
+            P(o[0], "Props/Floreira_De_Madeira", F.V(6f, .05f, -3.4f), 180);
+            P(o[1], "Natureza/Arvore_Comum_1", F.V(-7.6f, .05f, -4.2f), 0, .7f);
+            P(o[1], "Natureza/Arbusto_Frutinhas", F.V(7.6f, .05f, -3f), 0, .8f);
             P(o[2], "Props/Placa_Ciclovia", F.V(-7.8f, .08f, 2.6f), 180, 1.15f);
-            P(o[2], "Props/Placa_De_Ponto_De_Onibus", F.V(.4f, .08f, 17f), 180);
+            P(o[2], "Props/Placa_De_Ponto_De_Onibus", F.V(-1.2f, .08f, 17f), 180);
             P(o[2], "Carros/Bicicleta_Azul", F.V(1f, .06f, 4.4f), 90);
             P(o[2], "Props/Pilarete", F.V(7.8f, .08f, 2.6f));
-            P(o[3], "Natureza/Passaro", F.V(-6f, .6f, -.6f), 180, 1.6f);
-            P(o[3], "Natureza/Passaro", F.V(-2f, .08f, 1f), 30, 1.6f);
-            P(o[3], "Props/Vaso_De_Laranjeira", F.V(2.4f, .05f, -3.4f));
+            P(o[3], "Natureza/Passaro", F.V(-7f, .62f, 1.6f), 180, 1.6f);
+            P(o[3], "Natureza/Passaro", F.V(-2f, .08f, 1.2f), 30, 1.6f);
+            P(o[3], "Props/Vaso_De_Laranjeira", F.V(5f, .08f, 1.5f));
         }
 
         // ------------------------------------------------------------------ jogador
@@ -753,7 +754,15 @@ namespace CidadeViva.EditorArte
             var retorno = GameObject.Find("PontoDeRetorno");
             if (retorno != null) retorno.transform.SetPositionAndRotation(Inicio, Quaternion.identity);
             var camera = Object.FindAnyObjectByType<CameraFollow>();
-            if (camera != null) camera.transform.position = Inicio + new Vector3(0, 4f, -6f);
+            // Câmera mais alta e mais afastada, olhando mais de cima (2026-11-30): mostra os caminhos sem uma coisa
+            // cobrir a outra.
+            if (camera != null)
+            {
+                camera.offset = new Vector3(0f, 7.5f, -9f);
+                camera.limitesDaInclinacao = new Vector2(10f, 70f);
+                camera.transform.position = Inicio + camera.offset;
+                EditorUtility.SetDirty(camera);
+            }
             var capsula = jogador.GetComponent<MeshRenderer>();
             if (capsula != null) capsula.enabled = false;
             var visual = P(jogador.transform, "Personagens/Familia_FilhoMaisVelho_Animado", F.V(0, -1f, 0));

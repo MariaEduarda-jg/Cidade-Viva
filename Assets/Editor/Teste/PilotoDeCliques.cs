@@ -356,6 +356,7 @@ public static class PilotoDeCliques
         if (Faz("campanha_antiga")) yield return CampanhaPerfilAntigo();
         if (Faz("fim_do_dia")) yield return FimDoDia1();
         if (Faz("mapa")) yield return HubNovo();
+        if (Faz("mais_jogos")) yield return MaisJogos();
         if (Faz("oficina")) yield return Area("Area_Oficina", "Minigame_Oficina", null, Oficina());
         if (Faz("obras")) yield return Area("Area_ObrasDaCidade", "Minigame_Obras", "Pontes e Passagens", Obras());
         if (Faz("ruas")) yield return Area("Area_ObrasDaCidade", "Minigame_Obras", "Planejar a rua", Obras());
@@ -766,14 +767,42 @@ public static class PilotoDeCliques
         yield return Tecla(KeyCode.M);
         yield return 0.5f;
         L("Mapa aberto pela tecla M: " + mapa.Aberto);
-        Clicar("Lugar_Area_TravessiaSegura");
+        // No quadro ampliado da superquadra (2026-11-30).
+        Clicar("Detalhe_Area_RuaViva");
         yield return 1.2f;
-        L($"viajou pra Travessia: a {Vector3.Distance(Achatar(player.transform.position), Achatar(GameObject.Find("Area_TravessiaSegura").transform.position)):0.0} m; cena {Cena}");
+        L($"viajou pra Rua Viva pelo quadro ampliado: a {Vector3.Distance(Achatar(player.transform.position), Achatar(GameObject.Find("Area_RuaViva").transform.position)):0.0} m; cena {Cena}");
+        yield return Foto("depois_do_mapa_ruaviva");
         yield return Tecla(KeyCode.M);
         yield return 0.4f;
         yield return Tecla(KeyCode.M);
         yield return 0.4f;
         L("M de novo fecha: " + !mapa.Aberto + "; jogo andando: " + (Time.timeScale > 0f));
+    }
+
+    // "Mais jogos" (2026-11-30): no menu inicial, abre a tela dos extras, entra em cada um, e o "voltar" leva de
+    // volta ao menu (não ao Hub). Joga como Visitante se não houver perfil.
+    static IEnumerator MaisJogos()
+    {
+        L("== mais jogos");
+        if (Cena != "Menu_Inicial") { SceneManager.LoadScene("Menu_Inicial"); yield return EsperarAte(() => Cena == "Menu_Inicial", 8, "voltar ao menu"); }
+        yield return 1f;
+        foreach (var (botao, cena) in new[] { ("Botao_Jogar_Travessia", "Minigame_TravessiaSegura"), ("Botao_Jogar_Corre", "Minigame_CorreCorrendo") })
+        {
+            Clicar("Botao_Mais_Jogos");
+            yield return 0.8f;
+            yield return Foto("mais_jogos");
+            Clicar(botao);
+            yield return EsperarAte(() => Cena == cena, 8, "abrir " + cena);
+            L($"{botao}: abriu {Cena}");
+            yield return 1.5f;
+            yield return Foto("extra_" + cena);
+            Clicar("Botao_VoltarAoHub");
+            yield return EsperarAte(() => Cena != cena, 8, "sair de " + cena);
+            L($"voltar de {cena} levou pra {Cena}");
+            if (Cena != "Menu_Inicial") Nota($"voltar de {cena} foi pra {Cena}, não pro menu");
+            yield return EsperarAte(() => Cena == "Menu_Inicial", 8, "voltar ao menu");
+            yield return 1f;
+        }
     }
 
     // Perfil antigo (sem campanha no JSON, com níveis feitos): entra direto no dia certo, sem tutorial.

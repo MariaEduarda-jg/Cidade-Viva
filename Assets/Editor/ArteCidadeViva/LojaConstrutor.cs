@@ -179,11 +179,12 @@ namespace CidadeViva.EditorArte
             var loja = canvas.gameObject.AddComponent<LojaDoHub>();
 
             // Contador (embaixo do Álbum) e botão "Loja".
-            var contador = Imagem("Contador_De_Moedas", canvas.transform, arredondado, C("Branco", .94f), new Vector2(-210, -232), new Vector2(300, 74));
+            // Na coluna da direita, embaixo do Álbum (2026-11-30: menores).
+            var contador = Imagem("Contador_De_Moedas", canvas.transform, arredondado, C("Branco", .94f), new Vector2(-118, -178), new Vector2(200, 58));
             TravessiaConstrutor.Ancorar(contador, new Vector2(1, 1));
-            Imagem("Moeda", contador.transform, S("ui_moeda"), Color.white, new Vector2(-100, 0), new Vector2(58, 58));
-            loja.contadorDoHub = Texto("Texto", contador.transform, "0", 44, C("Petroleo_Escuro"), new Vector2(35, 0), new Vector2(190, 64));
-            var botao = Botao("Botao_Loja", canvas.transform, "Loja", "Rosa", new Vector2(-210, -345), new Vector2(300, 120), 56);
+            Imagem("Moeda", contador.transform, S("ui_moeda"), Color.white, new Vector2(-66, 0), new Vector2(44, 44));
+            loja.contadorDoHub = Texto("Texto", contador.transform, "0", 34, C("Petroleo_Escuro"), new Vector2(22, 0), new Vector2(130, 52));
+            var botao = Botao("Botao_Loja", canvas.transform, "Loja", "Rosa", new Vector2(-118, -258), new Vector2(200, 84), 40);
             TravessiaConstrutor.Ancorar(botao, new Vector2(1, 1));
             UnityEventTools.AddPersistentListener(botao.onClick, loja.Abrir);
 

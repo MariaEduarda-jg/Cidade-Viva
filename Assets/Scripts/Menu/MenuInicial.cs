@@ -21,6 +21,7 @@ public class MenuInicial : MonoBehaviour
     public GameObject telaCodigo;
     public GameObject telaVisitante;
     public GameObject telaCreditos;
+    public GameObject telaMaisJogos;
 
     [Header("Entrar: lista de perfis")]
     public Transform conteudoDaLista;
@@ -49,7 +50,7 @@ public class MenuInicial : MonoBehaviour
     public string mensagemAoCriar = "Guarde bem! Você vai usar para entrar.";
     public string mensagemDeErro = "Ops! Não é esse. Tente de novo!";
 
-    private enum Tela { Inicio, Lista, Nome, Avatar, Codigo, Visitante, Creditos }
+    private enum Tela { Inicio, Lista, Nome, Avatar, Codigo, Visitante, Creditos, MaisJogos }
 
     private Tela telaAtual;
     private bool criando;
@@ -122,6 +123,34 @@ public class MenuInicial : MonoBehaviour
     public void AbrirCreditos()
     {
         Mostrar(Tela.Creditos);
+    }
+
+    // "Mais jogos" (2026-11-30): os dois extras saíram do Hub e abrem daqui. Sem perfil escolhido, joga como
+    // Visitante; ao sair do jogo, volta pra este menu (VoltarAoHub.voltarProMenu).
+    public void AbrirMaisJogos()
+    {
+        Mostrar(Tela.MaisJogos);
+    }
+
+    public void JogarTravessia()
+    {
+        AbrirExtra("Minigame_TravessiaSegura");
+    }
+
+    public void JogarCorre()
+    {
+        AbrirExtra("Minigame_CorreCorrendo");
+    }
+
+    private void AbrirExtra(string cena)
+    {
+        if (Perfis.Ativo == null)
+        {
+            Perfis.EntrarComoVisitante();
+        }
+        VoltarAoHub.voltarProMenu = true;
+        MinigameBase.EsquecerNivelEscolhido();
+        UnityEngine.SceneManagement.SceneManager.LoadScene(cena);
     }
 
     public void JogarComoVisitante()
@@ -340,6 +369,10 @@ public class MenuInicial : MonoBehaviour
         if (telaCreditos != null)
         {
             telaCreditos.SetActive(tela == Tela.Creditos);
+        }
+        if (telaMaisJogos != null)
+        {
+            telaMaisJogos.SetActive(tela == Tela.MaisJogos);
         }
     }
 }

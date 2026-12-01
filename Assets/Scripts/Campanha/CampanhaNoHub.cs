@@ -33,6 +33,11 @@ public class CampanhaNoHub : MonoBehaviour
 
     [Header("Interface")]
     public GameObject barraDoObjetivo;
+    [Tooltip("Faixa colorida da barra do objetivo: fica na cor da área do objetivo (Area_* -> cor).")]
+    public Image faixaDoObjetivo;
+    public string[] areasDasCores = new string[0];
+    public Color[] coresDasAreas = new Color[0];
+    public Color corSemArea = Color.white;
     public Text textoDoObjetivo;
     public GameObject painelDaConversa;
     public Text nomeDeQuemFala;
@@ -192,6 +197,7 @@ public class CampanhaNoHub : MonoBehaviour
         string objetivo = "";
         temAlvo = false;
         alvoDoIr = null;
+        string areaDoObjetivo = null;
         NpcDaCampanha mae = Npc(QuemFala.Mae);
         MissaoDaCampanha ativa = Campanha.Ativa;
 
@@ -216,6 +222,7 @@ public class CampanhaNoHub : MonoBehaviour
             GameObject area = GameObject.Find(ativa.areaDoHub);
             if (area != null) { alvoDaTrilha = area.transform.position; temAlvo = true; }
             alvoDoIr = Npc(ativa.npc);
+            areaDoObjetivo = ativa.areaDoHub;
         }
         else if (Campanha.Sugerida != null)
         {
@@ -223,6 +230,7 @@ public class CampanhaNoHub : MonoBehaviour
             objetivo = string.Format(D.objetivoFalarCom, D.NomeDe(s.npc), D.LugarDe(s.npc));
             Alvo(Npc(s.npc));
             alvoDoIr = Npc(s.npc);
+            areaDoObjetivo = s.areaDoHub;
         }
         else
         {
@@ -230,6 +238,7 @@ public class CampanhaNoHub : MonoBehaviour
         }
 
         textoDoObjetivo.text = objetivo;
+        PintarObjetivo(areaDoObjetivo);
         barraDoObjetivo.SetActive(!string.IsNullOrEmpty(objetivo));
         botaoPular.gameObject.SetActive(!P.tutorialFeito);
         // No começo do tutorial (andar até a mãe e falar com ela) não tem "Ir": é ali que a criança aprende a andar.
@@ -249,6 +258,23 @@ public class CampanhaNoHub : MonoBehaviour
             n.Marcar(exclama, n.quem == QuemFala.Mae && !P.tutorialFeito && P.passoDoTutorial <= 1);
         }
         proximaTrilha = 0f;
+    }
+
+    // A faixa da barra do objetivo e o botão "Ir" ficam na cor da área (a mesma da calçada e do portal).
+    private void PintarObjetivo(string area)
+    {
+        Color cor = corSemArea;
+        for (int i = 0; i < areasDasCores.Length && i < coresDasAreas.Length; i++)
+        {
+            if (areasDasCores[i] == area) cor = coresDasAreas[i];
+        }
+        if (faixaDoObjetivo != null) faixaDoObjetivo.color = cor;
+        if (botaoIr != null && area != null)
+        {
+            if (botaoIr.targetGraphic != null) botaoIr.targetGraphic.color = cor;
+            Image sombra = botaoIr.GetComponent<Image>();
+            if (sombra != null) sombra.color = new Color(cor.r * .68f, cor.g * .68f, cor.b * .68f, 1f);
+        }
     }
 
     private void Alvo(NpcDaCampanha npc)

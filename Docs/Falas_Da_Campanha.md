@@ -1,16 +1,16 @@
 # Falas da campanha "Os 5 dias da reconstrução"
 
-Gerado pelo `CampanhaConstrutor` (menu **Cidade Viva > Campanha > Gerar o documento das falas**) em 26/11/2026. Pra a coordenação revisar.
+Gerado pelo `CampanhaConstrutor` (menu **Cidade Viva > Campanha > Gerar o documento das falas**) em 01/12/2026. Pra a coordenação revisar.
 
 **Regra das falas:** os personagens só dão o motivo da missão. Nenhuma fala explica um verbete nem resume uma definição: quem ensina o verbete é o cartão, com a definição copiada do glossário. Frases curtas, pra crianças de 6 a 9 anos. **Nada aqui vem do glossário.**
 
 ## Personagens
 
-- **Mãe** (perto do parquinho)
-- **o mecânico Zé** (na Oficina, no comércio)
+- **Mãe** (no gramado do meio da quadra)
+- **o mecânico Zé** (na Oficina, no comércio local)
 - **a engenheira Ana** (nas Obras, na beira do lago)
-- **o guarda Beto** (no Cruzamento Central, no Eixinho)
-- **a vizinha Lúcia** (na Rua Viva, perto do ponto de ônibus)
+- **o guarda Beto** (na Central de Sinais, no cruzamento da tesourinha)
+- **a vizinha Lúcia** (na Rua Viva, no ponto de ônibus do Eixinho)
 
 ## Tutorial (Dia 1, com a mãe)
 
@@ -52,11 +52,11 @@ Gerado pelo `CampanhaConstrutor` (menu **Cidade Viva > Campanha > Gerar o docume
 
 ### o guarda Beto (Motorista Mirim, nível 1)
 
-- Objetivo no alto da tela: "Entre no Cruzamento Central e ajude o guarda Beto."
+- Objetivo no alto da tela: "Entre na Central de Sinais e ajude o guarda Beto."
 - Conversa:
   - "Olá! Os semáforos da cidade voltaram a ligar."
   - "Mas antes de liberar o trânsito, eles precisam ser testados."
-  - "Me ajuda a dirigir o carrinho de teste pelo bairro? Entre no cruzamento!"
+  - "Me ajuda a dirigir o carrinho de teste pelo bairro? Entre na Central de Sinais!"
 - Agradecimento (na volta): "Tudo testado! O primeiro semáforo já está de pé no cruzamento."
 - O que se conserta no Hub: Um semáforo que estava caído volta a ficar de pé no cruzamento.
 
@@ -76,7 +76,7 @@ Gerado pelo `CampanhaConstrutor` (menu **Cidade Viva > Campanha > Gerar o docume
 
 ## Frases gerais
 
-- Ajudante, antes de falar com a mãe: "Calma! Primeiro fale com a sua mãe. Ela está perto do parquinho."
+- Ajudante, antes de falar com a mãe: "Calma! Primeiro fale com a sua mãe. Ela está no gramado do meio da quadra."
 - Ajudante, sem missão no dia: "Ainda não é hora daqui. Fale com a sua mãe pra saber o que fazer hoje."
 - Ajudante, missão já aceita: "É só entrar ali! Siga as setas."
 - Ajudante, já ajudou: "Obrigado pela ajuda! Se quiser jogar de novo, é só entrar."

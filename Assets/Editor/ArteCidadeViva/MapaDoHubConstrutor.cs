@@ -14,6 +14,9 @@ namespace CidadeViva.EditorArte
     public static class MapaDoHubConstrutor
     {
         const string CaminhoDaImagem = "Assets/Art/UI/Mapa/mapa_do_hub.png";
+        const string CaminhoDoDetalhe = "Assets/Art/UI/Mapa/mapa_da_superquadra.png";
+        // Quadro ampliado da superquadra (2026-11-30): a quadra, o Eixinho e a beira do lago.
+        public static readonly Rect MundoDetalhe = Rect.MinMaxRect(25f, -33f, 100f, 37f);
         // O pedaço do mundo que o mapa mostra (x e z). 4:3, como a imagem.
         public static readonly Rect Mundo = Rect.MinMaxRect(-90f, -100f, 270f, 170f);
         const int Largura = 1440, Altura = 1080;
@@ -35,10 +38,11 @@ namespace CidadeViva.EditorArte
 
         static readonly List<Peca> pecas = new List<Peca>();
         static readonly List<Rotulo> rotulos = new List<Rotulo>();
+        static readonly List<Rotulo> rotulosDoDetalhe = new List<Rotulo>();
 
         public static Color Hex(string h) { ColorUtility.TryParseHtmlString("#" + h, out Color c); return c; }
 
-        public static void Comecar() { pecas.Clear(); rotulos.Clear(); }
+        public static void Comecar() { pecas.Clear(); rotulos.Clear(); rotulosDoDetalhe.Clear(); }
 
         public static void Ret(float x0, float z0, float x1, float z1, Color cor) =>
             pecas.Add(new Peca { tipo = 0, c = new Vector2((x0 + x1) / 2f, (z0 + z1) / 2f), tam = new Vector2(Mathf.Abs(x1 - x0), Mathf.Abs(z1 - z0)), cor = cor });
@@ -59,9 +63,17 @@ namespace CidadeViva.EditorArte
         public static void Escrever(string texto, float x, float z, int tamanho = 24, bool claro = false) =>
             rotulos.Add(new Rotulo { texto = texto, pos = new Vector2(x, z), tamanho = tamanho, claro = claro });
 
+        // Nome que só aparece no quadro ampliado da superquadra.
+        public static void EscreverNoDetalhe(string texto, float x, float z, int tamanho = 26, bool claro = false) =>
+            rotulosDoDetalhe.Add(new Rotulo { texto = texto, pos = new Vector2(x, z), tamanho = tamanho, claro = claro });
+
         // ------------------------------------------------------------------ a imagem
 
-        public static Sprite Desenhar()
+        public static Sprite Desenhar() => Desenhar(Mundo, Largura, Altura, CaminhoDaImagem);
+
+        public static Sprite DesenharDetalhe() => Desenhar(MundoDetalhe, 1050, 980, CaminhoDoDetalhe);
+
+        static Sprite Desenhar(Rect Mundo, int Largura, int Altura, string CaminhoDaImagem)
         {
             var px = new Color[Largura * Altura];
             for (int i = 0; i < px.Length; i++) px[i] = Fundo;
@@ -155,79 +167,112 @@ namespace CidadeViva.EditorArte
             public string nome, objeto, cor;
         }
 
-        // Botão "Mapa" no canto de baixo à esquerda, a tela do mapa (escondida) e o escurecer das viagens.
-        public static void Interface(Sprite imagem, LugarDoMapa[] lugares)
+        // Botão "Mapa" (pequeno, só o desenho e o M) no canto de baixo à esquerda, a tela do mapa (escondida) e o
+        // escurecer das viagens. Na tela: o Plano Piloto à esquerda, a superquadra ampliada no meio (com as 4 áreas
+        // nas cores delas e o nome de cada uma) e a lista "Ir para:" à direita.
+        public static void Interface(Sprite imagem, Sprite detalhe, LugarDoMapa[] lugares)
         {
             var canvas = GameObject.Find("UI_Hub").transform;
             var jogador = GameObject.Find("Player");
             var mapa = canvas.gameObject.AddComponent<MapaDoHub>();
             mapa.jogador = jogador != null ? jogador.transform : null;
             mapa.mundo = Mundo;
+            mapa.mundoDetalhe = MundoDetalhe;
 
-            mapa.botaoMapa = Botao("Botao_Mapa", canvas, "Mapa (M)", "Petroleo_Claro", new Vector2(200, 120), new Vector2(330, 110), 46);
+            mapa.botaoMapa = Botao("Botao_Mapa", canvas, "", "Petroleo_Claro", new Vector2(80, 82), new Vector2(118, 118), 0, detalhe);
             TravessiaConstrutor.Ancorar(mapa.botaoMapa, Vector2.zero);
+            var letraM = Texto("Tecla", mapa.botaoMapa.transform.Find("Frente"), "M", 38, C("Branco"), new Vector2(36, -34), new Vector2(50, 50));
+            var contornoM = letraM.gameObject.AddComponent<Outline>();
+            contornoM.effectColor = new Color(0, 0, 0, .6f);
+            contornoM.effectDistance = new Vector2(2, -2);
 
-            var painel = Imagem("Tela_Do_Mapa", canvas, arredondado, C("Petroleo_Escuro", .94f), Vector2.zero, new Vector2(1920, 1080), true);
+            var painel = Imagem("Tela_Do_Mapa", canvas, arredondado, C("Petroleo_Escuro", .95f), Vector2.zero, new Vector2(1920, 1080), true);
             mapa.painel = painel.gameObject;
-            Texto("Titulo", painel.transform, "Mapa do Plano Piloto", 56, C("Branco"), new Vector2(0, 492), new Vector2(1100, 80));
+            Texto("Titulo", painel.transform, "Mapa", 56, C("Branco"), new Vector2(0, 492), new Vector2(1100, 80));
             Texto("Dica", painel.transform, "Toque num lugar pra ir até lá.", 30, C("Mostarda_Clara"), new Vector2(0, 438), new Vector2(1100, 44), FontStyle.Normal);
             mapa.botaoFechar = Botao("Botao_Fechar_Mapa", painel.transform, "", "Petroleo_Claro", new Vector2(-850, 460), new Vector2(120, 120), 0, S("ui_seta_voltar"), circulo);
 
-            // O desenho à esquerda e, à direita, a lista "Ir para:" (na superquadra as áreas ficam perto demais pra
-            // ter o nome em cima de cada bolinha).
-            var desenho = Imagem("Desenho", painel.transform, imagem, Color.white, new Vector2(-190, -62), new Vector2(1240, 930));
+            // Plano Piloto inteiro.
+            Texto("Titulo_Plano_Piloto", painel.transform, "Plano Piloto", 36, C("Branco"), new Vector2(-520, 285), new Vector2(600, 50));
+            var desenho = Imagem("Desenho", painel.transform, imagem, Color.white, new Vector2(-520, -50), new Vector2(800, 600));
             desenho.preserveAspect = false;
             mapa.desenho = (RectTransform)desenho.transform;
-            float k = 1240f / Mundo.width;
-            Vector2 NaImagem(Vector2 w) => new Vector2((w.x - Mundo.center.x) * k, (w.y - Mundo.center.y) * k);
+            Rotulos(desenho.transform, rotulos, Mundo, 800f, 26);
 
-            foreach (var r in rotulos)
-            {
-                var t = Texto("Rotulo", desenho.transform, r.texto, r.tamanho, r.claro ? C("Branco") : C("Petroleo_Escuro"), NaImagem(r.pos), new Vector2(360, r.tamanho * 2.4f));
-                var contorno = t.gameObject.AddComponent<Outline>();
-                contorno.effectColor = r.claro ? new Color(0, 0, 0, .45f) : new Color(1, 1, 1, .7f);
-                contorno.effectDistance = new Vector2(2, -2);
-            }
+            // A superquadra ampliada.
+            float alturaDetalhe = 640f * MundoDetalhe.height / MundoDetalhe.width;
+            Texto("Titulo_Superquadra", painel.transform, "A superquadra", 36, C("Branco"), new Vector2(250, 285), new Vector2(600, 50));
+            var desenhoDetalhe = Imagem("Desenho_Da_Superquadra", painel.transform, detalhe, Color.white, new Vector2(250, -50), new Vector2(640, alturaDetalhe));
+            desenhoDetalhe.preserveAspect = false;
+            mapa.desenhoDetalhe = (RectTransform)desenhoDetalhe.transform;
+            Rotulos(desenhoDetalhe.transform, rotulosDoDetalhe, MundoDetalhe, 640f, 26);
+
+            Vector2 Em(Rect m, float largura, Vector3 w) => new Vector2((w.x - m.center.x) * largura / m.width, (w.z - m.center.y) * largura / m.width);
 
             var lista = new List<MapaDoHub.LugarNoMapa>();
-            Texto("Ir_Para", painel.transform, "Ir para:", 40, C("Branco"), new Vector2(690, 345), new Vector2(380, 60));
+            Texto("Ir_Para", painel.transform, "Ir para:", 40, C("Branco"), new Vector2(770, 240), new Vector2(300, 60));
             for (int i = 0; i < lugares.Length; i++)
             {
                 var l = lugares[i];
                 var area = GameObject.Find(l.objeto);
                 if (area == null) { Debug.LogError("[Mapa] Área não encontrada: " + l.objeto); continue; }
-                var pos = NaImagem(new Vector2(area.transform.position.x, area.transform.position.z));
-                var b = Botao("Lugar_" + l.objeto, desenho.transform, "", l.cor, pos, new Vector2(50, 50), 0, null, circulo);
-                var item = Botao("Ir_Para_" + l.objeto, painel.transform, l.nome, l.cor, new Vector2(700, 255 - i * 118), new Vector2(380, 100), 34);
+                var b = Botao("Lugar_" + l.objeto, desenho.transform, "", l.cor, Em(Mundo, 800f, area.transform.position), new Vector2(30, 30), 0, null, circulo);
+
+                // No quadro ampliado: bolinha grande e o nome do lado de dentro da quadra (não sai do quadro).
+                Vector2 noDetalhe = Em(MundoDetalhe, 640f, area.transform.position);
+                var bd = Botao("Detalhe_" + l.objeto, desenhoDetalhe.transform, "", l.cor, noDetalhe, new Vector2(58, 58), 0, null, circulo);
+                Vector2 lado = noDetalhe.x < -150f ? new Vector2(150, 0) : noDetalhe.x > 150f ? new Vector2(-150, 0) : new Vector2(0, 52);
+                var etiqueta = Imagem("Nome", bd.transform, arredondado, C(l.cor), lado, new Vector2(230, 46), true);
+                var tn = Texto("Texto", etiqueta.transform, l.nome, 26, C("Branco"), Vector2.zero, new Vector2(220, 42));
+                tn.resizeTextForBestFit = true; tn.resizeTextMinSize = 20; tn.resizeTextMaxSize = 26;
+
+                var item = Botao("Ir_Para_" + l.objeto, painel.transform, l.nome, l.cor, new Vector2(770, 150 - i * 112), new Vector2(290, 96), 30);
                 var ti = item.transform.Find("Frente/Texto").GetComponent<Text>();
-                ti.resizeTextForBestFit = true; ti.resizeTextMinSize = 26; ti.resizeTextMaxSize = 34;
-                ((RectTransform)ti.transform).anchoredPosition = new Vector2(30, 0);
-                // A mesma bolinha do desenho, no começo do botão, pra criança ligar um ao outro.
-                Imagem("Bolinha", item.transform.Find("Frente"), circulo, C("Branco"), new Vector2(-150, 0), new Vector2(46, 46));
-                Imagem("Cor", item.transform.Find("Frente"), circulo, C(l.cor), new Vector2(-150, 0), new Vector2(34, 34));
-                lista.Add(new MapaDoHub.LugarNoMapa { nome = l.nome, area = area.transform, botao = b, botaoDaLista = item });
+                ti.resizeTextForBestFit = true; ti.resizeTextMinSize = 22; ti.resizeTextMaxSize = 30;
+                ((RectTransform)ti.transform).anchoredPosition = new Vector2(24, 0);
+                ((RectTransform)ti.transform).sizeDelta = new Vector2(220, 80);
+                Imagem("Bolinha", item.transform.Find("Frente"), circulo, C("Branco"), new Vector2(-112, 0), new Vector2(40, 40));
+                Imagem("Cor", item.transform.Find("Frente"), circulo, C(l.cor), new Vector2(-112, 0), new Vector2(30, 30));
+                lista.Add(new MapaDoHub.LugarNoMapa { nome = l.nome, area = area.transform, botao = b, botaoNoDetalhe = bd, botaoDaLista = item });
             }
             mapa.lugares = lista.ToArray();
 
-            // Você está aqui: bolinha vermelha com uma seta que gira pra onde o jogador olha.
-            var voce = Imagem("Voce_Esta_Aqui", desenho.transform, null, Color.clear, Vector2.zero, new Vector2(10, 10));
-            mapa.voceEstaAqui = (RectTransform)voce.transform;
-            Imagem("Borda", voce.transform, circulo, C("Branco"), Vector2.zero, new Vector2(58, 58));
-            var bola = Imagem("Bola", voce.transform, circulo, C("Vermelho"), Vector2.zero, new Vector2(46, 46));
-            var seta = Imagem("Seta", bola.transform, S("ui_seta_voltar"), C("Branco"), Vector2.zero, new Vector2(34, 34));
-            var giroDaSeta = new GameObject("Giro", typeof(RectTransform)).GetComponent<RectTransform>();
-            giroDaSeta.SetParent(bola.transform, false);
-            seta.transform.SetParent(giroDaSeta, false);
-            seta.rectTransform.localEulerAngles = new Vector3(0, 0, -90); // a seta do ícone aponta pra esquerda; aqui, pra cima (norte)
-            mapa.setaDoJogador = giroDaSeta;
-            var etiqueta = Imagem("Etiqueta", voce.transform, arredondado, C("Vermelho"), new Vector2(0, 58), new Vector2(250, 48));
-            Texto("Texto", etiqueta.transform, "Você está aqui", 28, C("Branco"), Vector2.zero, new Vector2(240, 44));
+            // Você está aqui: só uma seta pequena (vermelha, com borda branca) que gira pra onde o jogador olha.
+            RectTransform Seta(Transform pai, float tamanho)
+            {
+                var giro = new GameObject("Voce_Esta_Aqui", typeof(RectTransform)).GetComponent<RectTransform>();
+                giro.SetParent(pai, false);
+                giro.sizeDelta = new Vector2(tamanho, tamanho);
+                var borda = Imagem("Borda", giro, S("ui_seta_voltar"), C("Branco"), Vector2.zero, new Vector2(tamanho + 10, tamanho + 10));
+                borda.rectTransform.localEulerAngles = new Vector3(0, 0, -90); // a seta do ícone aponta pra esquerda; aqui, pra cima (norte)
+                var seta = Imagem("Seta", giro, S("ui_seta_voltar"), C("Vermelho"), Vector2.zero, new Vector2(tamanho, tamanho));
+                seta.rectTransform.localEulerAngles = new Vector3(0, 0, -90);
+                return giro;
+            }
+            mapa.voceEstaAqui = Seta(desenho.transform, 26);
+            mapa.setaDoJogador = mapa.voceEstaAqui;
+            mapa.setaNoDetalhe = Seta(desenhoDetalhe.transform, 36);
 
             var escurecer = Imagem("Escurecer", canvas, null, new Color(0, 0, 0, 0), Vector2.zero, new Vector2(1920, 1080), true);
             mapa.escurecer = escurecer;
             painel.gameObject.SetActive(false);
             escurecer.gameObject.SetActive(false);
             EditorUtility.SetDirty(mapa);
+        }
+
+        static void Rotulos(Transform desenho, List<Rotulo> lista, Rect mundo, float largura, int minimo)
+        {
+            float k = largura / mundo.width;
+            foreach (var r in lista)
+            {
+                var pos = new Vector2((r.pos.x - mundo.center.x) * k, (r.pos.y - mundo.center.y) * k);
+                int tamanho = Mathf.Max(minimo, r.tamanho);
+                var t = Texto("Rotulo", desenho, r.texto, tamanho, r.claro ? C("Branco") : C("Petroleo_Escuro"), pos, new Vector2(360, tamanho * 2.4f));
+                t.raycastTarget = false;
+                var contorno = t.gameObject.AddComponent<Outline>();
+                contorno.effectColor = r.claro ? new Color(0, 0, 0, .45f) : new Color(1, 1, 1, .7f);
+                contorno.effectDistance = new Vector2(2, -2);
+            }
         }
     }
 }

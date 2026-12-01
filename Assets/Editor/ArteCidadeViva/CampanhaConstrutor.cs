@@ -84,11 +84,11 @@ namespace CidadeViva.EditorArte
 
         static readonly FalaDoNpc[] Npcs =
         {
-            new FalaDoNpc { quem = QuemFala.Mae, nome = "Mãe", lugar = "perto do parquinho" },
-            new FalaDoNpc { quem = QuemFala.Mecanico, nome = "o mecânico Zé", lugar = "na Oficina, no comércio" },
+            new FalaDoNpc { quem = QuemFala.Mae, nome = "Mãe", lugar = "no gramado do meio da quadra" },
+            new FalaDoNpc { quem = QuemFala.Mecanico, nome = "o mecânico Zé", lugar = "na Oficina, no comércio local" },
             new FalaDoNpc { quem = QuemFala.Engenheira, nome = "a engenheira Ana", lugar = "nas Obras, na beira do lago" },
-            new FalaDoNpc { quem = QuemFala.Guarda, nome = "o guarda Beto", lugar = "no Cruzamento Central, no Eixinho" },
-            new FalaDoNpc { quem = QuemFala.Vizinha, nome = "a vizinha Lúcia", lugar = "na Rua Viva, perto do ponto de ônibus" },
+            new FalaDoNpc { quem = QuemFala.Guarda, nome = "o guarda Beto", lugar = "na Central de Sinais, no cruzamento da tesourinha" },
+            new FalaDoNpc { quem = QuemFala.Vizinha, nome = "a vizinha Lúcia", lugar = "na Rua Viva, no ponto de ônibus do Eixinho" },
         };
 
         public static void Dados()
@@ -110,10 +110,10 @@ namespace CidadeViva.EditorArte
                 "Muito bem! O pessoal já consegue passar. E a obra do píer do lago começou!",
                 "Minigame_Obras", 0, "Obras da Cidade", 1, "Area_ObrasDaCidade",
                 "Na beira do lago, a bagunça some e aparece a obra organizada: cavaletes em pé e sinalização.");
-            var motorista = Missao("d1_motorista", QuemFala.Guarda, "Entre no Cruzamento Central e ajude o guarda Beto.",
+            var motorista = Missao("d1_motorista", QuemFala.Guarda, "Entre na Central de Sinais e ajude o guarda Beto.",
                 new[] { "Olá! Os semáforos da cidade voltaram a ligar.",
                         "Mas antes de liberar o trânsito, eles precisam ser testados.",
-                        "Me ajuda a dirigir o carrinho de teste pelo bairro? Entre no cruzamento!" },
+                        "Me ajuda a dirigir o carrinho de teste pelo bairro? Entre na Central de Sinais!" },
                 "Tudo testado! O primeiro semáforo já está de pé no cruzamento.",
                 "Minigame_Sinais", 0, "Motorista Mirim", 1, "Area_CruzamentoCentral",
                 "Um semáforo que estava caído volta a ficar de pé no cruzamento.");
@@ -162,7 +162,7 @@ namespace CidadeViva.EditorArte
                 "Por hoje é só! Os próximos dias da reconstrução estão chegando.",
                 "Enquanto isso, você pode jogar de novo o que quiser.",
             };
-            d.falaAntesDaMae = "Calma! Primeiro fale com a sua mãe. Ela está perto do parquinho.";
+            d.falaAntesDaMae = "Calma! Primeiro fale com a sua mãe. Ela está no gramado do meio da quadra.";
             d.falaSemMissaoHoje = "Ainda não é hora daqui. Fale com a sua mãe pra saber o que fazer hoje.";
             d.falaMissaoAceita = "É só entrar ali! Siga as setas.";
             d.falaJaAjudou = "Obrigado pela ajuda! Se quiser jogar de novo, é só entrar.";
@@ -215,16 +215,16 @@ namespace CidadeViva.EditorArte
             foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
-        // Onde cada um fica e pra onde olha. A mãe, no mundo (perto do parquinho, no meio da superquadra); os
-        // ajudantes, no espaço da área deles (o mapa novo gira cada área: +Z = o cenário, -Z = de onde o jogador
-        // chega), uns metros antes do marcador e olhando pra quem chega.
+        // Onde cada um fica e pra onde olha. A mãe, no mundo (na praça do meio da quadra); os ajudantes, no espaço
+        // da área deles (cada área é girada: +Z = o cenário, -Z = de onde o jogador chega), ao lado do portal da área
+        // e olhando pra quem chega pela calçada colorida.
         static readonly (QuemFala quem, string prefab, string area, Vector3 pos, Vector3 olhar)[] OndeFicam =
         {
-            (QuemFala.Mae, "Personagens/Familia_Mae_Animado", "", new Vector3(56.5f, 0, 1f), new Vector3(-.85f, 0, -.5f)),
-            (QuemFala.Mecanico, "Personagens/Trabalhador", "Area_Oficina", new Vector3(-3f, 0, -8.5f), Vector3.back),
-            (QuemFala.Engenheira, "Personagens/Trabalhadora", "Area_ObrasDaCidade", new Vector3(-3f, 0, -4.5f), Vector3.back),
-            (QuemFala.Guarda, "Personagens/Mini_Homem_3", "Area_CruzamentoCentral", new Vector3(2.5f, 0, -4.5f), Vector3.back),
-            (QuemFala.Vizinha, "Personagens/Pedestre_Mulher", "Area_RuaViva", new Vector3(2.5f, 0, -4.5f), Vector3.back),
+            (QuemFala.Mae, "Personagens/Familia_Mae_Animado", "", new Vector3(64.3f, 0, 5.2f), new Vector3(-.69f, 0, -.73f)),
+            (QuemFala.Mecanico, "Personagens/Trabalhador", "Area_Oficina", new Vector3(-4.6f, 0, -1f), Vector3.back),
+            (QuemFala.Engenheira, "Personagens/Trabalhadora", "Area_ObrasDaCidade", new Vector3(4.4f, 0, -2.5f), Vector3.back),
+            (QuemFala.Guarda, "Personagens/Mini_Homem_3", "Area_CruzamentoCentral", new Vector3(4.4f, 0, -2.5f), Vector3.back),
+            (QuemFala.Vizinha, "Personagens/Pedestre_Mulher", "Area_RuaViva", new Vector3(-4.4f, 0, -2.5f), Vector3.back),
         };
 
         // Do espaço da área pro mundo (no chão).
@@ -357,7 +357,7 @@ namespace CidadeViva.EditorArte
             P(a, "Enchente/Entulho_De_Concreto", new Vector3(2.5f, 0, 0), 60, .7f);
             P(d, "Carros/Bicicleta_Q1", new Vector3(-3.2f, 0, 0), 180);
             P(d, "Carros/Moto", new Vector3(-1.6f, 0, 0), 180);
-            P(d, "Carros/Carro_Sedan", new Vector3(1.8f, 0, 0), 0);
+            P(d, "Carros/Bicicleta_Azul", new Vector3(1.2f, 0, 0), 180);
 
             // Obras: cavaletes caídos e placa no chão na beira do lago -> obra organizada.
             Grupo("d1_pontes", "Area_ObrasDaCidade", new Vector3(5f, 0, .6f), out a, out d);
@@ -374,7 +374,7 @@ namespace CidadeViva.EditorArte
             P(d, "Props/Semaforo_Carros", Vector3.zero, 180);
 
             // Rua Viva: lixo e banco virado na calçada da ciclovia -> banco em pé com flores.
-            Grupo("d1_passeio", "Area_RuaViva", new Vector3(-4.5f, 0, -1.6f), out a, out d);
+            Grupo("d1_passeio", "Area_RuaViva", new Vector3(-6.5f, 0, -3.5f), out a, out d);
             P(a, "Props/Banco_De_Praca", new Vector3(0, .3f, 0), 90).transform.Rotate(0, 0, 85);
             P(a, "Lixo_Reciclagem/Pilha_De_Lixo", new Vector3(1.2f, 0, -1.2f), 30);
             P(d, "Props/Banco_De_Praca", Vector3.zero, 90);
@@ -417,8 +417,8 @@ namespace CidadeViva.EditorArte
             // célula bloqueada se a caixa, alargada pelo raio do jogador, cobre o centro dela na altura do corpo.
             const float passo = .6f, r = .65f, baixo = .35f, cima = 1.85f; // r: raio do jogador (0,5) + folga
             // Só a zona da superquadra (onde ficam os NPCs e as áreas) e a calçada até o Eixo Monumental.
-            var origem = new Vector2(20f, -46f);
-            int lx = Mathf.CeilToInt(70f / passo), lz = Mathf.CeilToInt(132f / passo);
+            var origem = new Vector2(24f, -32f);
+            int lx = Mathf.CeilToInt(76f / passo), lz = Mathf.CeilToInt(70f / passo);
             var livre = new byte[lx * lz];
             for (int i = 0; i < livre.Length; i++) livre[i] = 1;
             foreach (Collider col in Object.FindObjectsByType<Collider>(FindObjectsInactive.Exclude))
@@ -438,6 +438,16 @@ namespace CidadeViva.EditorArte
                         {
                             float raio = Mathf.Max(b.extents.x, b.extents.z) + r;
                             if ((px - b.center.x) * (px - b.center.x) + (pz - b.center.z) * (pz - b.center.z) > raio * raio) continue;
+                        }
+                        else if (col is BoxCollider caixa)
+                        {
+                            // Caixa girada (banco, poste e prédio de lado): testa no espaço dela, não pela caixa alinhada
+                            // aos eixos, que fica bem maior que a coisa.
+                            Vector3 l = caixa.transform.InverseTransformPoint(new Vector3(px, b.center.y, pz)) - caixa.center;
+                            Vector3 esc = caixa.transform.lossyScale;
+                            float fx = Mathf.Abs(l.x * esc.x) - Mathf.Abs(caixa.size.x * esc.x) / 2f;
+                            float fz = Mathf.Abs(l.z * esc.z) - Mathf.Abs(caixa.size.z * esc.z) / 2f;
+                            if (fx > r || fz > r) continue;
                         }
                         else if (dx > r || dz > r) continue;
                         livre[z * lx + x] = 0;
@@ -478,7 +488,11 @@ namespace CidadeViva.EditorArte
             // Objetivo fixo no alto (entre o painel do perfil e o Álbum).
             var barra = Imagem("Objetivo_Da_Campanha", canvas, arredondado, C("Petroleo_Escuro", .93f), new Vector2(0, -62), new Vector2(740, 96));
             Ancorar(barra, new Vector2(.5f, 1));
-            Imagem("Borda", barra.transform, arredondado, C("Mostarda"), new Vector2(0, -44), new Vector2(700, 8));
+            // A faixa de baixo fica na cor da área do objetivo (a mesma da calçada, do portal e do mapa).
+            c.faixaDoObjetivo = Imagem("Borda", barra.transform, arredondado, C("Mostarda"), new Vector2(0, -41), new Vector2(712, 16));
+            c.areasDasCores = System.Array.ConvertAll(HubConstrutor.CoresDasAreas, x => x.objeto);
+            c.coresDasAreas = System.Array.ConvertAll(HubConstrutor.CoresDasAreas, x => C(x.cor));
+            c.corSemArea = C("Branco");
             var texto = Texto("Texto", barra.transform, "Objetivo", 32, C("Branco"), new Vector2(0, 4), new Vector2(700, 80));
             texto.resizeTextForBestFit = true; texto.resizeTextMinSize = 24; texto.resizeTextMaxSize = 32;
             c.barraDoObjetivo = barra.gameObject;
@@ -508,12 +522,12 @@ namespace CidadeViva.EditorArte
             Ancorar(c.botaoPular, new Vector2(1, 0));
 
             // Seta pro Álbum (tutorial): à esquerda do botão, apontando pra ele.
-            var seta = Imagem("Seta_Do_Album", canvas, S("ui_seta_voltar"), C("Mostarda"), new Vector2(-450, -110), new Vector2(130, 130));
+            var seta = Imagem("Seta_Do_Album", canvas, S("ui_seta_voltar"), C("Mostarda"), new Vector2(-300, -78), new Vector2(110, 110));
             var rtSeta = Ancorar(seta, new Vector2(1, 1));
             rtSeta.localEulerAngles = new Vector3(0, 0, 180);
             c.setaDoAlbum = rtSeta;
 
-            var moedas = Imagem("Moedas_Ganhas", canvas, arredondado, C("Mostarda"), new Vector2(-210, -360), new Vector2(360, 96));
+            var moedas = Imagem("Moedas_Ganhas", canvas, arredondado, C("Mostarda"), new Vector2(-410, -178), new Vector2(360, 96));
             Ancorar(moedas, new Vector2(1, 1));
             c.textoDasMoedas = Texto("Texto", moedas.transform, "+10 moedas!", 42, C("Branco"), Vector2.zero, new Vector2(340, 86));
             c.avisoDasMoedas = moedas.gameObject;

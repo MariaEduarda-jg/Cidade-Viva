@@ -20,6 +20,8 @@ namespace CidadeViva.EditorArte
             ("Petroleo", "1F6F7A"), ("Petroleo_Claro", "4FA3A8"), ("Petroleo_Escuro", "15525C"), ("Vidro", "A9D6DD"),
             ("Mostarda", "E0A82E"), ("Mostarda_Clara", "F0CB6E"),
             ("Laranja", "E58A3A"), ("Vermelho", "D2553F"), ("Terracota", "C97355"), ("Rosa", "E6A3A8"),
+            ("Azul", "3F7FC8"), ("Azul_Claro", "9CC2EC"), // 2026-11-26: cor das Obras da Cidade no Hub
+            ("Verde_Vivo", "2FA84F"), // 2026-11-30: cor da Rua Viva no Hub (o "Verde" some no gramado)
             ("Marrom", "8A5A3C"), ("Marrom_Claro", "BC8E62"), ("Marrom_Escuro", "5E3D2A"),
             ("Pele_1", "F2CFAE"), ("Pele_2", "D9A377"), ("Pele_3", "A9714A"), ("Cabelo_Preto", "2B2523"),
         };
@@ -29,6 +31,13 @@ namespace CidadeViva.EditorArte
             foreach (var (n, hex) in Cores)
                 if (n == nome && ColorUtility.TryParseHtmlString("#" + hex, out var c)) return c;
             throw new System.ArgumentException("Cor fora da paleta: " + nome);
+        }
+
+        // Cria só o material dessa cor, se ainda não existe (pra cor nova da paleta sem regravar as outras).
+        public static Material GarantirMaterial(string nome)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>($"{Pasta}/Pal_{nome}.mat");
+            return m != null ? m : CriarOuAtualizar(nome, Cor(nome));
         }
 
         public static Material Mat(string nome)

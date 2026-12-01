@@ -2,8 +2,9 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Mapa do Hub (2026-11-26): botão "Mapa" (e a tecla M) abre o desenho do Plano Piloto visto de cima, com as
-// áreas, os extras e "você está aqui". Tocar numa área leva o jogador até a frente dela, com um escurecer
+// Mapa do Hub (2026-11-26; quadro ampliado da superquadra em 2026-11-30): botão "Mapa" (e a tecla M) abre o
+// desenho do Plano Piloto visto de cima e, ao lado, a superquadra ampliada, com as 4 áreas nas cores delas e uma
+// seta pequena no lugar do jogador. Tocar numa área leva o jogador até a frente dela, com um escurecer
 // rápido. O mesmo escurecer serve pro botão "Ir" da campanha (Levar). Gerado pelo MapaDoHubConstrutor.
 public class MapaDoHub : MonoBehaviour
 {
@@ -16,6 +17,7 @@ public class MapaDoHub : MonoBehaviour
         public Transform area;
         public Button botao;        // a bolinha no desenho
         public Button botaoDaLista; // o botão com o nome, na lista "Ir para:" ao lado do desenho
+        public Button botaoNoDetalhe; // a bolinha grande no quadro ampliado da superquadra
     }
 
     public Transform jogador;
@@ -28,6 +30,10 @@ public class MapaDoHub : MonoBehaviour
     public RectTransform voceEstaAqui;
     public RectTransform setaDoJogador;
     public LugarNoMapa[] lugares = new LugarNoMapa[0];
+    [Header("Quadro ampliado da superquadra")]
+    public RectTransform desenhoDetalhe;
+    public Rect mundoDetalhe;
+    public RectTransform setaNoDetalhe;
     public Image escurecer;
     [Tooltip("A quantos metros na frente do marcador da área o jogador aparece.")]
     public float distanciaNaFrente = 3.4f;
@@ -57,7 +63,7 @@ public class MapaDoHub : MonoBehaviour
             LugarNoMapa lugar = l;
             if (lugar.botao != null) lugar.botao.onClick.AddListener(() => Ir(lugar));
             if (lugar.botaoDaLista != null) lugar.botaoDaLista.onClick.AddListener(() => Ir(lugar));
-            if (lugar.botao != null && lugar.area != null) ((RectTransform)lugar.botao.transform).anchoredPosition = NoMapa(lugar.area.position);
+            if (lugar.botaoNoDetalhe != null) lugar.botaoNoDetalhe.onClick.AddListener(() => Ir(lugar));
         }
     }
 
@@ -95,10 +101,12 @@ public class MapaDoHub : MonoBehaviour
     }
 
     // Posição (na imagem do mapa) de um ponto do mundo.
-    public Vector2 NoMapa(Vector3 p)
+    public Vector2 NoMapa(Vector3 p) => NoDesenho(p, desenho, mundo);
+
+    public static Vector2 NoDesenho(Vector3 p, RectTransform d, Rect m)
     {
-        Rect r = desenho.rect;
-        return new Vector2(((p.x - mundo.xMin) / mundo.width - 0.5f) * r.width, ((p.z - mundo.yMin) / mundo.height - 0.5f) * r.height);
+        Rect r = d.rect;
+        return new Vector2(((p.x - m.xMin) / m.width - 0.5f) * r.width, ((p.z - m.yMin) / m.height - 0.5f) * r.height);
     }
 
     private void AtualizarVoce()
@@ -106,6 +114,13 @@ public class MapaDoHub : MonoBehaviour
         if (jogador == null) return;
         voceEstaAqui.anchoredPosition = NoMapa(jogador.position);
         setaDoJogador.localEulerAngles = new Vector3(0f, 0f, -jogador.eulerAngles.y);
+        if (setaNoDetalhe != null && desenhoDetalhe != null)
+        {
+            bool dentro = mundoDetalhe.Contains(new Vector2(jogador.position.x, jogador.position.z));
+            setaNoDetalhe.gameObject.SetActive(dentro);
+            setaNoDetalhe.anchoredPosition = NoDesenho(jogador.position, desenhoDetalhe, mundoDetalhe);
+            setaNoDetalhe.localEulerAngles = new Vector3(0f, 0f, -jogador.eulerAngles.y);
+        }
     }
 
     private void Ir(LugarNoMapa lugar)
