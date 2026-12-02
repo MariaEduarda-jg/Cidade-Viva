@@ -400,7 +400,11 @@ namespace CidadeViva.EditorArte
         // Grade do mapa pra trilha de setas (A* no jogo). Roda DEPOIS dos colisores do cenário: cada célula de
         // 0,6 m é livre se a cápsula do jogador (raio 0,45) cabe ali. Os consertos entram com Antes e Depois
         // ligados (fica livre só o que é livre nos dois).
-        public static void AssarGrade()
+        public static void AssarGrade() => AssarGrade(Rect.MinMaxRect(24f, -32f, 100f, 38f));
+
+        // Com outro retângulo (x, z): usado pelo "Atualizar depois de editar à mão", que alarga a grade até cobrir
+        // as áreas e os NPCs onde a usuária os pôs.
+        public static void AssarGrade(Rect zona)
         {
             var c = Object.FindAnyObjectByType<CampanhaNoHub>();
             if (c == null) return;
@@ -417,8 +421,8 @@ namespace CidadeViva.EditorArte
             // célula bloqueada se a caixa, alargada pelo raio do jogador, cobre o centro dela na altura do corpo.
             const float passo = .6f, r = .65f, baixo = .35f, cima = 1.85f; // r: raio do jogador (0,5) + folga
             // Só a zona da superquadra (onde ficam os NPCs e as áreas) e a calçada até o Eixo Monumental.
-            var origem = new Vector2(24f, -32f);
-            int lx = Mathf.CeilToInt(76f / passo), lz = Mathf.CeilToInt(70f / passo);
+            var origem = zona.min;
+            int lx = Mathf.CeilToInt(zona.width / passo), lz = Mathf.CeilToInt(zona.height / passo);
             var livre = new byte[lx * lz];
             for (int i = 0; i < livre.Length; i++) livre[i] = 1;
             foreach (Collider col in Object.FindObjectsByType<Collider>(FindObjectsInactive.Exclude))

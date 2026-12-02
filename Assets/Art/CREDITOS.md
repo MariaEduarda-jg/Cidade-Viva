@@ -108,6 +108,18 @@ Feitos pela equipe com formas da paleta (pelo `RuaVivaCarroConstrutor`): bancos,
 
 Baixados nesta leva mas não usados: `key.glb` (chave; a do jogo é de formas), `Parking Lot by Alex Safayan`, o volante NRG (pesado demais pra WebGL), `leather_pouch`, o cinto de corda (`white-belt...`) e as ferramentas de `source (1)`.
 
+## Quinta leva: Congresso e tendas (2026-12-02)
+
+Baixados em `C:\dev\Assets_Baixados\Novo4`. Viraram prefabs pra usuária pôr no Hub à mão (ainda não estão em nenhuma cena).
+
+| Asset | Autor | Licença | Onde está no projeto | Prefab |
+|---|---|---|---|---|
+| Pop-up gazebo market tent 3 x 3 m | Innerscene Corp (innerscene.com) | CC0 1.0 (escrito dentro do arquivo) | `Props/Modelos/Novo4/Tenda_De_Feira.glb` | `Props/Tenda_De_Feira` (3,3 m) |
+| congresso-nacional-brasilia | não identificado (pasta no formato do Sketchfab; modelo antigo do SketchUp/3D Warehouse) | **a confirmar com a usuária** | `Predios/Modelos/Novo4/Congresso_Nacional.glb` | `Predios/BSB_Congresso_Realista` (60 m) |
+| tent-canopy-rectangular | não identificado (pasta no formato do Sketchfab) | **a confirmar com a usuária** | `Props/Modelos/Novo4/Toldo_Grande.glb` | `Props/Toldo_Grande` (6 m) |
+
+O que foi alterado: o Congresso veio com um pedaço de chão tirado do Google Earth (`G-Google Earth Terrain`), que ficou fora do prefab (imagem do Google Earth não pode ser redistribuída); tamanhos ajustados pela maior dimensão.
+
 ## Fontes (SIL Open Font License 1.1)
 
 A OFL permite usar e distribuir as fontes dentro do jogo; pede que o aviso de copyright e a licença acompanhem os arquivos (estão ao lado deles, em `Assets/Art/UI/Fontes`).

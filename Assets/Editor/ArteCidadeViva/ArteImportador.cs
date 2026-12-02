@@ -330,6 +330,12 @@ namespace CidadeViva.EditorArte
             I("Predios", "Sketchfab/Maquete_De_Brasilia", "Maquete_De_Brasilia", "BSB_Maquete_Da_Cidade", .0001f).Gltf(),
             I("Props", "Sketchfab/Ponto_De_Onibus", "Ponto_De_Onibus", "Ponto_De_Onibus", 1.8f).Gltf(),
             I("Props", "Sketchfab/Lixeira_Sketchfab", "Lixeira_Sketchfab", "Lixeira_Com_Tampa", .55f).Gltf(),
+            // ---------- Quinta leva (2026-12-02, da pasta Assets_Baixados/Novo4) ----------
+            // Congresso: sem o "G-Google Earth Terrain" que veio junto (chão tirado do Google Earth).
+            I("Predios", "Novo4", "Congresso_Nacional", "BSB_Congresso_Realista", 1f).Glb()
+                .Partes("ED CONGRESSO NACIONAL BRASIL;Component#3;Component#1;Component#2").Mede(60f),
+            I("Props", "Novo4", "Tenda_De_Feira", "Tenda_De_Feira", 1f).Glb().Mede(3.3f),
+            I("Props", "Novo4", "Toldo_Grande", "Toldo_Grande", 1f).Glb().Mede(6f),
 
             // ================= Terceira leva: a cidade em caos depois da enchente =================
             // Pacotes avulsos, cada um numa unidade: o tamanho vem de Mede(metros), não da escala.
