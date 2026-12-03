@@ -62,12 +62,13 @@ namespace CidadeViva.EditorArte
         {
             var c = Object.FindAnyObjectByType<CampanhaNoHub>();
             if (c == null) return;
-            Rect zona = Rect.MinMaxRect(24f, -32f, 100f, 38f);
             var lugares = Object.FindObjectsByType<AreaTrigger>(FindObjectsInactive.Exclude).Select(a => a.transform.position)
                 .Concat(c.npcs.Where(x => x != null).Select(x => x.transform.position)).ToList();
             if (c.jogador != null) lugares.Add(c.jogador.position);
+            // Desde 2026-12-02 a zona é só onde estão as áreas, os NPCs e o jogador (a tenda Glotec), com folga.
+            Rect zona = new Rect(lugares[0].x, lugares[0].z, 0f, 0f);
             foreach (var p in lugares)
-                zona = Rect.MinMaxRect(Mathf.Min(zona.xMin, p.x - 8f), Mathf.Min(zona.yMin, p.z - 8f), Mathf.Max(zona.xMax, p.x + 8f), Mathf.Max(zona.yMax, p.z + 8f));
+                zona = Rect.MinMaxRect(Mathf.Min(zona.xMin, p.x - 12f), Mathf.Min(zona.yMin, p.z - 12f), Mathf.Max(zona.xMax, p.x + 12f), Mathf.Max(zona.yMax, p.z + 12f));
             CampanhaConstrutor.AssarGrade(zona);
             Rect grade = new Rect(c.origemDaGrade, new Vector2(c.largura * c.passoDaGrade, c.altura * c.passoDaGrade));
             var pontos = Object.FindObjectsByType<AreaTrigger>(FindObjectsInactive.Exclude).Select(a => (a.name, a.transform.position))
@@ -114,6 +115,10 @@ namespace CidadeViva.EditorArte
 
             bool neblina = RenderSettings.fog;
             RenderSettings.fog = false;
+            // O mapa mostra o chão: o toldo e as tendas da Glotec (2026-12-02) saem da foto.
+            var tetos = UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects()
+                .Where(g => g.activeSelf && (g.name.StartsWith("Toldo") || g.name.StartsWith("Tenda_De_Feira"))).ToList();
+            foreach (var g in tetos) g.SetActive(false);
             var go = new GameObject("Camera_Do_Mapa_Temporaria");
             try
             {
@@ -145,6 +150,7 @@ namespace CidadeViva.EditorArte
             {
                 Object.DestroyImmediate(go);
                 RenderSettings.fog = neblina;
+                foreach (var g in tetos) g.SetActive(true);
             }
             AssetDatabase.ImportAsset(caminho, ImportAssetOptions.ForceUpdate);
         }

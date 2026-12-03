@@ -84,11 +84,11 @@ namespace CidadeViva.EditorArte
 
         static readonly FalaDoNpc[] Npcs =
         {
-            new FalaDoNpc { quem = QuemFala.Mae, nome = "Mãe", lugar = "no gramado do meio da quadra" },
-            new FalaDoNpc { quem = QuemFala.Mecanico, nome = "o mecânico Zé", lugar = "na Oficina, no comércio local" },
-            new FalaDoNpc { quem = QuemFala.Engenheira, nome = "a engenheira Ana", lugar = "nas Obras, na beira do lago" },
-            new FalaDoNpc { quem = QuemFala.Guarda, nome = "o guarda Beto", lugar = "na Central de Sinais, no cruzamento da tesourinha" },
-            new FalaDoNpc { quem = QuemFala.Vizinha, nome = "a vizinha Lúcia", lugar = "na Rua Viva, no ponto de ônibus do Eixinho" },
+            new FalaDoNpc { quem = QuemFala.Mae, nome = "Mãe", lugar = "na praça do meio da tenda da Glotec" },
+            new FalaDoNpc { quem = QuemFala.Mecanico, nome = "o mecânico Zé", lugar = "na Oficina, à esquerda da praça" },
+            new FalaDoNpc { quem = QuemFala.Engenheira, nome = "a engenheira Ana", lugar = "nas Obras da Cidade, à direita da praça" },
+            new FalaDoNpc { quem = QuemFala.Guarda, nome = "o guarda Beto", lugar = "na Central de Sinais, no fundo, à esquerda" },
+            new FalaDoNpc { quem = QuemFala.Vizinha, nome = "a vizinha Lúcia", lugar = "na Rua Viva, no fundo, à direita" },
         };
 
         public static void Dados()
@@ -162,7 +162,7 @@ namespace CidadeViva.EditorArte
                 "Por hoje é só! Os próximos dias da reconstrução estão chegando.",
                 "Enquanto isso, você pode jogar de novo o que quiser.",
             };
-            d.falaAntesDaMae = "Calma! Primeiro fale com a sua mãe. Ela está no gramado do meio da quadra.";
+            d.falaAntesDaMae = "Calma! Primeiro fale com a sua mãe. Ela está na praça do meio da tenda.";
             d.falaSemMissaoHoje = "Ainda não é hora daqui. Fale com a sua mãe pra saber o que fazer hoje.";
             d.falaMissaoAceita = "É só entrar ali! Siga as setas.";
             d.falaJaAjudou = "Obrigado pela ajuda! Se quiser jogar de novo, é só entrar.";

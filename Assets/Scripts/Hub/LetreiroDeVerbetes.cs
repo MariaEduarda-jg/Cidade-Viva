@@ -38,7 +38,8 @@ public class LetreiroDeVerbetes : MonoBehaviour
         {
             return;
         }
-        textoDoNome.text = controle.nomeDaArea;
-        textoDoProgresso.text = string.Format(formato, controle.Desbloqueados, controle.Total);
+        // O letreiro pode ter perdido os textos na edição à mão da cena (2026-12-02): sem texto, não escreve.
+        if (textoDoNome != null) textoDoNome.text = controle.nomeDaArea;
+        if (textoDoProgresso != null) textoDoProgresso.text = string.Format(formato, controle.Desbloqueados, controle.Total);
     }
 }

@@ -33,6 +33,9 @@ namespace CidadeViva.EditorArte
                 if (r is ParticleSystemRenderer || r is SkinnedMeshRenderer && r.GetComponentInParent<CharacterController>(true) != null) continue;
                 if (r.GetComponentInParent<CharacterController>(true) != null || r.GetComponentInParent<Canvas>(true) != null) continue;
                 if (TemNomeDeChao(r.transform, raiz)) continue;
+                // Toldo e tendas do evento Glotec (2026-12-02): a criança entra e sai por baixo; uma caixa do
+                // tamanho delas fecharia a entrada e seguraria a câmera.
+                if (TemNoNome(r.transform, raiz, "Toldo") || TemNoNome(r.transform, raiz, "Tenda_De_Feira")) continue;
                 // Malha juntada (OtimizacaoWebGL.Combinar) ou peça de algo que já tem colisor próprio (monumento,
                 // ministério, bloco sobre pilotis): quem montou cuidou do colisor.
                 if (r.name.StartsWith("Combinado_") || TemColisorAcima(r.transform, raiz)) continue;
@@ -91,6 +94,12 @@ namespace CidadeViva.EditorArte
                 foreach (var c in x.GetComponents<Collider>()) if (!c.isTrigger) return true;
                 if (x == raiz) break;
             }
+            return false;
+        }
+
+        static bool TemNoNome(Transform t, Transform raiz, string parte)
+        {
+            for (var x = t; x != null; x = x.parent) { if (x.name.Contains(parte)) return true; if (x == raiz) break; }
             return false;
         }
 
