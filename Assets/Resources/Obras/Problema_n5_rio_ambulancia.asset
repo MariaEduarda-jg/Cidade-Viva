@@ -12,8 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18b31ebee526ac64dbe24dee30dca563, type: 3}
   m_Name: Problema_n5_rio_ambulancia
   m_EditorClassIdentifier: Assembly-CSharp::ObraProblema
-  nivel: 5
+  modo: 0
+  nivel: 0
   ordem: 0
+  enunciado: 
   obstaculo: 0
   ruaComum: 0
   quemPassa: 0

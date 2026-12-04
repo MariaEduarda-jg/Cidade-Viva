@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d4_pedalada2
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d4_pedalada2
+  npc: 4
+  objetivo: "Entre na Rua Viva e pedale com a vizinha L\xFAcia."
+  falas:
+  - "Quero ir de bicicleta comprar p\xE3o."
+  - "Muita gente quer pedalar tamb\xE9m! Vem? Entre na Rua Viva!"
+  agradecimento: "P\xE3o quentinho! E o biciclet\xE1rio da Catedral encheu de bicicletas."
+  cena: Minigame_RuaViva_Pedalada
+  modo: -1
+  nomeDaArea: Pedalada
+  nivel: 2
+  areaDoHub: Area_RuaViva
+  conserto: "Mais bicicletas aparecem no biciclet\xE1rio da pra\xE7a da Catedral."
+  reconstruido: "Bicicletas no biciclet\xE1rio"
+  ligaOTransito: 0

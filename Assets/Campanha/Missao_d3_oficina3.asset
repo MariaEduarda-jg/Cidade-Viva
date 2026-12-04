@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d3_oficina3
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d3_oficina3
+  npc: 1
+  objetivo: "Entre na Oficina e ajude o mec\xE2nico Z\xE9."
+  falas:
+  - "Os ve\xEDculos de emerg\xEAncia chegaram pra conserto!"
+  - A cidade precisa deles prontos pra ajudar as pessoas.
+  - Entre na Oficina!
+  agradecimento: "Prontos! A viatura e o caminh\xE3o de bombeiros est\xE3o na pista, de prontid\xE3o."
+  cena: Minigame_Oficina
+  modo: -1
+  nomeDaArea: "Oficina de Ve\xEDculos"
+  nivel: 3
+  areaDoHub: Area_Oficina
+  conserto: "A viatura e o caminh\xE3o de bombeiros aparecem parados na pista ao sul do estacionamento."
+  reconstruido: "Viatura e caminh\xE3o de bombeiros"
+  ligaOTransito: 0

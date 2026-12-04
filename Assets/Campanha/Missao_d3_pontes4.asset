@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d3_pontes4
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d3_pontes4
+  npc: 2
+  objetivo: Entre nas Obras e ajude a engenheira Ana.
+  falas:
+  - "O lago da nossa esta\xE7\xE3o precisa de um jeito de passar por cima da \xE1gua."
+  - "E tem gente querendo atravessar o morro a p\xE9. Me ajuda? Entre nas Obras!"
+  agradecimento: "A pontezinha do lago da esta\xE7\xE3o ficou pronta!"
+  cena: Minigame_Obras
+  modo: 0
+  nomeDaArea: Obras da Cidade
+  nivel: 4
+  areaDoHub: Area_ObrasDaCidade
+  conserto: "Uma pontezinha aparece por cima do lago da esta\xE7\xE3o das Obras."
+  reconstruido: Pontezinha no lago das Obras
+  ligaOTransito: 0

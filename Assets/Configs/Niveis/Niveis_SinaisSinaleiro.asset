@@ -16,15 +16,15 @@ MonoBehaviour:
   - objetivo: "Uma via s\xF3. Abra o verde para os carros passarem!"
     velocidade: 1
     quantidadeDeObstaculos: 0
-    tempoEmSegundos: 60
-    quantidadeDeItens: 6
+    tempoEmSegundos: 45
+    quantidadeDeItens: 4
     errosPermitidos: -1
     regrasExtras: []
     extras:
     - nome: pedestres
       valor: 0
     - nome: intervalo
-      valor: 3.5
+      valor: 2.4
     estrelas:
       medida: 1
       para2Estrelas: 1
@@ -32,8 +32,8 @@ MonoBehaviour:
   - objetivo: Duas vias! Um verde de cada vez.
     velocidade: 1
     quantidadeDeObstaculos: 0
-    tempoEmSegundos: 90
-    quantidadeDeItens: 10
+    tempoEmSegundos: 60
+    quantidadeDeItens: 6
     errosPermitidos: -1
     regrasExtras:
     - duas_vias
@@ -41,7 +41,7 @@ MonoBehaviour:
     - nome: pedestres
       valor: 0
     - nome: intervalo
-      valor: 3.5
+      valor: 2.4
     estrelas:
       medida: 1
       para2Estrelas: 1
@@ -49,8 +49,26 @@ MonoBehaviour:
   - objetivo: "Agora os pedestres tamb\xE9m querem passar."
     velocidade: 1
     quantidadeDeObstaculos: 0
-    tempoEmSegundos: 110
-    quantidadeDeItens: 10
+    tempoEmSegundos: 75
+    quantidadeDeItens: 6
+    errosPermitidos: -1
+    regrasExtras:
+    - duas_vias
+    - pedestres
+    extras:
+    - nome: pedestres
+      valor: 3
+    - nome: intervalo
+      valor: 2.4
+    estrelas:
+      medida: 1
+      para2Estrelas: 1
+      para3Estrelas: 0
+  - objetivo: Mais carros e mais pedestres.
+    velocidade: 1
+    quantidadeDeObstaculos: 0
+    tempoEmSegundos: 85
+    quantidadeDeItens: 8
     errosPermitidos: -1
     regrasExtras:
     - duas_vias
@@ -59,25 +77,7 @@ MonoBehaviour:
     - nome: pedestres
       valor: 4
     - nome: intervalo
-      valor: 3.5
-    estrelas:
-      medida: 1
-      para2Estrelas: 1
-      para3Estrelas: 0
-  - objetivo: Mais carros e mais pedestres.
-    velocidade: 1
-    quantidadeDeObstaculos: 0
-    tempoEmSegundos: 130
-    quantidadeDeItens: 16
-    errosPermitidos: -1
-    regrasExtras:
-    - duas_vias
-    - pedestres
-    extras:
-    - nome: pedestres
-      valor: 8
-    - nome: intervalo
-      valor: 2.6
+      valor: 2.2
     estrelas:
       medida: 1
       para2Estrelas: 1
@@ -85,8 +85,8 @@ MonoBehaviour:
   - objetivo: "Vem uma ambul\xE2ncia: ela n\xE3o pode ficar esperando!"
     velocidade: 1
     quantidadeDeObstaculos: 0
-    tempoEmSegundos: 140
-    quantidadeDeItens: 16
+    tempoEmSegundos: 95
+    quantidadeDeItens: 8
     errosPermitidos: -1
     regrasExtras:
     - duas_vias
@@ -94,9 +94,9 @@ MonoBehaviour:
     - ambulancia
     extras:
     - nome: pedestres
-      valor: 8
+      valor: 4
     - nome: intervalo
-      valor: 2.6
+      valor: 2.2
     estrelas:
       medida: 1
       para2Estrelas: 1

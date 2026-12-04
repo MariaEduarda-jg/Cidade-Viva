@@ -36,6 +36,8 @@ namespace CidadeViva.EditorArte
                 // Toldo e tendas do evento Glotec (2026-12-02): a criança entra e sai por baixo; uma caixa do
                 // tamanho delas fecharia a entrada e seguraria a câmera.
                 if (TemNoNome(r.transform, raiz, "Toldo") || TemNoNome(r.transform, raiz, "Tenda_De_Feira")) continue;
+                // Abertura e final (grupo Cinematica, desligado no jogo) e os carros do trânsito: não são cenário.
+                if (TemNoNome(r.transform, raiz, "Cinematica") || TemNoNome(r.transform, raiz, "Trafego_Da_Cidade")) continue;
                 // Malha juntada (OtimizacaoWebGL.Combinar) ou peça de algo que já tem colisor próprio (monumento,
                 // ministério, bloco sobre pilotis): quem montou cuidou do colisor.
                 if (r.name.StartsWith("Combinado_") || TemColisorAcima(r.transform, raiz)) continue;
@@ -106,8 +108,14 @@ namespace CidadeViva.EditorArte
         static bool TemNomeDeChao(Transform t, Transform raiz)
         {
             for (var x = t; x != null && x != raiz; x = x.parent)
+            {
+                // Grupos de estado (Caos_2_Lama_E_Secas, Ordem_*, Faixa_1 da cidade bagunçada) não são chão: o nome
+                // deles não conta. Placa em pé também não (Placa_FaixaDePedestre). (2026-12-03)
+                if (x.name.StartsWith("Caos") || x.name.StartsWith("Ordem") || x.name.StartsWith("Faixa_") || x.name.StartsWith("Bagunca")) continue;
+                if (x.name.StartsWith("Placa")) return false;
                 foreach (var nome in NomesDeChao)
                     if (x.name.StartsWith(nome) || x.name.Contains("_" + nome)) return true;
+            }
             return false;
         }
 

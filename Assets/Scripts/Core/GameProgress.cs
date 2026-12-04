@@ -59,6 +59,8 @@ public static class GameProgress
     // Nível 1 sempre aberto; os outros abrem quando o anterior é concluído.
     public static bool NivelDesbloqueado(string nomeDaArea, int nivel)
     {
+        // Perfil do Professor (modo livre): tudo aberto.
+        if (Perfis.Ativo.professor) return true;
         return nivel <= 1 || ObterNiveisConcluidos(nomeDaArea) >= nivel - 1;
     }
 

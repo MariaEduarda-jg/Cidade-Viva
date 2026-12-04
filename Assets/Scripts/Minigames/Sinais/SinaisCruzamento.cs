@@ -39,6 +39,9 @@ public class SinaisCruzamento : MonoBehaviour
     [Tooltip("Tempo entre um veículo sair e o seguinte sair: é o que mantém a distância entre eles.")]
     public float intervaloDosCarros = 1.6f;
     public bool surgeNoAmarelo;
+    // O carrinho da criança (preenchido pelo SinaisMotorista): na obra, a outra mão não sai enquanto ele
+    // ainda está passando pelo trecho de mão única, e quem já saiu espera se ele estiver na frente.
+    [System.NonSerialized] public Transform carrinho;
 
     // O sinal do carrinho vai abrir: ninguém novo começa a atravessar.
     public bool Fechando { get; set; }
@@ -152,7 +155,7 @@ public class SinaisCruzamento : MonoBehaviour
         }
         if (sinalDaOutraMao != null)
         {
-            sinalDaOutraMao.Mudar(vermelho && !Fechando && sinal.TempoNaCor > 0.6f ? CorDoSinal.Verde : CorDoSinal.Vermelho);
+            sinalDaOutraMao.Mudar(vermelho && !Fechando && sinal.TempoNaCor > 0.6f && !CarrinhoNaMaoUnica ? CorDoSinal.Verde : CorDoSinal.Vermelho);
         }
     }
 
@@ -226,11 +229,24 @@ public class SinaisCruzamento : MonoBehaviour
             pedestres[i].localPosition = posicaoPedestre[i] + desvioPedestre[i];
             // Surge e some aos poucos nas pontas da calçada.
             float ponta = Mathf.Min(Mathf.Abs(posicaoPedestre[i].z - zDeChegada), Mathf.Abs(posicaoPedestre[i].z - zDeSaida));
-            pedestres[i].localScale = escalaPedestre[i] * Mathf.Clamp01(ponta / 1.2f);
+            pedestres[i].localScale = escalaPedestre[i];
+            bool aparece = ponta > 0.3f;
+            if (pedestres[i].gameObject.activeSelf != aparece) pedestres[i].gameObject.SetActive(aparece);
             if (animadores[i] != null)
             {
                 animadores[i].SetFloat(Velocidade, anda ? 0.5f : 0f);
             }
+        }
+    }
+
+    // Carrinho dentro do trecho de mão única da obra (entre a linha dele e a linha da outra mão).
+    public bool CarrinhoNaMaoUnica
+    {
+        get
+        {
+            if (sinalDaOutraMao == null || carrinho == null) return false;
+            Vector3 p = transform.InverseTransformPoint(carrinho.position);
+            return Mathf.Abs(p.x) < 6f && p.z > -9f && p.z < sinalDaOutraMao.transform.localPosition.z + 3f;
         }
     }
 
@@ -243,14 +259,14 @@ public class SinaisCruzamento : MonoBehaviour
         for (int i = 0; i < carros.Length; i++)
         {
             if (!carroAndando[i] && avanco[i] >= 0f && vermelho && !Fechando && sinal.TempoNaCor > 0.6f
-                && falta > cruzar + 0.6f && tempoDesdeASaida >= intervaloDosCarros)
+                && falta > cruzar + 0.6f && tempoDesdeASaida >= intervaloDosCarros && !CarrinhoNaMaoUnica)
             {
                 carroAndando[i] = true;
                 tempoDesdeASaida = 0f;
             }
             if (carroAndando[i])
             {
-                avanco[i] += velocidadeDosCarros * Time.deltaTime;
+                if (!CarrinhoNaFrente(i)) avanco[i] += velocidadeDosCarros * Time.deltaTime;
                 if (avanco[i] >= esperaDosCarros + fimDosCarros)
                 {
                     avanco[i] = -fimDosCarros;
@@ -292,11 +308,25 @@ public class SinaisCruzamento : MonoBehaviour
         }
     }
 
+    // Na mesma faixa, logo à frente: o veículo espera (nunca atravessa o carrinho).
+    private bool CarrinhoNaFrente(int i)
+    {
+        if (carrinho == null) return false;
+        Vector3 p = transform.InverseTransformPoint(carrinho.position) - carros[i].localPosition;
+        Vector3 d = direcaoDosCarros[i].normalized;
+        float frente = Vector3.Dot(p, d);
+        float lado = (p - d * frente).magnitude;
+        return frente > 0f && frente < 7f && lado < 2.6f;
+    }
+
     private void ColocarVeiculo(int i)
     {
         carros[i].localPosition = inicioDosCarros[i] + direcaoDosCarros[i] * avanco[i];
-        // Surge e some aos poucos nas pontas do caminho.
+        // Sempre no tamanho certo (antes crescia do chão nas pontas, 2026-12-04): o caminho começa e acaba
+        // longe, fora da tela; parado lá na ponta, fica escondido.
+        carros[i].localScale = escalaCarro[i];
         float ponta = Mathf.Min(avanco[i] + fimDosCarros, esperaDosCarros + fimDosCarros - avanco[i]);
-        carros[i].localScale = escalaCarro[i] * Mathf.Clamp01(ponta / 3f);
+        bool visivel = ponta > 0.5f;
+        if (carros[i].gameObject.activeSelf != visivel) carros[i].gameObject.SetActive(visivel);
     }
 }

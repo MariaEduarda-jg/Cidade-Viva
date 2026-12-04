@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d2_planejar2
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d2_planejar2
+  npc: 2
+  objetivo: Entre nas Obras e planeje as ruas com a engenheira Ana.
+  falas:
+  - "A cal\xE7ada do Eixo, do lado da tenda, ficou cheia de lama e de buracos."
+  - "Quem anda a p\xE9 precisa dela! Me ajuda a planejar? Entre nas Obras!"
+  agradecimento: "A cal\xE7ada na frente da tenda ficou limpa de novo!"
+  cena: Minigame_Obras
+  modo: 1
+  nomeDaArea: Planejar a rua
+  nivel: 2
+  areaDoHub: Area_ObrasDaCidade
+  conserto: "A lama, o buraco e os pap\xE9is da cal\xE7ada do Eixo, em frente \xE0 tenda, somem."
+  reconstruido: "Cal\xE7ada em frente \xE0 tenda consertada"
+  ligaOTransito: 0

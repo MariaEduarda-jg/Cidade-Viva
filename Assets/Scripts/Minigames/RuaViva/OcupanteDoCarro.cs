@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// Uma pessoa da família (ou a vovó) que pode andar na rua e sentar num banco do carro.
+// Uma pessoa da família (ou a tia) que pode andar na rua e sentar num banco do carro.
 // Sentada, usa o último quadro da animação "SitDown"; "quadril" e "cabeca" são as posições do quadril e da
 // cabeça nessa pose (medidas pelo construtor), pra pôr o quadril em cima do assento.
 public class OcupanteDoCarro : MonoBehaviour

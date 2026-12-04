@@ -317,8 +317,10 @@ namespace CidadeViva.EditorArte
                 Base(Motor, 1, Eletrico));
 
             Receita("caminhao_de_bombeiro", "QuatroRodas",
-                "NENHUMA peça vem da definição: ela fala de cor (\"vermelho\"), tamanho (\"grande\"), velocidade (\"veloz\") e do que o caminhão leva, mas não de rodas, motor, sirene nem luzes. "
-                + notaDaBase + "4 rodas e 1 motor. Sirene e luzes entram só como extras aceitos. O \"vermelho\" está no modelo do veículo.",
+                "A mangueira vem de \"os equipamentos para apagar os incêndios\" (2026-12-04; a definição não diz quais equipamentos: a mangueira é a escolha do jogo pra representar). "
+                + "A definição também fala de cor (\"vermelho\"), tamanho (\"grande\") e velocidade (\"veloz\"), mas não de rodas, motor, sirene nem faróis. "
+                + notaDaBase + "4 rodas e 1 motor. Sirene e faróis entram só como extras aceitos. O \"vermelho\" está no modelo do veículo.",
+                Item(TipoDePeca.Mangueira, 1, "os equipamentos para apagar os incêndios"),
                 Base(Roda, 4),
                 Base(Motor, 1, Eletrico));
 
@@ -802,6 +804,16 @@ namespace CidadeViva.EditorArte
                     F.Barra(v, "Coluna", "Cinza_Escuro", F.V(x, .1f, z), F.V(x, -.3f, z), .05f);
             F.Salvar(raiz, Categoria);
 
+            // "os equipamentos para apagar os incêndios" (caminhão de bombeiro): carretel com a mangueira e o esguicho.
+            v = NovaPeca(TipoDePeca.Mangueira, F.V(0, 20, 0), out raiz);
+            F.Cubo(v, "Suporte", "Cinza_Escuro", F.V(0, -.2f, 0), F.V(.56f, .05f, .3f));
+            foreach (float x in new[] { -.22f, .22f })
+                F.Cilindro(v, "Disco", "Cinza_Claro", F.V(x, 0, 0), F.V(.42f, .025f, .42f), F.V(0, 0, 90));
+            F.Cilindro(v, "Mangueira_Enrolada", "Vermelho", Vector3.zero, F.V(.34f, .2f, .34f), F.V(0, 0, 90));
+            F.Barra(v, "Ponta_Solta", "Vermelho", F.V(.1f, .14f, .1f), F.V(.32f, .05f, .26f), .06f);
+            F.Barra(v, "Esguicho", "Mostarda", F.V(.32f, .05f, .26f), F.V(.36f, .03f, .38f), .07f);
+            F.Salvar(raiz, Categoria);
+
             // Peças que nenhum veículo de rua tem: são as erradas.
             v = NovaPeca(TipoDePeca.Asa, F.V(0, 0, 0), out raiz);
             F.Cubo(v, "Asa", "Cinza_Claro", F.V(-.04f, 0, 0), F.V(.74f, .07f, .36f), F.V(0, 0, 6));
@@ -875,6 +887,7 @@ namespace CidadeViva.EditorArte
             Encaixe(chassi, encaixes, TipoDePeca.Engate, F.V(0, .45f, -1.25f));
             Encaixe(chassi, encaixes, TipoDePeca.Trilho, F.V(0, .03f, 0), 90);
             Encaixe(chassi, encaixes, TipoDePeca.Cobertura, F.V(0, 1.3f, 0));
+            Encaixe(chassi, encaixes, TipoDePeca.Mangueira, F.V(.5f, .75f, -.3f));
             SalvarChassi(chassi, encaixes);
 
             // Chassi de um eixo só (reboque): uma roda de cada lado e o engate na frente.

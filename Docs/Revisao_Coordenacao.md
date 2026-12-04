@@ -1,6 +1,6 @@
 # Cidade Viva: revisão da coordenação
 
-Gerado em 18/11/2026. Este documento junta, por jogo, as regras que o Cidade Viva usa para ensinar os 38 verbetes do Glotrânsito.
+Gerado em 04/12/2026. Este documento junta, por jogo, as regras que o Cidade Viva usa para ensinar os 38 verbetes do Glotrânsito.
 
 Em cada jogo há duas listas:
 - **Vem da definição**: a regra e o trecho da definição, copiado letra por letra, que a justifica.
@@ -44,7 +44,7 @@ A criança lê a definição e monta o veículo com as peças que a definição 
 
 **Não vem da definição:**
 
-- Encaixa sem erro (extra aceito): assento, luzes.
+- Encaixa sem erro (extra aceito): assento, faróis.
 - Observação: A definição diz só "motor", sem dizer de que tipo: por isso o encaixe aceita o motor comum e o motor elétrico. "para transporte do motoqueiro e mais uma pessoa" fala de quem ela leva, não de assento: não virou peça.
 
 ### Automóvel (nível 1)
@@ -58,7 +58,7 @@ A criança lê a definição e monta o veículo com as peças que a definição 
 
 **Não vem da definição:**
 
-- Encaixa sem erro (extra aceito): assento, luzes, carroceria.
+- Encaixa sem erro (extra aceito): assento, faróis, carroceria.
 - Observação: A definição diz só "motor", sem dizer de que tipo: por isso o encaixe aceita o motor comum e o motor elétrico. "quatro ou mais rodas": fica pronto com 4 e aceita até 6 (o chassi tem 6 encaixes). "transporte de pessoas ou cargas" não virou assento nem carroceria.
 
 ### Quadriciclo (nível 2)
@@ -73,7 +73,7 @@ A criança lê a definição e monta o veículo com as peças que a definição 
 
 **Não vem da definição:**
 
-- Encaixa sem erro (extra aceito): assento, luzes.
+- Encaixa sem erro (extra aceito): assento, faróis.
 - Observação: A definição diz só "motor", sem dizer de que tipo: por isso o encaixe aceita o motor comum e o motor elétrico. "Pode ter ou não uma parte de cima para cobrir": a cobertura é opcional (encaixa sem erro, não é exigida). "levar pessoas ou coisas" não virou peça.
 
 ### Ônibus (nível 2)
@@ -87,7 +87,7 @@ A criança lê a definição e monta o veículo com as peças que a definição 
 
 **Não vem da definição:**
 
-- Encaixa sem erro (extra aceito): assento, luzes.
+- Encaixa sem erro (extra aceito): assento, faróis.
 - Observação: A definição diz só "motor", sem dizer de que tipo: por isso o encaixe aceita o motor comum e o motor elétrico. "quatro ou seis rodas": fica pronto com 4 e aceita até 6. ATENÇÃO: o jogo também deixa terminar com 5 (4 obrigatórias + 1), o que a definição não diz. "para transportar muitas pessoas" não virou assento.
 
 ### Ambulância (nível 2)
@@ -102,7 +102,7 @@ A criança lê a definição e monta o veículo com as peças que a definição 
 
 - Roda (4): o veículo precisa, mas a definição não cita.
 - Motor (1): o veículo precisa, mas a definição não cita.
-- Encaixa sem erro (extra aceito): assento, luzes.
+- Encaixa sem erro (extra aceito): assento, faróis.
 - Observação: Só a sirene vem da definição. BASE PADRÃO (não vem da definição): 4 rodas e 1 motor, porque a definição não diz quantas rodas nem fala de motor. "transporta pessoas doentes" e "cuida delas" não viraram peça. Luzes entram como extra aceito (a definição não fala de luzes).
 
 ### Viatura (nível 3)
@@ -113,7 +113,7 @@ A criança lê a definição e monta o veículo com as peças que a definição 
 
 - Motor (1). Trecho: "com motor". Também aceita: motor elétrico.
 - Roda (4). Trecho: "quatro rodas".
-- Luzes (1). Trecho: "tem luzes que acendem e apagam".
+- Faróis (1). Trecho: "tem luzes que acendem e apagam".
 
 **Não vem da definição:**
 
@@ -126,14 +126,14 @@ A criança lê a definição e monta o veículo com as peças que a definição 
 
 **Vem da definição:**
 
-- Nenhuma peça (todas as peças deste veículo são da lista de baixo).
+- Mangueira (1). Trecho: "os equipamentos para apagar os incêndios".
 
 **Não vem da definição:**
 
 - Roda (4): o veículo precisa, mas a definição não cita.
 - Motor (1): o veículo precisa, mas a definição não cita.
-- Encaixa sem erro (extra aceito): assento, sirene, luzes.
-- Observação: NENHUMA peça vem da definição: ela fala de cor ("vermelho"), tamanho ("grande"), velocidade ("veloz") e do que o caminhão leva, mas não de rodas, motor, sirene nem luzes. BASE PADRÃO (não vem da definição): 4 rodas e 1 motor. Sirene e luzes entram só como extras aceitos. O "vermelho" está no modelo do veículo.
+- Encaixa sem erro (extra aceito): assento, sirene, faróis.
+- Observação: A mangueira vem de "os equipamentos para apagar os incêndios" (2026-12-04; a definição não diz quais equipamentos: a mangueira é a escolha do jogo pra representar). A definição também fala de cor ("vermelho"), tamanho ("grande") e velocidade ("veloz"), mas não de rodas, motor, sirene nem faróis. BASE PADRÃO (não vem da definição): 4 rodas e 1 motor. Sirene e faróis entram só como extras aceitos. O "vermelho" está no modelo do veículo.
 
 ### Bonde (nível 3)
 
@@ -148,7 +148,7 @@ A criança lê a definição e monta o veículo com as peças que a definição 
 **Não vem da definição:**
 
 - Roda (4): o veículo precisa, mas a definição não cita.
-- Encaixa sem erro (extra aceito): assento, luzes.
+- Encaixa sem erro (extra aceito): assento, faróis.
 - No teste da pista, anda sobre os trilhos (sem volante).
 - Observação: Motor elétrico e trilhos vêm da definição; o motor comum é recusado citando "com motor elétrico". BASE PADRÃO (não vem da definição): 4 rodas (a definição não fala de rodas). Na pista ele anda em cima dos trilhos. "para transportar pessoas" não virou assento.
 
@@ -164,7 +164,7 @@ A criança lê a definição e monta o veículo com as peças que a definição 
 
 - Roda (4): o veículo precisa, mas a definição não cita.
 - Motor (1): o veículo precisa, mas a definição não cita.
-- Encaixa sem erro (extra aceito): assento, luzes.
+- Encaixa sem erro (extra aceito): assento, faróis.
 - Observação: Só o engate vem da definição ("serve para puxar carretas"). "Caminhão" não é verbete do glossário, então não há definição de onde tirar rodas e motor. BASE PADRÃO (não vem da definição): 4 rodas e 1 motor.
 
 ### Reboque (nível 4)
@@ -179,7 +179,7 @@ A criança lê a definição e monta o veículo com as peças que a definição 
 
 **Não vem da definição:**
 
-- Encaixa sem erro (extra aceito): carroceria, luzes.
+- Encaixa sem erro (extra aceito): carroceria, faróis.
 - No teste da pista, é puxado pelo caminhão trator: a criança aperta "Engatar".
 - Observação: Duas rodas e o engate vêm da definição; qualquer motor é recusado citando "sem motor". Depois de montado há o passo de engatar: ele é "arrastado por outro veículo com motor", e o jogo usa o caminhão trator (que "serve para puxar carretas") pra puxar.
 
@@ -210,7 +210,7 @@ A criança lê a definição e monta o veículo com as peças que a definição 
 
 **Não vem da definição:**
 
-- Encaixa sem erro (extra aceito): luzes.
+- Encaixa sem erro (extra aceito): faróis.
 - No teste da pista, anda mais devagar.
 - Observação: "Tipo de moto": o glossário não tem o verbete "moto", mas a definição de motocicleta termina com "Ver moto"; por isso o motor e as duas rodas vêm da definição de motocicleta. A definição diz só "motor", sem dizer de que tipo: por isso o encaixe aceita o motor comum e o motor elétrico. O assento vem de "o motorista fica com as pernas juntas" (formato próprio de assento). "mais devagar": na pista ela anda a 70% da velocidade. "mais leve" não virou peça.
 
@@ -225,7 +225,7 @@ A criança lê a definição e monta o veículo com as peças que a definição 
 
 **Não vem da definição:**
 
-- Encaixa sem erro (extra aceito): assento, luzes.
+- Encaixa sem erro (extra aceito): assento, faróis.
 - Observação: A definição diz só "motor", sem dizer de que tipo: por isso o encaixe aceita o motor comum e o motor elétrico. São exatamente quatro rodas (a quinta é recusada): é o que separa do ônibus, que aceita seis. "parece um ônibus menor" e "transporte de passageiros" não viraram peça.
 
 ## 2. Obras da Cidade (14 vias e estruturas)
@@ -346,6 +346,9 @@ A criança vê um caminho cortado e quem precisa passar, escolhe uma estrutura e
 
 ### Problemas: Pontes e Passagens
 
+- **Nível 0, problema 1**: A ambulância precisa passar: um rio. Opções: viaduto, ponte, túnel, passarela. Certa: **ponte**, trecho "atravessem sobre água, como de rios ou lagos".
+- **Nível 0, problema 3**: A caminhonete precisa passar: uma avenida com carros. Opções: passarela, passagem subterrânea, viaduto, faixa de pedestre. Certa: **viaduto**, trecho "Via elevada para veículos".
+- **Nível 0, problema 4**: O cachorro precisa passar: uma rua. Opções: passagem subterrânea, passarela, faixa de pedestre, túnel. Certa: **passagem subterrânea**, trecho "para pedestre, ou animal atravessar".
 - **Nível 1, problema 1**: O carro precisa passar: um rio. Opções: túnel, ponte. Certa: **ponte**, trecho "atravessem sobre água, como de rios ou lagos".
 - **Nível 1, problema 2**: A van precisa passar: um morro. Opções: túnel, ponte. Certa: **túnel**, trecho "através de outras vias, morros e montanhas".
 - **Nível 2, problema 1**: O táxi precisa passar: uma avenida com carros. Opções: viaduto, passarela. Certa: **viaduto**, trecho "para veículos passarem por cima de outras vias".
@@ -353,15 +356,18 @@ A criança vê um caminho cortado e quem precisa passar, escolhe uma estrutura e
 - **Nível 3, problema 1**: O cachorro precisa passar: uma avenida com carros. Opções: passagem subterrânea, passarela, viaduto. Certa: **passagem subterrânea**, trecho "para pedestre, ou animal atravessar".
 - **Nível 3, problema 2**: O vovô precisa passar: uma rua. Opções: viaduto, faixa de pedestre, ponte. Certa: **faixa de pedestre**, trecho "para o pedestre atravessar com segurança quando o veículo para".
 - **Nível 4, problema 1**: A moça precisa passar: um rio. Opções: ponte, passarela, passagem subterrânea, faixa de pedestre. Certa: **ponte**, trecho "veículos, pedestres e animais atravessem sobre água".
-- **Nível 4, problema 2**: O menino precisa passar: um morro. Opções: passarela, túnel, ponte, viaduto. Certa: **túnel**, trecho "para o transporte de veículos ou pessoas através de outras vias, morros e montanhas".
-- **Nível 4, problema 3**: A caminhonete precisa passar: uma avenida com carros. Opções: passarela, passagem subterrânea, viaduto, faixa de pedestre. Certa: **viaduto**, trecho "Via elevada para veículos".
-- **Nível 5, problema 1**: A ambulância precisa passar: um rio. Opções: viaduto, ponte, túnel, passarela. Certa: **ponte**, trecho "atravessem sobre água, como de rios ou lagos".
-- **Nível 5, problema 2**: A ambulância precisa passar: um morro. Opções: ponte, viaduto, túnel, passagem subterrânea. Certa: **túnel**, trecho "através de outras vias, morros e montanhas".
+- **Nível 4, problema 2**: O menino precisa passar: um morro. Opções: passarela, túnel, ponte. Certa: **túnel**, trecho "para o transporte de veículos ou pessoas através de outras vias, morros e montanhas".
+- **Nível 5, problema 2**: A ambulância precisa passar: um morro. Opções: ponte, passarela, túnel, passagem subterrânea. Certa: **túnel**, trecho "através de outras vias, morros e montanhas".
 - **Nível 5, problema 3**: A ambulância precisa passar: uma avenida com carros. Opções: passarela, passagem subterrânea, faixa de pedestre, viaduto. Certa: **viaduto**, trecho "para veículos passarem por cima de outras vias".
-- **Nível 5, problema 4**: O cachorro precisa passar: uma rua. Opções: passagem subterrânea, passarela, faixa de pedestre, túnel. Certa: **passagem subterrânea**, trecho "para pedestre, ou animal atravessar".
 
 ### Problemas: Planejar a rua
 
+- **Nível 0, problema 1**: "O caminhão vai da fazenda até a cidade." (ligar uma fazenda à cidade; quem passa: o caminhão). Opções: via urbana, via rural, ciclovia, calçada. Certa: **via rural**, trecho "liga propriedades rurais às cidades".
+  - Não vem da definição: A definição de via rural/via urbana não diz quem passa: isso vem da definição de via. A via (peça geral) também serviria aqui, por isso não é oferecida. Caminhão foi tratado como veículo.
+- **Nível 0, problema 2**: "O táxi vai do prédio até a padaria, dentro da cidade." (um caminho dentro da cidade; quem passa: o táxi). Opções: via rural, estacionamento, via urbana, retorno. Certa: **via urbana**, trecho "dentro da cidade, que fica próxima a casas, prédios e lojas".
+  - Não vem da definição: A definição de via rural/via urbana não diz quem passa: isso vem da definição de via. A via (peça geral) também serviria aqui, por isso não é oferecida.
+- **Nível 0, problema 3**: "O cachorro vai passear por esta rua, fora do caminho dos carros." (a beira de uma rua com carros; quem passa: o cachorro). Opções: ciclofaixa, ciclovia, calçada, retorno. Certa: **calçada**, trecho "pedestres ou animais".
+  - Não vem da definição: "Parte de uma rua" / "ao lado da via dos outros veículos" foi encenado como a beira de uma rua com carros passando.
 - **Nível 1, problema 1**: "O caminhão vai da fazenda até a cidade." (ligar uma fazenda à cidade; quem passa: o caminhão). Opções: via urbana, via rural. Certa: **via rural**, trecho "liga propriedades rurais às cidades".
   - Não vem da definição: A definição de via rural/via urbana não diz quem passa: isso vem da definição de via. A via (peça geral) também serviria aqui, por isso não é oferecida. Caminhão foi tratado como veículo.
 - **Nível 1, problema 2**: "O carro vai da casa até a loja, dentro da cidade." (um caminho dentro da cidade; quem passa: o carro). Opções: via urbana, via rural. Certa: **via urbana**, trecho "dentro da cidade, que fica próxima a casas, prédios e lojas".
@@ -378,12 +384,6 @@ A criança vê um caminho cortado e quem precisa passar, escolhe uma estrutura e
   - Não vem da definição: A avenida de duas pistas com canteiro no meio é encenação do jogo; a definição só fala em mudar de lado e de sentido.
 - **Nível 4, problema 2**: "Três carros chegaram à loja e precisam ficar guardados." (guardar veículos; quem passa: o táxi). Opções: retorno, estacionamento, calçada, via rural. Certa: **estacionamento**, trecho "Local para guardar veículos temporariamente, de forma organizada".
   - Não vem da definição: "temporariamente" não aparece no jogo. "De forma organizada" virou vagas pintadas, uma pra cada carro.
-- **Nível 4, problema 3**: "O cachorro vai passear por esta rua, fora do caminho dos carros." (a beira de uma rua com carros; quem passa: o cachorro). Opções: ciclofaixa, ciclovia, calçada, retorno. Certa: **calçada**, trecho "pedestres ou animais".
-  - Não vem da definição: "Parte de uma rua" / "ao lado da via dos outros veículos" foi encenado como a beira de uma rua com carros passando.
-- **Nível 5, problema 1**: "O caminhão vai da fazenda até a cidade." (ligar uma fazenda à cidade; quem passa: o caminhão). Opções: via urbana, via rural, ciclovia, calçada. Certa: **via rural**, trecho "liga propriedades rurais às cidades".
-  - Não vem da definição: A definição de via rural/via urbana não diz quem passa: isso vem da definição de via. A via (peça geral) também serviria aqui, por isso não é oferecida. Caminhão foi tratado como veículo.
-- **Nível 5, problema 2**: "O táxi vai do prédio até a padaria, dentro da cidade." (um caminho dentro da cidade; quem passa: o táxi). Opções: via rural, estacionamento, via urbana, retorno. Certa: **via urbana**, trecho "dentro da cidade, que fica próxima a casas, prédios e lojas".
-  - Não vem da definição: A definição de via rural/via urbana não diz quem passa: isso vem da definição de via. A via (peça geral) também serviria aqui, por isso não é oferecida.
 - **Nível 5, problema 3**: "A menina vai a pé para a escola por esta rua." (a beira de uma rua com carros; quem passa: a menina). Opções: ciclofaixa, ciclovia, estacionamento, calçada. Certa: **calçada**, trecho "destinada para a passagem de pedestres ou animais".
   - Não vem da definição: "Parte de uma rua" / "ao lado da via dos outros veículos" foi encenado como a beira de uma rua com carros passando.
 - **Nível 5, problema 4**: "O ciclista vai para a escola por esta rua, ao lado dos carros." (a beira de uma rua com carros; quem passa: o ciclista). Opções: ciclofaixa, calçada, ciclovia, retorno. Certa: **ciclofaixa**, trecho "está ao lado da via dos outros veículos".
@@ -440,6 +440,7 @@ Dois modos: "Motorista Mirim" (a criança dirige e obedece os semáforos) e "Sin
 - O semáforo de pedestre abrir junto com o vermelho dos carros (Motorista Mirim): é o ciclo que o jogo escolheu.
 - A AMBULÂNCIA: a definição dela não fala de semáforo. No jogo ela obedece o sinal como os outros carros e conta um erro se ficar parada no vermelho por mais de 8 s. Ela não fura o sinal.
 - A buzina de quem espera muito: só efeito sonoro, sem regra.
+- Sinaleiro: o jogo não deixa abrir o verde (ou o amarelo) de uma via enquanto a outra via, ou a faixa que a cruza, não estiver no vermelho; explica num balão e não conta erro. A seta amarela que mostra o botão a apertar também é ajuda do jogo.
 - Em que jogada cada cartão abre: sinal verde, amarelo e vermelho no Motorista Mirim (primeira vez que a regra é cumprida); semáforo e semáforo de pedestre no Sinaleiro (primeiro carro e primeiro pedestre que passam no verde).
 
 ## 4. Rua Viva, parte 1: Passeio de Carro (passageiro, cinto de segurança, buzina)
@@ -482,12 +483,13 @@ A criança vai no banco de trás do carro da família. Antes de sair, prende o c
 
 ### Não vem da definição
 
-- AS MISSÕES DEPOIS DA ENCHENTE: 1 o parque que reabriu; 2 buscar a vovó na rodoviária; 3 levar o caçula à escola (buscando a filha na casa da amiga); 4 levar doações ao hospital; 5 a festa da reconstrução. Os lugares do percurso (parque, rodoviária, cruzamento, escola, bombeiros, hospital, delegacia, Lago Paranoá, obra, festa, casa da amiga, casa da vovó), os nomes nas placas e as notícias do rádio também são do jogo.
-- O safari ligado aos lugares: ambulância no hospital, ônibus na rodoviária, viatura na delegacia, ponte no lago etc. É associação do jogo, não das definições.
-- QUEM APERTA A BUZINA É O MOTORISTA. A definição diz "quando alguém apertado", sem dizer quem. A criança toca no meio do volante pra pedir, e a mão do motorista aperta. A mão é uma forma simples, solta do corpo do personagem.
+- A turma da reconstrução: nas curvas (onde não cabe lugar nem pessoa), duas pessoas de colete acenam na calçada e o motorista comenta, pra a criança nunca ficar mais de uns 6 s sem nada pra ver. É enfeite do jogo.
+- AS MISSÕES DEPOIS DA ENCHENTE: 1 o parque que reabriu; 2 buscar a tia na rodoviária; 3 levar o caçula à escola (buscando a filha na casa da amiga); 4 levar doações ao hospital; 5 a festa da reconstrução (buscando a tia em casa). Os lugares do percurso (parque, rodoviária, cruzamento, escola, bombeiros, hospital, delegacia, Eixo Monumental, obra, festa, casa da amiga, casa da tia), os nomes nas placas e as notícias do rádio também são do jogo.
+- O safari ligado aos lugares: ambulância no hospital, ônibus na rodoviária e no Eixo Monumental, viatura na delegacia etc. É associação do jogo, não das definições.
+- QUEM APERTA A BUZINA É O MOTORISTA. A definição diz "quando alguém apertado", sem dizer quem. A criança toca no meio do volante pra pedir, e a mão do motorista aperta. São os braços do próprio pai que vão até o volante.
 - O motorista prende o próprio cinto sozinho, e a criança puxa a fivela dos outros (adultos também). Na vida real cada adulto prende o seu e ajuda as crianças.
 - A chave só liga o carro depois de todos de cinto ("o carro só sai com todos de cinto"): a definição diz que a gente deve prender ao entrar, não fala da chave.
-- A criança vai no meio do banco de trás: vem da regra de trânsito (criança no banco de trás), não do glossário. Pelo mesmo motivo nenhuma criança vai na frente; o banco da frente fica vazio na maior parte das missões (também pra cabeça de quem vai na frente não tapar a rua), e só a vovó senta lá, no fim da missão 2.
+- A criança vai no meio do banco de trás: vem da regra de trânsito (criança no banco de trás), não do glossário. Pelo mesmo motivo nenhuma criança vai na frente; o banco da frente fica vazio na maior parte das missões (também pra cabeça de quem vai na frente não tapar a rua), e só a tia senta lá, no fim da missão 2.
 - Coisas soltas (ursinho, caixas) voam na freada e vão pro chão do carro; nos níveis 4 e 5 a criança guarda tudo no porta-malas antes de sair. A definição fala de não machucar quem está de cinto, não de objetos.
 - A bola que atravessa a rua e faz o motorista frear (níveis 2 e 4), e quem está de cinto inclinar um pouco e ficar no banco.
 - Buzinar à toa ser errado e assustar a família: a definição diz para que serve a buzina, não proíbe outros usos.
@@ -495,7 +497,7 @@ A criança vai no banco de trás do carro da família. Antes de sair, prende o c
 - No cruzamento, o verde abre depois de alguns segundos com o carro parado.
 - Desafivelar ao descer (escola): a definição não fala de soltar o cinto.
 - "Automóvel" aceitar ônibus, ambulância, bombeiro, viatura e micro-ônibus (vem da letra: "Veículo com motor, com quatro ou mais rodas"); o semáforo de pedestre também responde "semáforo"; ciclista e bicicleta elétrica também respondem "bicicleta".
-- Modelos substitutos: micro-ônibus = van; ciclista = bicicleta com menino parado em cima. O carro da família, os bancos e a cabine são formas da paleta.
+- Modelos substitutos: micro-ônibus = van; ciclista = uma moça pedalando numa bicicleta (o mesmo jeito de pedalar da Pedalada), no anel de ciclovia do parque. O carro da família, os bancos e a cabine são formas da paleta; o Eixo Monumental é simplificado (Museu, Catedral e três blocos de ministério).
 - O retrovisor, o rádio, os carros que vêm na outra mão (níveis 2 a 5, mais cheio no 4 e no 5).
 - Passageiro, cinto de segurança e buzina não aparecem como pedido do safari: são a própria mecânica. Os outros verbetes fora dos pedidos: via, via rural, via urbana, calçada, ciclofaixa, retorno, túnel, viaduto, passarela, passagem subterrânea, engarrafamento, bonde, quadriciclo, sinal verde, sinal amarelo e sinal vermelho (este aparece no cruzamento, sem pedido).
 
@@ -510,14 +512,14 @@ A criança vai no banco de trás do carro da família. Antes de sair, prende o c
 - Rádio: "O parque da cidade reabriu hoje!" / "A água baixou e as ruas estão secando."
 - Na chegada: "Chegamos ao parque! Todo mundo de cinto, do começo ao fim."
 
-**Missão 2: buscar a vovó** (nível 2)
+**Missão 2: buscar a tia** (nível 2)
 
-- Texto: "A vovó chega de ônibus na rodoviária. Vamos buscar!"
+- Texto: "A tia chega de ônibus na rodoviária. Vamos buscar!"
 - Novidade: "Novo: a freada e a buzina."
 - No carro: o pai, a mãe, você (a criança); soltos nos bancos: um ursinho.
-- Caminho: passa por Bairro (pedido do safari: motocicleta); uma bola atravessa a rua (o motorista freia); passa por Cruzamento (pedido do safari: semáforo); alguém vem pra rua sem ver o carro (hora da buzina); chega em Rodoviária (pedido do safari: ônibus); entra a vovó.
+- Caminho: passa por Bairro (pedido do safari: motocicleta); uma bola atravessa a rua (o motorista freia); passa por Cruzamento (pedido do safari: semáforo); alguém vem pra rua sem ver o carro (hora da buzina); chega em Rodoviária (pedido do safari: ônibus); entra a tia.
 - Rádio: "Os ônibus voltaram a chegar na rodoviária!" / "Os semáforos do cruzamento já funcionam de novo."
-- Na chegada: "A vovó chegou! E já está de cinto."
+- Na chegada: "A tia chegou! E já está de cinto."
 
 **Missão 3: dia de escola** (nível 3)
 
@@ -533,16 +535,16 @@ A criança vai no banco de trás do carro da família. Antes de sair, prende o c
 - Texto: "A família leva brinquedos e roupas pro hospital. Primeiro, guarde as coisas soltas!"
 - Novidade: "Novo: coisa solta no banco voa na freada. E a rua está mais cheia."
 - No carro: o pai, a mãe, você (a criança); soltos nos bancos: uma caixa, um ursinho (a criança guarda no porta-malas antes de sair).
-- Caminho: passa por Obra da reconstrução (pedido do safari: caminhão trator); uma bola atravessa a rua (o motorista freia); passa por Lago Paranoá (pedido do safari: ponte); alguém vem pra rua sem ver o carro (hora da buzina); passa por Delegacia (pedido do safari: viatura); alguém anda pela calçada, olhando (não precisa buzinar); alguém vem pra rua sem ver o carro (hora da buzina); chega em Hospital (pedido do safari: ambulância).
-- Rádio: "O hospital pede doações de roupas e brinquedos." / "A ponte do lago já foi consertada."
+- Caminho: passa por Obra da reconstrução (pedido do safari: caminhão trator); uma bola atravessa a rua (o motorista freia); passa por Eixo Monumental (pedido do safari: ônibus); alguém vem pra rua sem ver o carro (hora da buzina); passa por Delegacia (pedido do safari: viatura); alguém anda pela calçada, olhando (não precisa buzinar); alguém vem pra rua sem ver o carro (hora da buzina); chega em Hospital (pedido do safari: ambulância).
+- Rádio: "O hospital pede doações de roupas e brinquedos." / "O Eixo Monumental já está limpinho de novo."
 - Na chegada: "As doações chegaram ao hospital!"
 
 **Missão 5: a festa da reconstrução** (nível 5)
 
-- Texto: "A cidade está quase toda arrumada! A mãe espera na festa. No caminho, a família busca a vovó."
+- Texto: "A cidade está quase toda arrumada! A mãe espera na festa. No caminho, a família busca a tia."
 - Novidade: "Agora é tudo junto: a viagem inteira."
 - No carro: o pai, você (a criança), a filha; soltos nos bancos: uma caixa (a criança guarda no porta-malas antes de sair).
-- Caminho: para em Casa da vovó: entra a vovó; passa por Parque (pedido do safari: ciclista); alguém vem pra rua sem ver o carro (hora da buzina); passa por Obra da reconstrução (pedido do safari: reboque); alguém anda pela calçada, olhando (não precisa buzinar); passa por Cruzamento (pedido do safari: semáforo de pedestre); alguém vem pra rua sem ver o carro (hora da buzina); passa por Rodoviária (pedido do safari: micro-ônibus); alguém anda pela calçada, olhando (não precisa buzinar); alguém vem pra rua sem ver o carro (hora da buzina); chega em Festa da reconstrução (pedido do safari: estacionamento); a mãe está esperando.
+- Caminho: para em Casa da tia: entra a tia; passa por Parque (pedido do safari: ciclista); alguém vem pra rua sem ver o carro (hora da buzina); passa por Obra da reconstrução (pedido do safari: reboque); alguém anda pela calçada, olhando (não precisa buzinar); passa por Cruzamento (pedido do safari: semáforo de pedestre); alguém vem pra rua sem ver o carro (hora da buzina); passa por Rodoviária (pedido do safari: micro-ônibus); alguém anda pela calçada, olhando (não precisa buzinar); alguém vem pra rua sem ver o carro (hora da buzina); chega em Festa da reconstrução (pedido do safari: estacionamento); a mãe está esperando.
 - Rádio: "Hoje tem festa da reconstrução!" / "A cidade está quase toda arrumada."
 - Na chegada: "Chegamos na festa! A mãe estava esperando."
 
@@ -597,7 +599,9 @@ A criança põe o capacete e pedala; a bicicleta anda sozinha e ela troca de fai
 - Os carros que vêm atrás desviam da bicicleta pela outra faixa, ou esperam; se ela está na pista dos carros onde tinha ciclofaixa, um deles buzina baixinho.
 - Engarrafamento: a ambulância é que fica presa (podia ser o ônibus, que também está na fila). A causa do acúmulo não é mostrada. A bicicleta para pra criança olhar e segue pela ciclofaixa, passando pela fila.
 - O tempo do nível 3 (o relógio corre também enquanto ela olha o engarrafamento) e as setas de dica nos níveis 1 e 2.
-- Ciclista = bicicleta com o menino parado em cima (mesmo modelo das Obras; falta modelo de ciclista pedalando). Capacete, boné, chapéu, canteiros, ciclovia e ciclofaixa são formas da paleta.
+- Pedestres só atravessam a ciclovia na faixa de pedestre e esperam na beira se a bicicleta vem chegando. Encostar num pedestre (menos de 0,55 m) ou num carro (do trânsito ou da fila) é "batida" e perde a estrela "sem batida". Nenhuma definição fala disso.
+- Perto de um buraco ou cone, os carros que vêm atrás esperam e não passam pela bicicleta (ela pode desviar pra qualquer lado e a criança não vê quem vem por trás).
+- Ciclista = bicicleta infantil (Bicicleta_Q2 em escala menor) com o menino sentado, pedalando por código (pernas presas aos pedais). Capacete, boné, chapéu, canteiros, ciclovia e ciclofaixa são formas da paleta.
 
 ### Os 3 roteiros (textos do jogo, não vêm do glossário)
 

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d3_sinaleiro3
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d3_sinaleiro3
+  npc: 3
+  objetivo: Entre na Central de Sinais e ajude o guarda Beto.
+  falas:
+  - "Agora as pessoas tamb\xE9m querem atravessar no cruzamento do Eixo com o Eix\xE3o."
+  - "Os sem\xE1foros das pessoas, perto das faixas, ainda est\xE3o ca\xEDdos."
+  - Vamos? Entre na Central de Sinais!
+  agradecimento: "Os sem\xE1foros de pedestre do Eix\xE3o est\xE3o acesos, ao lado das faixas!"
+  cena: Minigame_Sinais
+  modo: 1
+  nomeDaArea: Sinaleiro
+  nivel: 3
+  areaDoHub: Area_CruzamentoCentral
+  conserto: "Os sem\xE1foros de pedestre do cruzamento do Eixo com o Eix\xE3o, nas faixas, ficam de p\xE9 e acendem."
+  reconstruido: "Sem\xE1foros de pedestre do Eix\xE3o"
+  ligaOTransito: 0

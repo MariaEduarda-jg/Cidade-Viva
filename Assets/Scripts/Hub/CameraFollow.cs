@@ -1,14 +1,16 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// Câmera do Hub: segue o jogador por trás e gira em volta dele com o mouse.
-// O mouse escolhe pra onde o personagem olha (Giro) e o quanto a câmera olha de cima (Inclinacao);
-// as teclas andam em relação a esse olhar (ver PlayerMovement).
-// Dois jeitos de olhar:
-//   - clicando no cenário, o mouse fica "preso" no jogo: mexer pros lados gira sem parar (dá a volta
-//     inteira) e mexer pra cima e pra baixo inclina. Esc solta o mouse, pra usar os botões da tela;
-//   - com o mouse solto, mexer pros lados ainda gira, e encostar o cursor na borda esquerda ou direita
-//     continua girando.
+// Câmera do Hub: segue o jogador por trás e gira em volta dele.
+// O mouse NUNCA fica preso (2026-12-03: no navegador o pointer lock não soltava e a criança não conseguia
+// clicar em Seguir, Álbum, Loja). Jeitos de girar:
+//   - segurar o botão esquerdo (ou o direito) num ponto vazio do cenário e arrastar; só vira arrasto depois de
+//     "limiarDoArrasto" pixels, abaixo disso é um clique normal (NPC, chão). Começou em cima da interface: não gira;
+//   - arrastar um dedo no cenário (o toque chega como mouse);
+//   - Q e E (as setas andam, não giram: pedido da usuária em 2026-12-03);
+//   - rodinha do mouse: zoom, entre "distanciaMinimaDoZoom" e "distanciaMaximaDoZoom".
+// Andando, sem a criança mexer na câmera há "esperaParaVoltar" segundos, a câmera volta suave pra trás dele.
+// O Giro escolhe pra onde "pra frente" aponta (ver PlayerMovement).
 public class CameraFollow : MonoBehaviour
 {
     public Transform target;
@@ -17,18 +19,29 @@ public class CameraFollow : MonoBehaviour
     public float lookHeightOffset = 1.5f;
     public float followSpeed = 10f;
 
-    [Header("Olhar com o mouse")]
+    [Header("Girar")]
     public bool olharComOMouse = true;
-    [Tooltip("Graus por unidade do eixo \"Mouse X\".")]
-    public float sensibilidadeDoGiro = 2f;
-    [Tooltip("Graus por unidade do eixo \"Mouse Y\" (só com o mouse preso).")]
-    public float sensibilidadeDaInclinacao = 1.4f;
+    [Tooltip("Graus de giro por arrastar a altura inteira da tela.")]
+    public float grausPorTela = 200f;
+    [Tooltip("Pixels que o mouse/dedo precisa andar segurando pra virar arrasto (abaixo disso é clique).")]
+    public float limiarDoArrasto = 8f;
+    [Tooltip("Graus por segundo com Q/E.")]
+    public float giroPorTecla = 100f;
     [Tooltip("Menor e maior inclinação, em graus (0 = na altura do jogador, 90 = de cima).")]
     public Vector2 limitesDaInclinacao = new Vector2(-8f, 65f);
-    [Tooltip("Fração da largura da tela, de cada lado, em que o cursor solto e parado continua girando a câmera.")]
-    public float bordaDaTela = 0.07f;
-    [Tooltip("Graus por segundo com o cursor na borda.")]
-    public float giroNaBorda = 70f;
+
+    [Header("Voltar pra trás do jogador")]
+    public bool voltarParaTras = true;
+    [Tooltip("Segundos andando sem mexer na câmera até ela começar a voltar.")]
+    public float esperaParaVoltar = 1.5f;
+    [Tooltip("Tempo (s) que a volta leva, mais ou menos.")]
+    public float suavidadeDaVolta = 0.6f;
+
+    [Header("Zoom (rodinha)")]
+    [Tooltip("Mais perto e mais longe que a câmera chega do ponto que olha, em metros.")]
+    public float distanciaMinimaDoZoom = 4f;
+    public float distanciaMaximaDoZoom = 16f;
+    public float metrosPorClique = 1.2f;
 
     [Header("Não ficar atrás de prédio")]
     [Tooltip("Se um prédio (ou outra coisa com colisor) fica entre o jogador e a câmera, ela sobe e, se precisar, chega mais perto.")]
@@ -40,9 +53,28 @@ public class CameraFollow : MonoBehaviour
     public float Giro { get; set; }
     // Quanto a câmera olha de cima, em graus.
     public float Inclinacao { get; set; }
-    public static bool MousePreso { get { return Cursor.lockState == CursorLockMode.Locked; } }
+    // O mouse não fica mais preso (mantido pra quem ainda pergunta).
+    public static bool MousePreso { get { return false; } }
+    // Arrastando a câmera agora?
+    public static bool Arrastando { get; private set; }
+
+    // Clique no cenário: botão (ou dedo) solto sem ter virado arrasto, começado fora da interface.
+    // Vale só no quadro em que soltou (CampanhaNoHub usa pra tocar no NPC).
+    private static int frameDoClique = -1;
+    private static Vector3 posicaoDoClique;
+    public static bool ClicouNoCenario(out Vector3 posicao)
+    {
+        posicao = posicaoDoClique;
+        return frameDoClique >= 0 && Time.frameCount - frameDoClique <= 1;
+    }
 
     private float distancia;
+    private float ultimaMexida = -99f;
+    private float velocidadeDaVolta, velocidadeDaInclinacao, inclinacaoPadrao;
+
+    // arrasto em andamento
+    private int botao = -1;             // 0 esquerdo (ou dedo), 1 direito
+    private Vector3 inicioDoArrasto, ultimaPosicao;
 
     private void Awake()
     {
@@ -50,68 +82,159 @@ public class CameraFollow : MonoBehaviour
         Vector3 braco = offset - Vector3.up * lookHeightOffset;
         distancia = braco.magnitude;
         Inclinacao = Mathf.Asin(Mathf.Clamp(braco.y / Mathf.Max(distancia, 0.01f), -1f, 1f)) * Mathf.Rad2Deg;
+        inclinacaoPadrao = Inclinacao;
+        SoltarOMouse();
     }
 
     private void OnDisable()
     {
-        // Ao sair do Hub o cursor volta, senão o minigame começa sem mouse.
+        Arrastando = false;
+        botao = -1;
         SoltarOMouse();
     }
 
+    // Garante o cursor visível e livre (não prende mais; continua aqui pra quem chamava).
     public static void SoltarOMouse()
     {
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
 
+    private static bool Segurando(int b) => b == 0 ? Toque.Segurando : !Toque.Simulando && Input.GetMouseButton(1);
+    private static bool Apertou(int b) => b == 0 ? Toque.Apertou : !Toque.Simulando && Input.GetMouseButtonDown(1);
+
+    // Interface embaixo do ponteiro (mouse ou dedo).
+    private static bool SobreAInterface()
+    {
+        if (Toque.SobreAInterface()) return true;
+        EventSystem es = EventSystem.current;
+        if (es == null || Toque.Simulando) return false;
+        for (int i = 0; i < Input.touchCount; i++)
+            if (es.IsPointerOverGameObject(Input.GetTouch(i).fingerId)) return true;
+        return false;
+    }
+
     private void Update()
     {
         bool parado = !olharComOMouse || Time.timeScale <= 0f || CartaoVerbete.EstaAberto;
-        if (parado || Teclado.Apertou(KeyCode.Escape))
+        if (parado)
         {
-            if (MousePreso)
+            Arrastando = false;
+            botao = -1;
+            return;
+        }
+
+        Arrastar();
+        Teclas();
+        Zoom();
+        VoltarParaTras();
+    }
+
+    private void Arrastar()
+    {
+        // Dois dedos: não é giro.
+        if (!Toque.Simulando && Input.touchCount >= 2)
+        {
+            Arrastando = false;
+            botao = -1;
+            return;
+        }
+        if (botao < 0)
+        {
+            for (int b = 0; b < 2; b++)
             {
-                SoltarOMouse();
+                if (!Apertou(b)) continue;
+                Vector3 p = Toque.Posicao;
+                bool naTela = p.x >= 0f && p.x <= Screen.width && p.y >= 0f && p.y <= Screen.height;
+                if (!naTela || SobreAInterface()) continue;
+                botao = b;
+                inicioDoArrasto = ultimaPosicao = p;
+                Arrastando = false;
+                break;
             }
-            if (parado)
+            return;
+        }
+
+        Vector3 agora = Toque.Posicao;
+        if (!Segurando(botao))
+        {
+            if (!Arrastando && botao == 0)
             {
-                return;
+                frameDoClique = Time.frameCount;
+                posicaoDoClique = inicioDoArrasto;
             }
-        }
-
-        bool sobreAInterface = Toque.SobreAInterface();
-        if (MousePreso)
-        {
-            Girar(Toque.EixoDoMouse("Mouse X") * sensibilidadeDoGiro, -Toque.EixoDoMouse("Mouse Y") * sensibilidadeDaInclinacao);
+            Arrastando = false;
+            botao = -1;
             return;
         }
-
-        // Com o cursor fora da janela ou em cima de um botão, a câmera fica quieta.
-        Vector3 cursor = Toque.Posicao;
-        bool naTela = cursor.x >= 0f && cursor.x <= Screen.width && cursor.y >= 0f && cursor.y <= Screen.height;
-        if (!naTela || sobreAInterface)
+        if (!Arrastando && (agora - inicioDoArrasto).magnitude > limiarDoArrasto)
         {
+            Arrastando = true;
+            ultimaPosicao = agora;
+        }
+        if (Arrastando)
+        {
+            Vector3 delta = agora - ultimaPosicao;
+            ultimaPosicao = agora;
+            float porPixel = grausPorTela / Mathf.Max(1f, Screen.height);
+            Girar(delta.x * porPixel, -delta.y * porPixel * 0.6f);
+            ultimaMexida = Time.time;
+        }
+    }
+
+    private CampanhaNoHub campanha;
+    private bool campanhaProcurada;
+
+    private void Teclas()
+    {
+        if (!campanhaProcurada) { campanha = FindAnyObjectByType<CampanhaNoHub>(); campanhaProcurada = true; }
+        // E também é "Conversar"/"Seguir": perto de alguém ou numa conversa, E não gira.
+        bool eLivre = campanha == null || !(campanha.Conversando || (campanha.botaoConversar != null && campanha.botaoConversar.gameObject.activeInHierarchy));
+        // As setas andam (PlayerMovement); só Q e E giram.
+        float lado = (eLivre && Teclado.Segurando(KeyCode.E) ? 1f : 0f) - (Teclado.Segurando(KeyCode.Q) ? 1f : 0f);
+        if (Mathf.Abs(lado) > 0f)
+        {
+            Girar(lado * giroPorTecla * Time.deltaTime, 0f);
+            ultimaMexida = Time.time;
+        }
+    }
+
+    private void Zoom()
+    {
+        if (Toque.Simulando) return;
+        float rodinha = Input.mouseScrollDelta.y;
+        if (Mathf.Abs(rodinha) < 0.01f || SobreAInterface()) return;
+        Aproximar(Mathf.Sign(rodinha));
+    }
+
+    // Zoom: cliques > 0 aproxima, < 0 afasta, sempre entre os limites.
+    public void Aproximar(float cliques)
+    {
+        distancia = Mathf.Clamp(distancia - cliques * metrosPorClique, distanciaMinimaDoZoom, distanciaMaximaDoZoom);
+    }
+
+    public float DistanciaDoZoom => distancia;
+
+    // Andando pra frente (ou na diagonal) sem a criança mexer na câmera: a câmera volta pra trás do personagem.
+    // Andando de lado puro ou pra trás não volta, senão ela daria voltas sem parar (o "pra frente" muda com ela).
+    private Vector3 posicaoAnterior;
+    private void VoltarParaTras()
+    {
+        if (target == null) return;
+        Vector3 passo = target.position - posicaoAnterior;
+        posicaoAnterior = target.position;
+        passo.y = 0f;
+        float vel = passo.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+        if (!voltarParaTras || Arrastando || vel < 0.8f || vel > 40f || Time.time - ultimaMexida < esperaParaVoltar)
+        {
+            velocidadeDaVolta = velocidadeDaInclinacao = 0f;
             return;
         }
-        if (Toque.Apertou)
-        {
-            // Clique no cenário: prende o mouse no jogo.
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
-            return;
-        }
-
-        float giro = Toque.EixoDoMouse("Mouse X") * sensibilidadeDoGiro;
-        float borda = Screen.width * bordaDaTela;
-        if (cursor.x < borda)
-        {
-            giro -= giroNaBorda * Time.deltaTime;
-        }
-        else if (cursor.x > Screen.width - borda)
-        {
-            giro += giroNaBorda * Time.deltaTime;
-        }
-        Girar(giro, 0f);
+        // a inclinação também volta à de começo
+        Inclinacao = Mathf.SmoothDamp(Inclinacao, inclinacaoPadrao, ref velocidadeDaInclinacao, suavidadeDaVolta);
+        float rumo = Mathf.Atan2(passo.x, passo.z) * Mathf.Rad2Deg;
+        if (Mathf.Abs(Mathf.DeltaAngle(Giro, rumo)) > 60f) return;
+        Giro = Mathf.Repeat(Mathf.SmoothDampAngle(Giro, rumo, ref velocidadeDaVolta, suavidadeDaVolta), 360f);
     }
 
     private void Girar(float giro, float inclinacao)
@@ -155,12 +278,18 @@ public class CameraFollow : MonoBehaviour
     private Vector3 Desviar(Vector3 foco, Vector3 desejada)
     {
         float precisa = 0f;
+        bool achou = false;
         for (float extra = 0f; extra <= 60f; extra += 10f)
         {
             float inclinacao = Mathf.Min(Inclinacao + extra, 80f);
-            if (Distancia(foco, Posicao(foco, inclinacao), out _) < 0f) { precisa = inclinacao - Inclinacao; break; }
+            if (Distancia(foco, Posicao(foco, inclinacao), out _) < 0f) { precisa = inclinacao - Inclinacao; achou = true; break; }
             precisa = inclinacao - Inclinacao;
         }
+        // Teto em cima (plataforma da Rodoviária, laje): subir não adianta; a câmera desce e olha por baixo dele
+        // (2026-12-03: a câmera ficava colada no jogador embaixo da Rodoviária).
+        if (!achou)
+            for (float extra = -10f; Inclinacao + extra >= 2f; extra -= 8f)
+                if (Distancia(foco, Posicao(foco, Inclinacao + extra), out _) < 0f) { precisa = extra; break; }
         inclinacaoExtra = Mathf.MoveTowards(inclinacaoExtra, precisa, 90f * Time.deltaTime);
         Vector3 posicao = Posicao(foco, Inclinacao + inclinacaoExtra);
         float bate = Distancia(foco, posicao, out Vector3 d);

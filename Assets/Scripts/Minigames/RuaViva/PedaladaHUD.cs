@@ -27,6 +27,26 @@ public class PedaladaHUD : MonoBehaviour
     public Text textoDoBalao;
     public GameObject botoesDeFaixa;
     public RectTransform marca;
+    [Tooltip("Nome da coisa da cabeça com o mouse em cima (como na Oficina).")]
+    public RectTransform etiqueta;
+    public Text textoDaEtiqueta;
+
+    public void Etiqueta(Vector2 naTela, string texto)
+    {
+        if (etiqueta == null) return;
+        var tela = (RectTransform)etiqueta.parent;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(tela, naTela, null, out Vector2 local);
+        Vector2 meio = tela.rect.size * 0.5f - etiqueta.sizeDelta * 0.5f - new Vector2(10f, 10f);
+        local.y += 95f;
+        etiqueta.anchoredPosition = new Vector2(Mathf.Clamp(local.x, -meio.x, meio.x), Mathf.Clamp(local.y, -meio.y, meio.y));
+        textoDaEtiqueta.text = texto;
+        etiqueta.gameObject.SetActive(true);
+    }
+
+    public void EsconderEtiqueta()
+    {
+        if (etiqueta != null) etiqueta.gameObject.SetActive(false);
+    }
 
     public void Roteiro(string titulo, string texto, string novidade, bool ouvir)
     {

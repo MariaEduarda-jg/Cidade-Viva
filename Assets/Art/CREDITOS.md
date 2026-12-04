@@ -120,6 +120,17 @@ Baixados em `C:\dev\Assets_Baixados\Novo4`. Viraram prefabs pra usuária pôr no
 
 O que foi alterado: o Congresso veio com um pedaço de chão tirado do Google Earth (`G-Google Earth Terrain`), que ficou fora do prefab (imagem do Google Earth não pode ser redistribuída); tamanhos ajustados pela maior dimensão.
 
+## Sexta leva: texturas do chão (2026-12-03)
+
+Baixadas na pasta `Assets_Baixados/novo5`. Usadas no Hub (`Assets/Art/Texturas/Chao`).
+
+| Textura | Autor / origem | Licença | Onde |
+|---|---|---|---|
+| Spring grass (Grass006) | ambientCG (ambientcg.com), distribuída pela Meshy | CC0 1.0 | `Grama_Cor.jpg`, `Grama_Normal.jpg` (gramado do Hub) |
+| Seamless texture stylized calm water | CraftPBR (escrito no README) | **a confirmar** (o arquivo não diz a licença) | `Agua_Cor.png`, `Agua_Normal.png` (lagos do Hub) |
+
+Baixada e não usada: dark green grass (Grass001, ambientCG, CC0).
+
 ## Fontes (SIL Open Font License 1.1)
 
 A OFL permite usar e distribuir as fontes dentro do jogo; pede que o aviso de copyright e a licença acompanhem os arquivos (estão ao lado deles, em `Assets/Art/UI/Fontes`).

@@ -10,7 +10,7 @@ public class CampanhaDados : ScriptableObject
     public FalaDoNpc[] npcs = new FalaDoNpc[0];
 
     [Header("Tutorial (Dia 1, com a mãe)")]
-    public string objetivoAndarAteAMae = "Ande até a sua mãe (setas ou W A S D).";
+    public string objetivoAndarAteAMae = "Ande até a sua mãe (use as setas).";
     public string objetivoFalarComAMae = "Fale com a sua mãe: toque nela ou aperte E.";
     public string objetivoAbrirOAlbum = "Toque no Álbum pra ver a sua figurinha nova!";
     [TextArea] public string[] falasDoAlbum = new string[0];
@@ -33,6 +33,32 @@ public class CampanhaDados : ScriptableObject
     public string textoPular = "Pular tutorial";
     [Tooltip("{0} = moedas.")]
     public string textoMoedas = "+{0} moedas!";
+
+    [Header("Etapas (2026-12-03)")]
+    [Tooltip("{0} = etapa, {1} = total.")]
+    public string textoEtapa = "Etapa {0} de {1}";
+    [Tooltip("{0} = porcentagem.")]
+    public string textoCidade = "Cidade reconstruída: {0}%";
+    [Tooltip("{0} = etapa.")]
+    public string tituloEtapaConcluida = "Etapa {0} concluída!";
+    public string textoReconstruido = "O que foi reconstruído";
+    public string textoPalavrasNovas = "Palavras novas";
+    public string textoSemPalavras = "Nenhuma palavra nova nesta etapa.";
+    [Tooltip("{0} = moedas.")]
+    public string textoBonus = "+{0} moedas de bônus!";
+    public string textoContinuar = "Continuar";
+    public int bonusDaEtapa = 30;
+    [TextArea] public string falaEtapaFutura = "Isso a gente vai fazer na próxima etapa!";
+    public string textoJogarDeNovo = "Jogar de novo";
+    public string textoAgoraNao = "Agora não";
+    [Tooltip("{0} = estrelas ganhas, {1} = total.")]
+    public string objetivoTresEstrelas = "Consiga 3 estrelas em tudo! ({0} de {1} estrelas)";
+    public string objetivoTudoCompleto = "Você conseguiu 3 estrelas em tudo! Parabéns!";
+
+    [Header("Festa (depois do final, 2026-12-04)")]
+    public string objetivoFalarComAMaeDaFesta = "Fale com a sua mãe.";
+    public string objetivoIrAFesta = "Vá até a festa, do outro lado do Eixão, e jogue Corre, Correndo!";
+    [TextArea] public string[] falasDaFesta = new string[0];
 
     public string NomeDe(QuemFala q)
     {

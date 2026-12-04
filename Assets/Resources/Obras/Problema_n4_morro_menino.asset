@@ -12,8 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18b31ebee526ac64dbe24dee30dca563, type: 3}
   m_Name: Problema_n4_morro_menino
   m_EditorClassIdentifier: Assembly-CSharp::ObraProblema
+  modo: 0
   nivel: 4
   ordem: 1
+  enunciado: 
   obstaculo: 1
   ruaComum: 0
   quemPassa: 1
@@ -23,7 +25,6 @@ MonoBehaviour:
   - passarela
   - tunel
   - ponte
-  - viaduto
   correta: tunel
   trechoDaDefinicao: "para o transporte de ve\xEDculos ou pessoas atrav\xE9s de outras vias, morros e montanhas"
   rotaDaAmbulancia: 0

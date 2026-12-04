@@ -104,11 +104,14 @@ public class ChaosController : MonoBehaviour
                 caosPorFaixa[i].SetActive(Faixa <= i);
             }
         }
+        // REGRA DOS CONSERTOS: durante a campanha só aparece no Hub o que a criança construiu em cada missão
+        // (os consertos da Campanha). Os enfeites de ordem das áreas (bancos, vasos, píer, flores...) esperam o fim.
+        bool campanhaAndando = Campanha.Existe && !Campanha.Acabou && !Perfis.Ativo.professor && !Simulando;
         for (int i = 0; i < ordemPorFaixa.Length; i++)
         {
             if (ordemPorFaixa[i] != null)
             {
-                ordemPorFaixa[i].SetActive(Faixa > i);
+                ordemPorFaixa[i].SetActive(Faixa > i && !campanhaAndando);
             }
         }
 

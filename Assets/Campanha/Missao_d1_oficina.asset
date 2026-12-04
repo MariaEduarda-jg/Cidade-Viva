@@ -16,13 +16,15 @@ MonoBehaviour:
   npc: 1
   objetivo: "Entre na Oficina e ajude o mec\xE2nico Z\xE9."
   falas:
-  - "Oi! A \xE1gua entrou na oficina e desmontou tudo."
+  - "Oi! Eu sou o Z\xE9, volunt\xE1rio do Glotec. A \xE1gua entrou na oficina e desmontou tudo."
   - "Sem ve\xEDculos, ningu\xE9m consegue ir trabalhar nem ir pra escola."
   - Me ajuda a montar os primeiros? Entre na oficina!
-  agradecimento: "Ficaram \xF3timos! J\xE1 tem ve\xEDculo pronto aqui na frente. Obrigado!"
+  agradecimento: "Ficaram \xF3timos! A bicicleta e a moto j\xE1 est\xE3o no biciclet\xE1rio, e o carro no estacionamento."
   cena: Minigame_Oficina
   modo: -1
   nomeDaArea: "Oficina de Ve\xEDculos"
   nivel: 1
   areaDoHub: Area_Oficina
-  conserto: "Os primeiros ve\xEDculos ficam prontos e estacionados na frente da oficina."
+  conserto: "Uma bicicleta e uma moto aparecem no biciclet\xE1rio da pra\xE7a da Catedral; um carro aparece no estacionamento."
+  reconstruido: Bicicleta, moto e carro de volta
+  ligaOTransito: 0

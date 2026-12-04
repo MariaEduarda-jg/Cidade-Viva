@@ -17,6 +17,15 @@ MonoBehaviour:
   ordem: 1
   chassi: QuatroRodas
   itens:
+  - peca: 16
+    tambemAceita: 
+    quantidade: 1
+    ouMais: 0
+    trechoDaDefinicao: "os equipamentos para apagar os inc\xEAndios"
+    verbeteDoTrecho: 
+    comoEhCitado: 
+    basePadrao: 0
+    opcional: 0
   - peca: 0
     tambemAceita: 
     quantidade: 4
@@ -44,4 +53,4 @@ MonoBehaviour:
   modeloPronto: {fileID: 9079860014536129669, guid: 7d4545a2eaad7e04abb8d6c9ed0179e4, type: 3}
   escalaDoModeloPronto: 1.15
   giroDoModeloPronto: 0
-  observacao: "NENHUMA pe\xE7a vem da defini\xE7\xE3o: ela fala de cor (\"vermelho\"), tamanho (\"grande\"), velocidade (\"veloz\") e do que o caminh\xE3o leva, mas n\xE3o de rodas, motor, sirene nem luzes. BASE PADR\xC3O (n\xE3o vem da defini\xE7\xE3o): 4 rodas e 1 motor. Sirene e luzes entram s\xF3 como extras aceitos. O \"vermelho\" est\xE1 no modelo do ve\xEDculo."
+  observacao: "A mangueira vem de \"os equipamentos para apagar os inc\xEAndios\" (2026-12-04; a defini\xE7\xE3o n\xE3o diz quais equipamentos: a mangueira \xE9 a escolha do jogo pra representar). A defini\xE7\xE3o tamb\xE9m fala de cor (\"vermelho\"), tamanho (\"grande\") e velocidade (\"veloz\"), mas n\xE3o de rodas, motor, sirene nem far\xF3is. BASE PADR\xC3O (n\xE3o vem da defini\xE7\xE3o): 4 rodas e 1 motor. Sirene e far\xF3is entram s\xF3 como extras aceitos. O \"vermelho\" est\xE1 no modelo do ve\xEDculo."

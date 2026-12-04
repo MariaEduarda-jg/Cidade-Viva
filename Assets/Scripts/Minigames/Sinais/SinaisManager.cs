@@ -190,6 +190,15 @@ public class SinaisManager : MinigameBase
         balaoAberto = StartCoroutine(MostrarBalao(balao));
     }
 
+    // Explica sem contar erro (ação proibida explicada em vez de punida).
+    public void Explicar(string balao)
+    {
+        if (!Rodando) return;
+        UltimoBalao = balao;
+        if (balaoAberto != null) StopCoroutine(balaoAberto);
+        balaoAberto = StartCoroutine(MostrarBalao(balao));
+    }
+
     private IEnumerator MostrarBalao(string texto)
     {
         hud.Balao(texto);

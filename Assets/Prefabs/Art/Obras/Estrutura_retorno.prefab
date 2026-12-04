@@ -794,6 +794,8 @@ MonoBehaviour:
   - {fileID: 1816546056164611650}
   caminhoCompleto: 1
   vagas: []
+  xAPe: 0
+  alturaAPe: 0
   profundidade: 6
 --- !u!1 &6421258296806765757
 GameObject:

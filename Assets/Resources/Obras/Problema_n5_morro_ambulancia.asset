@@ -12,8 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18b31ebee526ac64dbe24dee30dca563, type: 3}
   m_Name: Problema_n5_morro_ambulancia
   m_EditorClassIdentifier: Assembly-CSharp::ObraProblema
+  modo: 0
   nivel: 5
   ordem: 1
+  enunciado: 
   obstaculo: 1
   ruaComum: 0
   quemPassa: 0
@@ -21,7 +23,7 @@ MonoBehaviour:
   modeloDeQuemPassa: {fileID: 6280498339973772763, guid: 7c0225d416a95ad40b4f6ddacbc05a71, type: 3}
   opcoes:
   - ponte
-  - viaduto
+  - passarela
   - tunel
   - passagem_subterranea
   correta: tunel

@@ -236,9 +236,11 @@ namespace CidadeViva.EditorArte
                     float desvio = LadoDaPista;
                     if (t.lugar == Lugar.Obra)
                     {
-                        // Na obra o carrinho passa pela outra mão, depois da linha.
+                        // Na obra o carrinho passa pela outra mão, depois da linha: muda de faixa antes da primeira
+                        // barreira (z 2) e só volta depois da última (z 18), antes da linha da outra mão (z 31).
+                        // (2026-12-04: antes voltava em cima da barreira e da terra.)
                         float z = d - t.emQue;
-                        float meio = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-4f, 4f, z)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(12f, 20f, z)));
+                        float meio = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-5.5f, -.5f, z)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(21.5f, 27.5f, z)));
                         desvio = Mathf.Lerp(LadoDaPista, -LadoDaPista, meio);
                     }
                     Ponto(desvio);
@@ -327,6 +329,8 @@ namespace CidadeViva.EditorArte
         }
 
         const float ZDaLinha = -6.5f;
+        // Pessoas um pouco menores que o tamanho dos modelos (2026-12-04: ao lado dos carros pareciam grandes demais).
+        const float EscalaDasPessoas = .78f;
 
         // Semáforos dos veículos dos dois lados da pista, virados pra quem vem, e a linha de parada.
         static SinaisCruzamento BaseDoLugar(GameObject raiz)
@@ -355,7 +359,7 @@ namespace CidadeViva.EditorArte
             for (int i = 0; i < gente.Length; i++)
             {
                 float lado = i % 2 == 0 ? -1f : 1f;
-                lista.Add(P(pedestres, gente[i], F.V(lado * 4.2f, .08f, -5.3f + i * .6f), lado * 90f).transform);
+                lista.Add(P(pedestres, gente[i], F.V(lado * 4.2f, .08f, -5.3f + i * .6f), lado * 90f, EscalaDasPessoas).transform);
             }
             c.pedestres = lista.ToArray();
         }
@@ -405,7 +409,7 @@ namespace CidadeViva.EditorArte
                     c.recadoDoLugar = "Escola: as crianças vão atravessar.";
                     FaixaComPedestres(c, "Personagens/Familia_Filha_Animado", "Personagens/Familia_FilhoMaisNovo_Animado", "Personagens/Mini_Mulher_1");
                     P(t, "Predios/Escola", F.V(-16f, 0, 8f), 90);
-                    P(t, "Carros/Onibus_Escolar", F.V(LadoDaPista + 6f, .02f, 10f));
+                    // (O ônibus escolar que ficava no gramado saiu em 2026-12-04.)
                     break;
                 case Lugar.Obra:
                     c.recadoDoLugar = "Obra: uma mão de cada vez!";
@@ -414,17 +418,19 @@ namespace CidadeViva.EditorArte
                     P(t, "Props/Barreira_Obra", F.V(2f, .01f, 2f));
                     P(t, "Props/Barreira_Obra", F.V(2f, .01f, 18f), 180);
                     SemSombra(F.Cubo(t, "Terra", "Cinza", F.V(2.2f, .05f, 10f), F.V(2.4f, .1f, 14f)));
-                    P(t, "Personagens/Trabalhador", F.V(2.2f, .1f, 8f), -90);
-                    P(t, "Personagens/Trabalhadora", F.V(2.4f, .1f, 12f), 200);
+                    P(t, "Personagens/Trabalhador", F.V(2.2f, .1f, 8f), -90, EscalaDasPessoas);
+                    P(t, "Personagens/Trabalhadora", F.V(2.4f, .1f, 12f), 200, EscalaDasPessoas);
                     // Do outro lado da obra há outra linha e outro semáforo: a outra mão espera ali, em fila,
                     // e passa quando o carrinho está no vermelho (uma mão de cada vez).
-                    SemSombra(F.Cubo(t, "Linha_Da_Outra_Mao", "Branco", F.V(-LadoDaPista, .022f, 25f), F.V(3.4f, .014f, .4f)));
+                    SemSombra(F.Cubo(t, "Linha_Da_Outra_Mao", "Branco", F.V(-LadoDaPista, .022f, 31f), F.V(3.4f, .014f, .4f)));
                     c.sinalDaOutraMao = SinalDeVeiculos(t,
-                        P(t, "Props/Semaforo_Carros", F.V(-5.3f, .08f, 25.4f), 0, 1.7f),
-                        P(t, "Props/Semaforo_Carros", F.V(5.3f, .08f, 25.4f), 0, 1.7f));
-                    Veiculos(c, ("Carros/Carro_SUV", F.V(-LadoDaPista, .01f, 28f), 180f, Vector3.back), ("Carros/Carro_Picape", F.V(-LadoDaPista, .01f, 36f), 180f, Vector3.back));
-                    c.esperaDosCarros = 38f;
-                    c.fimDosCarros = 22f;
+                        P(t, "Props/Semaforo_Carros", F.V(-5.3f, .08f, 31.4f), 0, 1.7f),
+                        P(t, "Props/Semaforo_Carros", F.V(5.3f, .08f, 31.4f), 0, 1.7f));
+                    // Vêm de longe (lá na neblina), param na linha deles e passam depois do carrinho. Começam antes da
+                    // curva que vem depois da obra (64 m adiante), senão cruzariam a rua do carrinho.
+                    Veiculos(c, ("Carros/Carro_SUV", F.V(-LadoDaPista, .01f, 33.5f), 180f, Vector3.back), ("Carros/Carro_Picape", F.V(-LadoDaPista, .01f, 39f), 180f, Vector3.back));
+                    c.esperaDosCarros = 46f;
+                    c.fimDosCarros = 21f;
                     c.velocidadeDosCarros = 8f;
                     break;
                 case Lugar.Bonde:
@@ -536,7 +542,7 @@ namespace CidadeViva.EditorArte
             }
             modo.modelosDeCarro = new[] { "Carro_Hatch", "Carro_Sedan", "Carro_Taxi", "Carro_SUV", "Carro_Compacto_Azul", "Carro_Picape" }.Select(c => Modelo("Carros/" + c)).ToArray();
             modo.modeloDaAmbulancia = Modelo("Carros/Ambulancia");
-            modo.modelosDePedestre = new[] { "Pedestre_Mulher", "Idoso", "Familia_Filha_Animado", "Idosa" }.Select(p => Modelo("Personagens/" + p)).ToArray();
+            modo.modelosDePedestre = new[] { "Pedestre_Mulher", "Idoso", "Familia_Filha_Animado", "Idosa" }.Select(p => { var m = Modelo("Personagens/" + p); m.transform.localScale *= EscalaDasPessoas; return m; }).ToArray();
 
             var pose = F.Grupo("Pose_Da_Camera", mundo, F.V(0, 37f, -30f)).transform;
             pose.LookAt(mundo.position + F.V(0, 0, -1.5f));
@@ -561,6 +567,7 @@ namespace CidadeViva.EditorArte
                          "O semáforo de pedestre abrir junto com o vermelho dos carros (Motorista Mirim): é o ciclo que o jogo escolheu.",
                          "A AMBULÂNCIA: a definição dela não fala de semáforo. No jogo ela obedece o sinal como os outros carros e conta um erro se ficar parada no vermelho por mais de 8 s. Ela não fura o sinal.",
                          "A buzina de quem espera muito: só efeito sonoro, sem regra.",
+                         "Sinaleiro: o jogo não deixa abrir o verde (ou o amarelo) de uma via enquanto a outra via, ou a faixa que a cruza, não estiver no vermelho; explica num balão e não conta erro. A seta amarela que mostra o botão a apertar também é ajuda do jogo.",
                          "Em que jogada cada cartão abre: sinal verde, amarelo e vermelho no Motorista Mirim (primeira vez que a regra é cumprida); semáforo e semáforo de pedestre no Sinaleiro (primeiro carro e primeiro pedestre que passam no verde).",
         };
         // Regras da última conferência: {verbete, trecho literal, regra} (usadas pelo RevisaoConstrutor).
@@ -663,11 +670,12 @@ namespace CidadeViva.EditorArte
         {
             const string duas = SinaisSinaleiro.RegraDuasVias, pedestres = SinaisSinaleiro.RegraPedestres, ambulancia = SinaisSinaleiro.RegraAmbulancia;
             return Salvar(CaminhoDosNiveisDoSinaleiro,
-                Sinaleiro("Uma via só. Abra o verde para os carros passarem!", 6, 0, 3.5f, 60f),
-                Sinaleiro("Duas vias! Um verde de cada vez.", 10, 0, 3.5f, 90f, duas),
-                Sinaleiro("Agora os pedestres também querem passar.", 10, 4, 3.5f, 110f, duas, pedestres),
-                Sinaleiro("Mais carros e mais pedestres.", 16, 8, 2.6f, 130f, duas, pedestres),
-                Sinaleiro("Vem uma ambulância: ela não pode ficar esperando!", 16, 8, 2.6f, 140f, duas, pedestres, ambulancia));
+                // 2026-12-04: rodadas mais curtas e carros mais seguidos (a criança sempre tem o que fazer).
+                Sinaleiro("Uma via só. Abra o verde para os carros passarem!", 4, 0, 2.4f, 45f),
+                Sinaleiro("Duas vias! Um verde de cada vez.", 6, 0, 2.4f, 60f, duas),
+                Sinaleiro("Agora os pedestres também querem passar.", 6, 3, 2.4f, 75f, duas, pedestres),
+                Sinaleiro("Mais carros e mais pedestres.", 8, 4, 2.2f, 85f, duas, pedestres),
+                Sinaleiro("Vem uma ambulância: ela não pode ficar esperando!", 8, 4, 2.2f, 95f, duas, pedestres, ambulancia));
         }
 
         static SinaisConfig PrepararConfig()

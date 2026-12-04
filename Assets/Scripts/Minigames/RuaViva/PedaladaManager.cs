@@ -98,7 +98,13 @@ public class PedaladaManager : MinigameBase
         public float sentido;
         public float lado;
         public Animator animator;
+        public float bateuEm = -99f;
     }
+
+    [Tooltip("Distância (m) entre o meio da bicicleta e o de um pedestre que conta como encostar (batida).")]
+    public float encostaNoPedestre = 0.55f;
+    [Tooltip("O pedestre espera na beira da faixa de pedestre se a bicicleta está a menos disto (m), vindo.")]
+    public float esperaNaTravessia = 15f;
 
     [Tooltip("Velocidade dos pedestres nas calçadas (m/s), combinando com o passo da animação de andar.")]
     public float velocidadeDosPedestres = 1.35f;
@@ -397,6 +403,7 @@ public class PedaladaManager : MinigameBase
             return;
         }
         LerTeclado();
+        EtiquetaDaCoisa();
         MoverPedestres();
         if (Rota.luzesDaSirene.Length > 0)
         {
@@ -448,6 +455,29 @@ public class PedaladaManager : MinigameBase
         Vector3 pos = ciclista.position + ciclista.right * 1.9f + ciclista.forward * 2.3f + Vector3.up * 1.5f;
         Quaternion rot = Quaternion.LookRotation(ciclista.position + ciclista.right * 0.55f + Vector3.up * 0.9f - pos);
         cameraDoJogo.transform.SetPositionAndRotation(pos, rot);
+    }
+
+    // Mouse em cima de uma coisa da cabeça: o nome dela aparece em cima (como as peças da Oficina).
+    private void EtiquetaDaCoisa()
+    {
+        if (EtapaAtual != Etapa.Capacete || Pausado || Toque.SobreAInterface())
+        {
+            hud.EsconderEtiqueta();
+            return;
+        }
+        CoisaDaCabeca coisa = null;
+        if (Physics.Raycast(cameraDoJogo.ScreenPointToRay(Toque.Posicao), out RaycastHit hit, 60f))
+        {
+            coisa = hit.collider.GetComponentInParent<CoisaDaCabeca>();
+        }
+        if (coisa != null && coisa.gameObject.activeSelf && coisa.transform.parent == banquinho)
+        {
+            hud.Etiqueta(cameraDoJogo.WorldToScreenPoint(coisa.transform.position + Vector3.up * 0.3f), coisa.nome);
+        }
+        else
+        {
+            hud.EsconderEtiqueta();
+        }
     }
 
     private void LerTeclado()
@@ -615,6 +645,7 @@ public class PedaladaManager : MinigameBase
         }
 
         PosicionarCiclista();
+        Encostou();
 
         if (S >= Comprimento)
         {
@@ -671,6 +702,67 @@ public class PedaladaManager : MinigameBase
         Soltar(estrelinhas, ciclista.position + Vector3.up * 1.4f);
         StartCoroutine(Balancar(visualDoCiclista));
         AtualizarCriterios();
+    }
+
+    // A bicicleta encostou num carro (do trânsito ou da fila do engarrafamento) ou num pedestre: é batida.
+    // Medido pela posição de verdade (x vai mudando aos poucos na troca de faixa e nas curvas).
+    private float ultimaBatidaEmCarro = -99f;
+    public int BatidasEmCarro { get; private set; }
+    public int BatidasEmPedestre { get; private set; }
+
+    private void Encostou()
+    {
+        if (parado > 0f) return;
+        const float meiaLarguraDaBici = 0.3f, meioComprimentoDaBici = 0.85f;
+        if (Time.time - ultimaBatidaEmCarro > 2.5f)
+        {
+            foreach (Carro c in carros)
+            {
+                if (Mathf.Abs(c.x - x) < 0.95f + meiaLarguraDaBici && Mathf.Abs(c.z - S) < 2.2f + meioComprimentoDaBici)
+                {
+                    BaterNoCarro(c);
+                    return;
+                }
+            }
+            foreach (Transform t in Rota.engarrafamento)
+            {
+                if (t == null) continue;
+                Vector3 l = Rota.transform.InverseTransformPoint(t.position);
+                float meio = t == Rota.ambulancia ? 2.6f : (t.name.Contains("Onibus") ? 4.6f : 2.2f);
+                float lado = t.name.Contains("Onibus") ? 1.4f : 1f;
+                if (Mathf.Abs(l.x - x) < lado + meiaLarguraDaBici && Mathf.Abs(l.z - S) < meio + meioComprimentoDaBici)
+                {
+                    BaterNoCarro(null);
+                    return;
+                }
+            }
+        }
+        Vector3 bici = ciclista.position;
+        foreach (Pedestre p in pedestres)
+        {
+            Vector3 d = p.t.position - bici;
+            d.y = 0f;
+            if (d.magnitude < encostaNoPedestre && Time.time - p.bateuEm > 4f)
+            {
+                p.bateuEm = Time.time;
+                BatidasEmPedestre++;
+                Bater();
+                return;
+            }
+        }
+    }
+
+    private void BaterNoCarro(Carro c)
+    {
+        ultimaBatidaEmCarro = Time.time;
+        BatidasEmCarro++;
+        if (c != null)
+        {
+            // O carro freia de vez e fica pra trás.
+            c.v = 0f;
+            if (c.z < S) c.z = Mathf.Min(c.z, S - 3.4f);
+        }
+        Bater();
     }
 
     private void PosicionarCiclista()
@@ -829,14 +921,18 @@ public class PedaladaManager : MinigameBase
             }
             // Bicicleta ou obstáculo na frente: se a outra faixa dos carros estiver livre, passa por ela.
             float bloqueio = float.MaxValue;
-            if (Faixa == c.faixa && S > c.z) bloqueio = S - 1.5f;
+            if ((Faixa == c.faixa || Mathf.Abs(x - c.x) < 1.7f) && S > c.z) bloqueio = S - 3.2f;
+            // Perto de um buraco a bicicleta pode desviar pra qualquer lado: quem vem atrás espera (a criança não vê
+            // o carro chegando por trás).
+            bool atrasDaBicicleta = c.z < S - 4f;
+            if (atrasDaBicicleta && BicicletaPertoDoObstaculo()) bloqueio = Mathf.Min(bloqueio, S - 4.5f);
             int k = TrechoEm(c.z + 3f);
             if (Rota.obstaculos.Length > k && Rota.obstaculos[k] != null && !obstaculoDerrubado[k] && Roteiro.trechos[k].FaixaCerta == c.faixa)
             {
                 float zObs = inicios[k] + Roteiro.trechos[k].comprimento * 0.5f;
                 if (zObs > c.z) bloqueio = Mathf.Min(bloqueio, zObs - 1.5f);
             }
-            if (bloqueio - c.z < 14f && FaixaLivre(c, -1 - c.faixa))
+            if (bloqueio - c.z < 14f && !(atrasDaBicicleta && BicicletaPertoDoObstaculo()) && FaixaLivre(c, -1 - c.faixa))
             {
                 c.faixa = -1 - c.faixa;
                 bloqueio = float.MaxValue;
@@ -864,6 +960,15 @@ public class PedaladaManager : MinigameBase
         }
     }
 
+    // A bicicleta está chegando num buraco/cone que ainda não foi derrubado (e pode desviar dele).
+    private bool BicicletaPertoDoObstaculo()
+    {
+        int k = TrechoAtual;
+        if (k < 0 || Rota.obstaculos.Length <= k || Rota.obstaculos[k] == null || obstaculoDerrubado[k]) return false;
+        float zObs = inicios[k] + Roteiro.trechos[k].comprimento * 0.5f;
+        return S > zObs - 16f && S < zObs + 3f;
+    }
+
     // As faixas dos carros são -1 e 0: a outra de -1 é 0, e a de 0 é -1.
     private bool FaixaLivre(Carro c, int faixa)
     {
@@ -871,7 +976,7 @@ public class PedaladaManager : MinigameBase
         {
             return false;
         }
-        if (Faixa == faixa && S > c.z - 6f && S < c.z + 16f)
+        if ((Faixa == faixa || Mathf.Abs(x - faixa * config.larguraDaFaixa) < 1.7f) && S > c.z - 6f && S < c.z + 16f)
         {
             return false;
         }
@@ -927,7 +1032,9 @@ public class PedaladaManager : MinigameBase
         foreach (Pedestre p in pedestres)
         {
             if (p.comprimento <= 0f) continue;
-            p.d = Mathf.Repeat(p.d + p.sentido * velocidadeDosPedestres * Time.deltaTime, p.comprimento);
+            float novo = Mathf.Repeat(p.d + p.sentido * velocidadeDosPedestres * Time.deltaTime, p.comprimento);
+            bool espera = EsperaNaTravessia(Rota.PontoNoCaminho(p.caminho, p.d, out _), Rota.PontoNoCaminho(p.caminho, novo, out _));
+            if (!espera) p.d = novo;
             Vector3 local = Rota.PontoNoCaminho(p.caminho, p.d, out Vector3 direcao);
             // Mão direita do caminho, e desvio da bicicleta: se ela está na calçada e vem perto,
             // o pedestre vai pra beira do lado oposto (ninguém atravessa ninguém).
@@ -945,8 +1052,25 @@ public class PedaladaManager : MinigameBase
             Vector3 olhar = Rota.transform.TransformDirection(direcao * p.sentido);
             olhar.y = 0f;
             p.t.SetPositionAndRotation(Rota.transform.TransformPoint(local), olhar.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(olhar) : p.t.rotation);
-            if (p.animator != null && p.animator.isActiveAndEnabled) p.animator.SetFloat(Velocidade, 0.5f);
+            if (p.animator != null && p.animator.isActiveAndEnabled) p.animator.SetFloat(Velocidade, espera ? 0f : 0.5f);
         }
+    }
+
+    // Pedestre chegando a uma faixa de pedestre da ciclovia com a bicicleta vindo: espera na beira.
+    // Quem já está na faixa termina de atravessar.
+    private bool EsperaNaTravessia(Vector3 agora, Vector3 depois)
+    {
+        if (Rota.travessias == null || ciclista == null) return false;
+        Vector3 bici = Rota.transform.InverseTransformPoint(ciclista.position);
+        foreach (Vector3 c in Rota.travessias)
+        {
+            float da = Vector2.Distance(new Vector2(agora.x, agora.z), new Vector2(c.x, c.z));
+            float dd = Vector2.Distance(new Vector2(depois.x, depois.z), new Vector2(c.x, c.z));
+            if (dd >= da || da < 1.5f || dd > 2.2f) continue;
+            bool vindo = bici.z > c.z - esperaNaTravessia && bici.z < c.z + 1.5f && Mathf.Abs(bici.x - c.x) < 4f;
+            if (vindo) return true;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ chegada

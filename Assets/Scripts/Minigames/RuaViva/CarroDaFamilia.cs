@@ -15,6 +15,8 @@ public class CarroDaFamilia : MonoBehaviour
     public Transform[] chaoDosAssentos = new Transform[5];
     [Tooltip("Onde o que estava solto vai parar na freada: em cima do painel, na frente de quem vai atrás.")]
     public Transform pousoDosSoltos;
+    [Tooltip("A câmera olhando de perto o que está solto em cada banco (pela porta aberta).")]
+    public Transform[] posesDosSoltos = new Transform[5];
     [Tooltip("Onde fica a porta de cada banco, do lado de fora (quem entra e sai passa por aí).")]
     public Transform[] portas = new Transform[5];
 
@@ -29,6 +31,8 @@ public class CarroDaFamilia : MonoBehaviour
     public Transform maoDoMotorista;
     public Transform maoNoVolante;
     public Transform maoNaBuzina;
+    [Tooltip("Onde a mão esquerda do motorista segura o aro do volante.")]
+    public Transform maoEsquerdaNoVolante;
 
     [Header("Chave, painel e rádio")]
     public Collider chave;
@@ -48,6 +52,60 @@ public class CarroDaFamilia : MonoBehaviour
 
     public bool Ligado { get; private set; }
     private bool apertando;
+
+    // Os braços do motorista (do próprio personagem) vão até o volante: cálculo de dois ossos depois da animação.
+    private OcupanteDoCarro motorista;
+    private Transform ombroE, cotoveloE, punhoE, ombroD, cotoveloD, punhoD;
+
+    private void LateUpdate()
+    {
+        if (assentos == null || assentos.Length == 0 || assentos[0] == null) return;
+        OcupanteDoCarro o = assentos[0].GetComponentInChildren<OcupanteDoCarro>();
+        if (o != motorista)
+        {
+            motorista = o;
+            ombroE = cotoveloE = punhoE = ombroD = cotoveloD = punhoD = null;
+            if (o != null)
+            {
+                foreach (Transform t in o.GetComponentsInChildren<Transform>(true))
+                {
+                    switch (t.name)
+                    {
+                        case "UpperArm.L": ombroE = t; break;
+                        case "LowerArm.L": cotoveloE = t; break;
+                        case "Fist.L": punhoE = t; break;
+                        case "UpperArm.R": ombroD = t; break;
+                        case "LowerArm.R": cotoveloD = t; break;
+                        case "Fist.R": punhoD = t; break;
+                    }
+                }
+            }
+        }
+        if (motorista == null || !motorista.gameObject.activeInHierarchy) return;
+        if (ombroE != null && cotoveloE != null && punhoE != null && maoEsquerdaNoVolante != null)
+            Braco(ombroE, cotoveloE, punhoE, maoEsquerdaNoVolante.position, -transform.right);
+        if (ombroD != null && cotoveloD != null && punhoD != null && maoDoMotorista != null)
+            Braco(ombroD, cotoveloD, punhoD, maoDoMotorista.position, transform.right);
+    }
+
+    // Dois ossos: o cotovelo fica pra fora e pra baixo.
+    private void Braco(Transform ombro, Transform cotovelo, Transform punho, Vector3 alvo, Vector3 fora)
+    {
+        float a = Vector3.Distance(ombro.position, cotovelo.position);
+        float b = Vector3.Distance(cotovelo.position, punho.position);
+        if (a < 0.001f || b < 0.001f) return;
+        Vector3 h = ombro.position;
+        Vector3 ate = alvo - h;
+        float d = Mathf.Clamp(ate.magnitude, Mathf.Abs(a - b) + 0.001f, a + b - 0.001f);
+        Vector3 dir = ate.normalized;
+        float x = (a * a - b * b + d * d) / (2f * d);
+        float y = Mathf.Sqrt(Mathf.Max(0f, a * a - x * x));
+        Vector3 polo = Vector3.ProjectOnPlane(fora * 0.7f - transform.up, dir).normalized;
+        Vector3 c = h + dir * x + polo * y;
+        Vector3 fim = h + dir * d;
+        ombro.rotation = Quaternion.FromToRotation(cotovelo.position - h, c - h) * ombro.rotation;
+        cotovelo.rotation = Quaternion.FromToRotation(punho.position - cotovelo.position, fim - cotovelo.position) * cotovelo.rotation;
+    }
 
     public void Preparar()
     {

@@ -58,7 +58,7 @@ namespace CidadeViva.EditorArte
 
         // A grade usa a mesma regra de sempre (CampanhaConstrutor.AssarGrade), num retângulo que cobre a zona de
         // sempre e mais todas as áreas, NPCs e o jogador onde estiverem (com 8 m de folga).
-        static void AssarGradeQueCobreTudo()
+        public static void AssarGradeQueCobreTudo()
         {
             var c = Object.FindAnyObjectByType<CampanhaNoHub>();
             if (c == null) return;
@@ -69,6 +69,8 @@ namespace CidadeViva.EditorArte
             Rect zona = new Rect(lugares[0].x, lugares[0].z, 0f, 0f);
             foreach (var p in lugares)
                 zona = Rect.MinMaxRect(Mathf.Min(zona.xMin, p.x - 12f), Mathf.Min(zona.yMin, p.z - 12f), Mathf.Max(zona.xMax, p.x + 12f), Mathf.Max(zona.yMax, p.z + 12f));
+            // Desde 2026-12-04 também a calçada norte do Eixo e o gramado da festa (onde fica o Corre, Correndo!).
+            zona = Rect.MinMaxRect(Mathf.Min(zona.xMin, -285f), Mathf.Min(zona.yMin, 115f), Mathf.Max(zona.xMax, 0f), Mathf.Max(zona.yMax, 250f));
             CampanhaConstrutor.AssarGrade(zona);
             Rect grade = new Rect(c.origemDaGrade, new Vector2(c.largura * c.passoDaGrade, c.altura * c.passoDaGrade));
             var pontos = Object.FindObjectsByType<AreaTrigger>(FindObjectsInactive.Exclude).Select(a => (a.name, a.transform.position))

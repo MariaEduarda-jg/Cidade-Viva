@@ -19,7 +19,7 @@ public class ChassiDaOficina : MonoBehaviour
     // Peças que o modelo do veículo não tem desenhadas: continuam à mostra depois de encaixadas.
     public static bool FicaAMostra(TipoDePeca tipo)
     {
-        return tipo == TipoDePeca.Trilho || tipo == TipoDePeca.Engate || tipo == TipoDePeca.Cobertura;
+        return tipo == TipoDePeca.Trilho || tipo == TipoDePeca.Engate || tipo == TipoDePeca.Cobertura || tipo == TipoDePeca.Mangueira;
     }
 
     public IEnumerable<EncaixeDaOficina> EncaixesDe(TipoDePeca tipo)
@@ -194,7 +194,9 @@ public class ChassiDaOficina : MonoBehaviour
                     else
                     {
                         // Ordem dos encaixes: frente (cá, lá), trás (cá, lá), meio (cá, lá).
-                        float r = Mathf.Clamp(H * 0.26f, 0.12f, 0.5f);
+                        // Proporção de veículo de verdade: a roda acompanha o comprimento, não só a altura
+                        // (2026-12-04: no ônibus, baixo e comprido, as rodas ficavam enormes).
+                        float r = Mathf.Clamp(Mathf.Min(H * 0.2f, L * 0.07f), 0.1f, 0.4f);
                         float z = roda < 2 ? L * 0.3f : (roda < 4 ? -L * 0.3f : 0f);
                         t.localPosition = new Vector3((roda % 2 == 0 ? 1f : -1f) * (W * 0.5f - r * 0.3f), r, meio + z);
                         t.localScale = Vector3.one * (r / raioDaRoda);
@@ -227,6 +229,11 @@ public class ChassiDaOficina : MonoBehaviour
                     t.localPosition = new Vector3(0f, H * 1.1f, meio - L * 0.05f);
                     t.localScale = Vector3.one * Mathf.Max(0.8f, W / 0.95f);
                     break;
+                case TipoDePeca.Mangueira:
+                    // Na lateral de cá, no meio do caminhão, onde ficam os compartimentos.
+                    t.localPosition = new Vector3(W * 0.5f + 0.02f, H * 0.5f, meio - L * 0.12f);
+                    t.localScale = Vector3.one * Mathf.Clamp(H / 1.2f, 0.7f, 1.1f);
+                    break;
                 case TipoDePeca.Trilho:
                     t.localPosition = new Vector3(0f, 0.03f, meio);
                     t.localScale = Vector3.one * (L / 0.9f);
@@ -252,7 +259,8 @@ public class ChassiDaOficina : MonoBehaviour
             case TipoDePeca.Assento: return 0.4f;
             case TipoDePeca.Trilho:
             case TipoDePeca.Engate:
-            case TipoDePeca.Cobertura: return 0.01f;
+            case TipoDePeca.Cobertura:
+            case TipoDePeca.Mangueira: return 0.01f;
             default: return 0.34f;
         }
     }

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d5_oficina5
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d5_oficina5
+  npc: 1
+  objetivo: "Entre na Oficina e ajude o mec\xE2nico Z\xE9."
+  falas:
+  - "Chegaram mais ve\xEDculos pra conserto."
+  - "Uns s\xE3o pequenos, de duas rodas, e um leva um grupo de pessoas."
+  - Entre na Oficina!
+  agradecimento: "Tudo pronto! A bicicleta el\xE9trica e a motoneta est\xE3o no biciclet\xE1rio, e o micro-\xF4nibus na pista."
+  cena: Minigame_Oficina
+  modo: -1
+  nomeDaArea: "Oficina de Ve\xEDculos"
+  nivel: 5
+  areaDoHub: Area_Oficina
+  conserto: "A bicicleta el\xE9trica e a motoneta aparecem no biciclet\xE1rio; o micro-\xF4nibus aparece parado na pista ao sul do estacionamento."
+  reconstruido: "Bicicleta el\xE9trica, motoneta e micro-\xF4nibus"
+  ligaOTransito: 0

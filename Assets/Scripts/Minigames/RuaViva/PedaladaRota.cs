@@ -23,6 +23,8 @@ public class PedaladaRota : MonoBehaviour
     public float[] partidaDoPedestre = new float[0];
     public bool[] pedestreDeVolta = new bool[0];
     public Transform setaDaDica;
+    [Tooltip("Onde uma calçada atravessa a ciclovia (faixa de pedestre pintada), no espaço da rota: o pedestre espera ali se a bicicleta vem vindo.")]
+    public Vector3[] travessias = new Vector3[0];
 
     public Vector3 Mundo(float x, float z)
     {

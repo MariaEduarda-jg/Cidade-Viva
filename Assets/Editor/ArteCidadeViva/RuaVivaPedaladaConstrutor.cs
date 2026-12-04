@@ -238,13 +238,15 @@ namespace CidadeViva.EditorArte
                 foreach (var (z, s) in new[] { (ini[k], 1f), (ini[k + 1], -1f) })
                 {
                     F.Cubo(g, "Meio_Fio_Da_Ponta", "Branco_Concreto", F.V(x, .07f, z + s * .08f), F.V(L, .15f, .16f));
-                    P(g, "Props/Floreira_De_Madeira", F.V(x - .3f, .12f, z + s * .9f), 90, .8f);
-                    P(g, "Props/Pilarete", F.V(x - 1f, .12f, z + s * .3f), 0, 1f);
+                    // Na beira de fora da calçada (2026-12-04: a bicicleta passava por dentro deles na troca de faixa).
+                    P(g, "Props/Floreira_De_Madeira", F.V(x + .85f, .12f, z + s * 1.1f), 90, .8f);
+                    P(g, "Props/Pilarete", F.V(x + .85f, .12f, z + s * 2.6f), 0, 1f);
                 }
             }
 
             // ---- as passagens (piso mais baixo que a ciclovia, que passa por cima) e a faixa de pedestre na ciclovia
-            var curvas = chao.GetComponentsInChildren<Transform>().Where(x => x.name == "Ciclovia_Curva").ToList();
+            var curvas = chao.GetComponentsInChildren<Transform>().Where(x => x.name == "Ciclovia_Curva" || x.name == "Ciclovia").ToList();
+            var travessias = new List<Vector3>();
             foreach (var (de, ate) in ligacoes)
             {
                 Vector3 a = new Vector3(de.x, .025f, de.z), b = new Vector3(ate.x, .025f, ate.z);
@@ -256,6 +258,8 @@ namespace CidadeViva.EditorArte
                     Vector3 c1 = cv.position - cv.forward * cv.localScale.z / 2f, c2 = cv.position + cv.forward * cv.localScale.z / 2f;
                     c1 = raiz.InverseTransformPoint(c1); c2 = raiz.InverseTransformPoint(c2);
                     if (!Cruza(a, b, c1, c2, out Vector3 cruz)) continue;
+                    if (travessias.Any(v => Vector2.Distance(new Vector2(v.x, v.z), new Vector2(cruz.x, cruz.z)) < 1.2f)) continue;
+                    travessias.Add(new Vector3(cruz.x, 0f, cruz.z));
                     // Listras no sentido da ciclovia, lado a lado de uma beira à outra dela.
                     Vector3 dirCiclo = (c2 - c1); dirCiclo.y = 0f; dirCiclo.Normalize();
                     Vector3 atravessado = new Vector3(dirCiclo.z, 0f, -dirCiclo.x);
@@ -268,6 +272,8 @@ namespace CidadeViva.EditorArte
                     }
                 }
             }
+
+            rota.travessias = travessias.ToArray();
 
             // ---- pedestres
             var pontos = new List<Vector3>();
@@ -332,9 +338,23 @@ namespace CidadeViva.EditorArte
         // que gira o pedivela e as rodas e dobra as pernas até os pedais.
         static GameObject Ciclista(Transform pai, out PedalarNaBicicleta pedalar)
         {
-            const float escala = .55f;
+            return Ciclista(pai, out pedalar, "Familia_FilhoMaisVelho_Animado", "Bicicleta_Q2", .55f, .85f, null);
+        }
+
+        // Também usado pelo Passeio de Carro (ciclista do parque) e pelos ciclistas do Hub, com outras pessoas,
+        // outras bicicletas e outra cor de quadro (material da paleta; nulo = a cor do modelo).
+        public static GameObject Ciclista(Transform pai, out PedalarNaBicicleta pedalar, string personagem, string bicicleta, float escala, float escalaDaPessoa, string corDoQuadro)
+        {
             var visual = F.Grupo("Visual", pai);
-            var bici = P(visual.transform, "Carros/Bicicleta_Q2", Vector3.zero, 180, escala);
+            var bici = P(visual.transform, "Carros/" + bicicleta, Vector3.zero, 180, escala);
+            if (!string.IsNullOrEmpty(corDoQuadro))
+                foreach (var r in bici.GetComponentsInChildren<Renderer>())
+                    if (r.name == "Frame" || r.name == "Handle")
+                    {
+                        var ms = r.sharedMaterials;
+                        ms[0] = ArtePaleta.Mat(corDoQuadro);
+                        r.sharedMaterials = ms;
+                    }
             Transform Parte(string nome) => bici.GetComponentsInChildren<Transform>().First(t => t.name == nome);
             Bounds Medida(string nome) => Parte(nome).GetComponent<Renderer>().bounds;
             var selim = Medida("Saddle");
@@ -342,14 +362,14 @@ namespace CidadeViva.EditorArte
             var dianteira = Medida("FrontWheel");
             var guidao = Medida("Handle");
 
-            var menino = P(visual.transform, "Personagens/Familia_FilhoMaisVelho_Animado", Vector3.zero, 0, .85f);
+            var menino = P(visual.transform, "Personagens/" + personagem, Vector3.zero, 0, escalaDaPessoa);
             Transform Osso(string nome) => menino.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == nome);
             // Quadril em cima do selim.
             Vector3 quadril = (Osso("UpperLeg.L").position + Osso("UpperLeg.R").position) / 2f;
             menino.transform.position += new Vector3(0, selim.max.y + .01f - quadril.y, selim.center.z - quadril.z);
 
             // Pedivela no eixo do meio (um pouco à frente do selim, na altura das rodas).
-            float raio = .065f;
+            float raio = .065f * escala / .55f;
             var eixo = F.Grupo("Pedivela", visual.transform).transform;
             // Um pouco acima do eixo das rodas, pra as pernas curtas do menino alcançarem o pedal de baixo.
             eixo.position = new Vector3(traseira.center.x, traseira.center.y + .06f, Mathf.Lerp(traseira.center.z, dianteira.center.z, .44f));
@@ -573,7 +593,8 @@ namespace CidadeViva.EditorArte
                     float passo = 6.2f;
                     if (faixa == 0 && pos == 2) { modelo = "Carros/Ambulancia"; passo = 7f; }
                     if (faixa == -1 && pos == 1) { modelo = "Carros/Onibus_Urbano"; passo = 11.5f; z += 2.6f; }
-                    var c = P(g, modelo, F.V(faixa * L, 0, z));
+                    // A fila fica um pouco pra esquerda de cada faixa: sobra espaço pra bicicleta na ciclofaixa (2026-12-04).
+                    var c = P(g, modelo, F.V(faixa * L - .45f, 0, z));
                     Colisor(c);
                     lista.Add(c.transform);
                     if (modelo.EndsWith("Ambulancia"))
@@ -644,15 +665,14 @@ namespace CidadeViva.EditorArte
 
             var lista = new List<CoisaDaCabeca>();
             var cap = Coisa(b, "capacete", "Capacete", .2f);
-            // Capacete de ciclista: casco amarelo um pouco alongado pra trás, faixa central azul, respiros escuros,
-            // viseira curta na frente, borda e a tira do queixo (as formas são da paleta).
-            F.M(cap.transform, "Casco", "Semiesfera", "Mostarda", F.V(0, 0, -.01f), F.V(.36f, .38f, .44f));
-            F.M(cap.transform, "Borda", "Semiesfera", "Petroleo_Escuro", F.V(0, -.012f, -.01f), F.V(.37f, .05f, .45f));
-            F.M(cap.transform, "Faixa", "Semiesfera", "Petroleo", F.V(0, .006f, -.01f), F.V(.1f, .385f, .445f));
+            // Capacete de ciclista: casco amarelo bem arredondado (sem aba: a usuária achou parecido com boné),
+            // faixa central azul, respiros escuros, borda e a tira do queixo (as formas são da paleta).
+            F.M(cap.transform, "Casco", "Semiesfera", "Mostarda", F.V(0, 0, 0), F.V(.4f, .36f, .44f));
+            F.M(cap.transform, "Borda", "Semiesfera", "Petroleo_Escuro", F.V(0, -.012f, 0), F.V(.41f, .05f, .45f));
+            F.M(cap.transform, "Faixa", "Semiesfera", "Petroleo", F.V(0, .006f, 0), F.V(.1f, .365f, .445f));
             for (int i = 0; i < 3; i++)
                 foreach (float x in new[] { -.085f, .085f })
                     F.Cubo(cap.transform, "Respiro", "Grafite", F.V(x, .155f - i * .012f, .07f - i * .075f), F.V(.035f, .03f, .06f), F.V(-25 + i * 25, 0, 0));
-            F.Cubo(cap.transform, "Viseira", "Petroleo_Escuro", F.V(0, .03f, .22f), F.V(.28f, .02f, .08f), F.V(-12, 0, 0));
             foreach (float x in new[] { -.17f, .17f })
                 F.Cubo(cap.transform, "Tira", "Grafite", F.V(x, -.09f, .03f), F.V(.015f, .17f, .025f));
             F.Cubo(cap.transform, "Fivela", "Cinza_Escuro", F.V(0, -.18f, .05f), F.V(.07f, .03f, .03f));
@@ -701,6 +721,8 @@ namespace CidadeViva.EditorArte
                          "Os carros que vêm atrás desviam da bicicleta pela outra faixa, ou esperam; se ela está na pista dos carros onde tinha ciclofaixa, um deles buzina baixinho.",
                          "Engarrafamento: a ambulância é que fica presa (podia ser o ônibus, que também está na fila). A causa do acúmulo não é mostrada. A bicicleta para pra criança olhar e segue pela ciclofaixa, passando pela fila.",
                          "O tempo do nível 3 (o relógio corre também enquanto ela olha o engarrafamento) e as setas de dica nos níveis 1 e 2.",
+                         "Pedestres só atravessam a ciclovia na faixa de pedestre e esperam na beira se a bicicleta vem chegando. Encostar num pedestre (menos de 0,55 m) ou num carro (do trânsito ou da fila) é \"batida\" e perde a estrela \"sem batida\". Nenhuma definição fala disso.",
+                         "Perto de um buraco ou cone, os carros que vêm atrás esperam e não passam pela bicicleta (ela pode desviar pra qualquer lado e a criança não vê quem vem por trás).",
                          "Ciclista = bicicleta infantil (Bicicleta_Q2 em escala menor) com o menino sentado, pedalando por código (pernas presas aos pedais). Capacete, boné, chapéu, canteiros, ciclovia e ciclofaixa são formas da paleta.",
 
         };
@@ -949,6 +971,14 @@ namespace CidadeViva.EditorArte
             balao.gameObject.SetActive(false);
 
             hud.marca = Imagem("Marca", raiz, S("figura_estrela"), C("Mostarda"), Vector2.zero, new Vector2(110, 110)).rectTransform;
+
+            // Nome da coisa da cabeça com o mouse em cima (como na Oficina).
+            var etiqueta = Imagem("Etiqueta_Da_Coisa", raiz, arredondado, C("Grafite", .94f), Vector2.zero, new Vector2(340, 72));
+            hud.textoDaEtiqueta = Texto("Texto", etiqueta.transform, "", 40, C("Branco"), Vector2.zero, new Vector2(320, 62), FontStyle.Normal);
+            hud.textoDaEtiqueta.resizeTextForBestFit = true; hud.textoDaEtiqueta.resizeTextMinSize = 26; hud.textoDaEtiqueta.resizeTextMaxSize = 40;
+            hud.etiqueta = etiqueta.rectTransform;
+            etiqueta.raycastTarget = false; hud.textoDaEtiqueta.raycastTarget = false;
+            etiqueta.gameObject.SetActive(false);
 
             // Cartão do roteiro (no começo, com a bicicleta parada).
             var cartao = Imagem("Cartao_Do_Roteiro", raiz, arredondado, C("Branco", .96f), new Vector2(0, -20), new Vector2(1160, 600), true);

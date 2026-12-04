@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Problema_r4_rua_cachorro
   m_EditorClassIdentifier: Assembly-CSharp::ObraProblema
   modo: 1
-  nivel: 4
+  nivel: 0
   ordem: 2
   enunciado: O cachorro vai passear por esta rua, fora do caminho dos carros.
   obstaculo: 6

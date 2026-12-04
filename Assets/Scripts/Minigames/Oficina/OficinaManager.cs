@@ -514,6 +514,14 @@ public class OficinaManager : MinigameBase
             {
                 hud.EsconderEtiqueta();
             }
+            if (EtapaAtual == Etapa.Testando && hud.DicaDaFrenteVisivel && pista.JaAndouPraFrente)
+            {
+                hud.DicaDaSetaDeFrente(false, "");
+            }
+            if (EtapaAtual != Etapa.Testando && hud.DicaDaFrenteVisivel)
+            {
+                hud.DicaDaSetaDeFrente(false, "");
+            }
             if (EtapaAtual == Etapa.Testando && pista.EsperandoEngate && (global::Teclado.Apertou(KeyCode.Return) || global::Teclado.Apertou(KeyCode.Space)))
             {
                 Engatar();
@@ -786,6 +794,17 @@ public class OficinaManager : MinigameBase
         bool temMotor = Receita.ItemQueAceita(TipoDePeca.Motor) != null || Receita.ItemQueAceita(TipoDePeca.MotorEletrico) != null;
         Tocar(temMotor ? config.somDeMotorLigando : config.somDeCampainha);
         hud.Recado(pista.EmTrilhos ? config.recadoDoTesteNosTrilhos : config.recadoDoTeste);
+        MostrarDicaDaFrente();
+    }
+
+    // No primeiro veículo testado nesta partida, o botão de andar pra frente pisca até a criança usar.
+    private bool dicaDaFrenteJaDada;
+
+    private void MostrarDicaDaFrente()
+    {
+        if (dicaDaFrenteJaDada) return;
+        dicaDaFrenteJaDada = true;
+        hud.DicaDaSetaDeFrente(true, config.dicaDaSetaDeFrente);
     }
 
     private Transform puxador;
@@ -806,6 +825,7 @@ public class OficinaManager : MinigameBase
         Soltar(estrelinhas, Chassi.transform.position + Vector3.up);
         hud.ControlesDaPista(false, true);
         hud.Recado(config.recadoDeEngatado);
+        MostrarDicaDaFrente();
     }
 
     private void AoPegarMoeda(Vector3 onde)

@@ -12,8 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18b31ebee526ac64dbe24dee30dca563, type: 3}
   m_Name: Problema_n4_avenida_caminhonete
   m_EditorClassIdentifier: Assembly-CSharp::ObraProblema
-  nivel: 4
+  modo: 0
+  nivel: 0
   ordem: 2
+  enunciado: 
   obstaculo: 2
   ruaComum: 0
   quemPassa: 0

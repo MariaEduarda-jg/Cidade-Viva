@@ -207,7 +207,10 @@ namespace CidadeViva.EditorArte
             // Depois de criar a cena: trocar de cena descarrega assets que ninguém está usando.
             var icones = PrepararIcones();
 
+            // Desde 2026-12-04 o fundo é uma foto do Hub atual (Eixo com a tenda da Glotec); o cenário antigo fica desligado.
             Cenario();
+            GameObject.Find("Cenario").SetActive(false);
+            FundoDoMenu();
             var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
             cam.tag = "MainCamera";
             cam.fieldOfView = 50f;
@@ -226,10 +229,11 @@ namespace CidadeViva.EditorArte
             TelaNome(canvas.transform, menu);
             TelaAvatar(canvas.transform, menu, icones);
             TelaCodigo(canvas.transform, menu, icones);
+            TelaGuardar(canvas.transform, menu);
             TelaVisitante(canvas.transform, menu);
             TelaCreditos(canvas.transform, menu);
             TelaMaisJogos(canvas.transform, menu);
-            foreach (var tela in new[] { menu.telaLista, menu.telaNome, menu.telaAvatar, menu.telaCodigo, menu.telaVisitante, menu.telaCreditos, menu.telaMaisJogos })
+            foreach (var tela in new[] { menu.telaLista, menu.telaNome, menu.telaAvatar, menu.telaCodigo, menu.telaGuardar, menu.telaVisitante, menu.telaCreditos, menu.telaMaisJogos })
                 tela.SetActive(false);
 
             OtimizacaoWebGL.TirarSombraDosPequenos();
@@ -241,7 +245,27 @@ namespace CidadeViva.EditorArte
             EditorBuildSettings.scenes = cenas.ToArray();
         }
 
-        // Pedaço de cidade atrás do menu, com a mesma cara do Hub.
+        // Foto do Hub (Assets/Art/UI/Menu/fundo_do_menu.png) atrás de toda a interface.
+        static void FundoDoMenu()
+        {
+            var go = new GameObject("Fundo_Do_Menu", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            var cv = go.GetComponent<Canvas>();
+            cv.renderMode = RenderMode.ScreenSpaceOverlay;
+            cv.sortingOrder = -10;
+            var sc = go.GetComponent<CanvasScaler>();
+            sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            sc.referenceResolution = new Vector2(1920, 1080);
+            sc.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            var img = new GameObject("Imagem", typeof(RectTransform), typeof(Image));
+            img.transform.SetParent(go.transform, false);
+            var rt = img.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var im = img.GetComponent<Image>();
+            im.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/Menu/fundo_do_menu.png");
+            im.raycastTarget = false;
+        }
+
+        // Pedaço de cidade atrás do menu (antigo, desligado desde 2026-12-04).
         static void Cenario()
         {
             var c = F.Grupo("Cenario").transform;
@@ -309,9 +333,7 @@ namespace CidadeViva.EditorArte
             var creditos = Botao("Botao_Creditos", tela, "Créditos", "Branco", new Vector2(-150, -75), new Vector2(240, 96), 38);
             TravessiaConstrutor.Ancorar(creditos, new Vector2(1, 1));
             UnityEventTools.AddPersistentListener(creditos.onClick, menu.AbrirCreditos);
-            var abertura = Botao("Botao_Ver_Abertura", tela, "Ver abertura", "Branco", new Vector2(-440, -75), new Vector2(300, 96), 38);
-            TravessiaConstrutor.Ancorar(abertura, new Vector2(1, 1));
-            UnityEventTools.AddPersistentListener(abertura.onClick, menu.VerAbertura);
+            // "Ver abertura" saiu do menu em 2026-12-04 (a abertura passa só na primeira vez do perfil).
             // "Mais jogos" (2026-11-30): Travessia Segura e Corre, Correndo! saíram do Hub e ficam aqui.
             var maisJogos = Botao("Botao_Mais_Jogos", tela, "Mais jogos", "Rosa", new Vector2(-765, -75), new Vector2(300, 96), 38);
             TravessiaConstrutor.Ancorar(maisJogos, new Vector2(1, 1));
@@ -330,6 +352,11 @@ namespace CidadeViva.EditorArte
             Texto("Frase_Corre", cartao, "Corra pela rua e desvie dos buracos.", 34, C("Grafite"), new Vector2(370, -290), new Vector2(600, 60), FontStyle.Normal);
             UnityEventTools.AddPersistentListener(travessia.onClick, menu.JogarTravessia);
             UnityEventTools.AddPersistentListener(corre.onClick, menu.JogarCorre);
+            // Desde 2026-12-04 o Corre, Correndo! fica escondido até o fim da campanha e aparece na festa do Hub.
+            corre.gameObject.SetActive(false);
+            cartao.Find("Frase_Corre").gameObject.SetActive(false);
+            ((RectTransform)travessia.transform).anchoredPosition = new Vector2(0, -20);
+            ((RectTransform)cartao.Find("Frase_Travessia")).anchoredPosition = new Vector2(0, -290);
         }
 
         // Créditos: texto gerado do Assets/Art/CREDITOS.md (CreditosConstrutor), numa lista que rola.
@@ -491,6 +518,47 @@ namespace CidadeViva.EditorArte
             var pronto = Botao("Botao_Pronto", cartao, "Pronto!", "Verde_Escuro", new Vector2(500, -360), new Vector2(420, 130), 58);
             UnityEventTools.AddPersistentListener(pronto.onClick, menu.CodigoPronto);
             menu.botaoCodigoPronto = pronto;
+        }
+
+        // Ao criar o perfil, depois de escolher as 3 figuras: o código em tamanho grande, "Guarde o seu código!",
+        // e o botão pra começar a repetir (2026-12-03, pedido da usuária).
+        static void TelaGuardar(Transform canvas, MenuInicial menu)
+        {
+            var tela = Tela("Tela_Guardar", canvas);
+            menu.telaGuardar = tela.gameObject;
+            var cartao = Cartao(tela, menu, "Guarde o seu código!", out var titulo);
+            titulo.fontSize = 80;
+            titulo.color = C("Terracota");
+            var figuras = new List<Image>();
+            for (int i = 0; i < Perfis.TamanhoDoCodigo; i++)
+            {
+                var caixa = Imagem("Espaco_" + (i + 1), cartao, arredondado, C("Cinza_Claro"), new Vector2(-400f + i * 400f, 110f), new Vector2(340, 340));
+                Texto("Numero", caixa.transform, (i + 1).ToString(), 44, C("Cinza_Escuro"), new Vector2(-135, 135), new Vector2(60, 60));
+                figuras.Add(Imagem("Figura", caixa.transform, null, Color.white, Vector2.zero, new Vector2(280, 280)));
+            }
+            menu.figurasGuardadas = figuras.ToArray();
+            Texto("Explicacao", cartao, "Você vai usar estas 3 figuras, nesta ordem, pra entrar no jogo.", 46, C("Petroleo_Escuro"), new Vector2(0, -160), new Vector2(1400, 70), FontStyle.Normal);
+            Texto("Explicacao_2", cartao, "Agora você vai repetir o código.", 46, C("Cinza_Escuro"), new Vector2(0, -230), new Vector2(1400, 70), FontStyle.Normal);
+            var pronto = Botao("Botao_Ja_Guardei", cartao, "Já guardei!", "Verde_Escuro", new Vector2(0, -360), new Vector2(520, 130), 58);
+            UnityEventTools.AddPersistentListener(pronto.onClick, menu.ComecarARepetir);
+        }
+
+        // Põe só a tela "Guarde o seu código!" na cena do menu, sem reconstruir o resto.
+        [MenuItem("Cidade Viva/Menu/Pôr a tela Guarde o seu código")]
+        public static void PorATelaGuardar()
+        {
+            var cena = EditorSceneManager.OpenScene(CaminhoDaCena, OpenSceneMode.Single);
+            PrepararIcones();
+            var menu = Object.FindAnyObjectByType<MenuInicial>(FindObjectsInactive.Include);
+            foreach (var t in menu.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Tela_Guardar").ToList())
+                Object.DestroyImmediate(t.gameObject);
+            var pai = menu.telaCodigo.transform.parent;
+            TelaGuardar(pai, menu);
+            menu.telaGuardar.transform.SetSiblingIndex(menu.telaCodigo.transform.GetSiblingIndex() + 1);
+            menu.telaGuardar.SetActive(false);
+            EditorUtility.SetDirty(menu);
+            EditorSceneManager.MarkSceneDirty(cena);
+            EditorSceneManager.SaveScene(cena);
         }
 
         static void TelaVisitante(Transform canvas, MenuInicial menu)

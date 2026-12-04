@@ -19,7 +19,7 @@ MonoBehaviour:
   - "motor el\xE9trico"
   - trilho
   - sirene
-  - luzes
+  - "far\xF3is"
   - carroceria
   - engate
   - assento
@@ -29,6 +29,7 @@ MonoBehaviour:
   - vela de barco
   - remo
   - cobertura
+  - mangueira
   ordemDasPecasErradas: 0a000000040000000b0000000c0000000d0000000e000000050000000100000002000000i
   formatoDoNivel: "N\xEDvel {0}  \xB7  Ve\xEDculo {1} de {2}"
   recadoInicial: "Leia a defini\xE7\xE3o e arraste as pe\xE7as para a bancada."
@@ -49,7 +50,8 @@ MonoBehaviour:
   - Sem erro
   - No tempo
   - Sem dica
-  recadoDoTeste: Dirija com as setas e pegue as 3 moedas!
+  recadoDoTeste: Dirija com as setas (ou segure o clique onde quer ir) e pegue as 3 moedas!
+  dicaDaSetaDeFrente: Segure aqui pra andar pra frente!
   recadoDoFimDoTeste: "Funcionou! Veja o que voc\xEA montou."
   recadoDoTesteNosTrilhos: Acelere pelos trilhos e pegue as 3 moedas!
   recadoDeEngatar: "Sem motor ele n\xE3o anda. Aperte Engatar!"

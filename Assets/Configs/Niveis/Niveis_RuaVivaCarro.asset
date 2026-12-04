@@ -33,7 +33,7 @@ MonoBehaviour:
       medida: 1
       para2Estrelas: 2
       para3Estrelas: 0
-  - objetivo: "Buscar a vov\xF3: a freada e a buzina."
+  - objetivo: 'Buscar a tia: a freada e a buzina.'
     velocidade: 5.5
     quantidadeDeObstaculos: 1
     tempoEmSegundos: 0

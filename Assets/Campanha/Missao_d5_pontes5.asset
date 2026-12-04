@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d5_pontes5
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d5_pontes5
+  npc: 2
+  objetivo: Entre nas Obras e ajude a engenheira Ana.
+  falas:
+  - "A ambul\xE2ncia precisa de caminho livre at\xE9 o hospital!"
+  - Ainda tem entulho na pista do Eixo. Entre nas Obras!
+  agradecimento: O caminho ficou livre! O entulho saiu da pista do Eixo.
+  cena: Minigame_Obras
+  modo: 0
+  nomeDaArea: Obras da Cidade
+  nivel: 5
+  areaDoHub: Area_ObrasDaCidade
+  conserto: A barricada de entulho da pista sul do Eixo some, e os carros voltam a passar ali.
+  reconstruido: "Pista do Eixo livre pra ambul\xE2ncia"
+  ligaOTransito: 0

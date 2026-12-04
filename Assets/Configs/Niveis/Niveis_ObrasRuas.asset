@@ -50,7 +50,7 @@ MonoBehaviour:
       medida: 1
       para2Estrelas: 1
       para3Estrelas: 0
-  - objetivo: "Voltar, guardar os carros e passear: tr\xEAs obras."
+  - objetivo: 'Voltar e guardar os carros: duas obras.'
     velocidade: 1
     quantidadeDeObstaculos: 0
     tempoEmSegundos: 0
@@ -65,7 +65,7 @@ MonoBehaviour:
   - objetivo: Planeje a rua inteira antes de o tempo acabar!
     velocidade: 1
     quantidadeDeObstaculos: 0
-    tempoEmSegundos: 200
+    tempoEmSegundos: 110
     quantidadeDeItens: 0
     errosPermitidos: -1
     regrasExtras: []

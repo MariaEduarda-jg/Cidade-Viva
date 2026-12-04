@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d5_pedalada3
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d5_pedalada3
+  npc: 4
+  objetivo: "Entre na Rua Viva e pedale com a vizinha L\xFAcia."
+  falas:
+  - Vamos de bicicleta! Tem muito carro no caminho.
+  - Vamos? Entre na Rua Viva!
+  agradecimento: "Chegamos! E as bicicletas azuis voltaram pro biciclet\xE1rio."
+  cena: Minigame_RuaViva_Pedalada
+  modo: -1
+  nomeDaArea: Pedalada
+  nivel: 3
+  areaDoHub: Area_RuaViva
+  conserto: "As bicicletas azuis aparecem no biciclet\xE1rio da pra\xE7a da Catedral."
+  reconstruido: "Bicicletas azuis no biciclet\xE1rio"
+  ligaOTransito: 0

@@ -156,8 +156,53 @@ public class OficinaHUD : MonoBehaviour
         botoesDeVolante.SetActive(!esperandoEngate && comVolante);
     }
 
+    // Dica do primeiro veículo (2026-12-04): o botão de andar pra frente pisca, com um balão em cima, até a
+    // criança usar. Criada na hora, sem mexer na cena.
+    private RectTransform dicaDaFrente;
+    private bool piscandoAFrente;
+
+    public void DicaDaSetaDeFrente(bool mostrar, string texto)
+    {
+        piscandoAFrente = mostrar;
+        if (mostrar && dicaDaFrente == null && botaoAcelerar != null)
+        {
+            var go = new GameObject("Dica_Da_Frente", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            dicaDaFrente = (RectTransform)go.transform;
+            dicaDaFrente.SetParent(botaoAcelerar.transform.parent, false);
+            var rb = (RectTransform)botaoAcelerar.transform;
+            dicaDaFrente.anchorMin = dicaDaFrente.anchorMax = rb.anchorMin;
+            dicaDaFrente.pivot = new Vector2(1f, 0f);
+            dicaDaFrente.anchoredPosition = rb.anchoredPosition + new Vector2(rb.sizeDelta.x * (0.5f - rb.pivot.x) + 140f, rb.sizeDelta.y * (1f - rb.pivot.y) + 30f);
+            dicaDaFrente.sizeDelta = new Vector2(560f, 150f);
+            var img = go.GetComponent<UnityEngine.UI.Image>();
+            var fundo = botaoAcelerar.GetComponentInChildren<UnityEngine.UI.Image>();
+            img.sprite = balao.GetComponent<UnityEngine.UI.Image>().sprite;
+            img.type = UnityEngine.UI.Image.Type.Sliced;
+            img.color = new Color(.94f, .73f, .2f);
+            img.raycastTarget = false;
+            var t = new GameObject("Texto", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            t.rectTransform.SetParent(dicaDaFrente, false);
+            t.rectTransform.anchorMin = Vector2.zero; t.rectTransform.anchorMax = Vector2.one;
+            t.rectTransform.offsetMin = new Vector2(20, 10); t.rectTransform.offsetMax = new Vector2(-20, -10);
+            t.font = textoDoBalao.font; t.fontSize = 40; t.color = new Color(.16f, .18f, .2f);
+            t.alignment = TextAnchor.MiddleCenter; t.raycastTarget = false;
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 26; t.resizeTextMaxSize = 40;
+            t.text = texto + "  ↓";
+        }
+        if (dicaDaFrente != null) dicaDaFrente.gameObject.SetActive(mostrar);
+        if (!mostrar && botaoAcelerar != null) botaoAcelerar.transform.localScale = Vector3.one;
+    }
+
+    public bool DicaDaFrenteVisivel => piscandoAFrente;
+
     private void Update()
     {
+        if (piscandoAFrente && botaoAcelerar != null && botaoAcelerar.activeInHierarchy)
+        {
+            float k = 1f + 0.12f * Mathf.Sin(Time.unscaledTime * 7f);
+            botaoAcelerar.transform.localScale = Vector3.one * k;
+            if (dicaDaFrente != null) dicaDaFrente.localScale = Vector3.one * (0.97f + 0.05f * Mathf.Sin(Time.unscaledTime * 7f));
+        }
         if (balao.gameObject.activeSelf && Time.time >= balaoAte)
         {
             balao.gameObject.SetActive(false);

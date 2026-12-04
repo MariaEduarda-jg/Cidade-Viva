@@ -253,18 +253,20 @@ namespace CidadeViva.EditorArte
             Problema(4, 0, "n4_rio_moca", Rio, Pedestre, "A moça", "Personagens/Pedestre_Mulher", "ponte",
                 "veículos, pedestres e animais atravessem sobre água", new[] { "passarela", "passagem_subterranea", "faixa_de_pedestre" });
             Problema(4, 1, "n4_morro_menino", Morro, Pedestre, "O menino", "Personagens/Familia_FilhoMaisNovo_Animado", "tunel",
-                "para o transporte de veículos ou pessoas através de outras vias, morros e montanhas", new[] { "passarela", "ponte", "viaduto" });
-            Problema(4, 2, "n4_avenida_caminhonete", Via, Veiculo, "A caminhonete", "Carros/Carro_Picape", "viaduto",
+                "para o transporte de veículos ou pessoas através de outras vias, morros e montanhas", new[] { "passarela", "ponte" });
+            // Fora desde 2026-12-04 (o viaduto já foi ensinado no nível 2; o nível 4 fica com duas obras).
+            Problema(0, 2, "n4_avenida_caminhonete", Via, Veiculo, "A caminhonete", "Carros/Carro_Picape", "viaduto",
                 "Via elevada para veículos", new[] { "passarela", "passagem_subterranea", "faixa_de_pedestre" });
 
             // Nível 5: a ambulância passa por três obras em fila até o hospital, e um cachorro atravessa a rua ao lado.
-            Problema(5, 0, "n5_rio_ambulancia", Rio, Veiculo, "A ambulância", "Carros/Ambulancia", "ponte",
+            // Fora desde 2026-12-04 (só repetia a ponte): a ambulância passa pelo morro e pela avenida.
+            Problema(0, 0, "n5_rio_ambulancia", Rio, Veiculo, "A ambulância", "Carros/Ambulancia", "ponte",
                 "atravessem sobre água, como de rios ou lagos", new[] { "viaduto", "tunel", "passarela" }, ambulancia: true);
             Problema(5, 1, "n5_morro_ambulancia", Morro, Veiculo, "A ambulância", "Carros/Ambulancia", "tunel",
-                "através de outras vias, morros e montanhas", new[] { "ponte", "viaduto", "passagem_subterranea" }, ambulancia: true);
+                "através de outras vias, morros e montanhas", new[] { "ponte", "passarela", "passagem_subterranea" }, ambulancia: true);
             Problema(5, 2, "n5_avenida_ambulancia", Via, Veiculo, "A ambulância", "Carros/Ambulancia", "viaduto",
                 "para veículos passarem por cima de outras vias", new[] { "passarela", "passagem_subterranea", "faixa_de_pedestre" }, ambulancia: true);
-            Problema(5, 3, "n5_rua_cachorro", Via, Animal, "O cachorro", "Natureza/Cachorro_Husky", "passagem_subterranea",
+            Problema(0, 3, "n5_rua_cachorro" /* fora desde 2026-12-04: nível só de revisão, um pouco mais curto */, Via, Animal, "O cachorro", "Natureza/Cachorro_Husky", "passagem_subterranea",
                 "para pedestre, ou animal atravessar", new[] { "passarela", "faixa_de_pedestre", "tunel" }, ruaComum: true);
             ProblemasDeRuas();
             AssetDatabase.SaveAssets();
@@ -316,15 +318,17 @@ namespace CidadeViva.EditorArte
                 "Local para guardar veículos temporariamente, de forma organizada", new[] { "retorno", "calcada", "via_rural" }, modo: 1,
                 enunciado: "Três carros chegaram à loja e precisam ficar guardados.",
                 nota: "\"temporariamente\" não aparece no jogo. \"De forma organizada\" virou vagas pintadas, uma pra cada carro.");
-            Problema(4, 2, "r4_rua_cachorro", Beira, Animal, "O cachorro", "Natureza/Cachorro_Husky", "calcada",
+            // Fora desde 2026-12-04 (só repetia a calçada do nível 2).
+            Problema(0, 2, "r4_rua_cachorro", Beira, Animal, "O cachorro", "Natureza/Cachorro_Husky", "calcada",
                 "pedestres ou animais", new[] { "ciclofaixa", "ciclovia", "retorno" }, modo: 1,
                 enunciado: "O cachorro vai passear por esta rua, fora do caminho dos carros.", nota: beira);
 
             // Nível 5: quatro obras no mesmo mapa, com pedestre e ciclista na mesma rua, e tempo.
-            Problema(5, 0, "r5_fazenda_caminhao", Campo, Veiculo, "O caminhão", "Carros/Caminhao_Lixo", "via_rural",
+            // Fora desde 2026-12-04 (só repetia a via rural do nível 1): o nível 5 é a rua com calçada e ciclofaixa.
+            Problema(0, 0, "r5_fazenda_caminhao", Campo, Veiculo, "O caminhão", "Carros/Caminhao_Lixo", "via_rural",
                 "liga propriedades rurais às cidades", new[] { "via_urbana", "ciclovia", "calcada" }, modo: 1,
                 enunciado: "O caminhão vai da fazenda até a cidade.", nota: herdado + " Caminhão foi tratado como veículo.");
-            Problema(5, 1, "r5_cidade_taxi", Cidade, Veiculo, "O táxi", "Carros/Carro_Taxi", "via_urbana",
+            Problema(0, 1, "r5_cidade_taxi" /* fora desde 2026-12-04: nível só de revisão, um pouco mais curto */, Cidade, Veiculo, "O táxi", "Carros/Carro_Taxi", "via_urbana",
                 "dentro da cidade, que fica próxima a casas, prédios e lojas", new[] { "via_rural", "estacionamento", "retorno" }, modo: 1,
                 enunciado: "O táxi vai do prédio até a padaria, dentro da cidade.", nota: herdado);
             Problema(5, 2, "r5_rua_menina", Beira, Pedestre, "A menina", "Personagens/Familia_Filha_Animado", "calcada",
@@ -426,8 +430,8 @@ namespace CidadeViva.EditorArte
                 Nivel("Leia a definição e ligue os dois lados. A dica ajuda!", 0f, ObrasManager.RegraDicaVisivel),
                 Nivel("Passar por cima da avenida: quem é que vai passar?", 0f),
                 Nivel("Por baixo ou pela faixa? Leia com atenção!", 0f),
-                Nivel("Três obras, e as opções são parecidas.", 0f),
-                Nivel("Leve a ambulância até o hospital antes de o tempo acabar!", 180f),
+                Nivel("Duas obras, e as opções são parecidas.", 0f),
+                Nivel("Leve a ambulância até o hospital antes de o tempo acabar!", 110f),
             };
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
@@ -447,8 +451,8 @@ namespace CidadeViva.EditorArte
                 Nivel("Fazenda ou cidade? Escolha a via certa. A dica ajuda!", 0f, ObrasManager.RegraDicaVisivel),
                 Nivel("Uma via para todos e um lugar para andar a pé.", 0f),
                 Nivel("Ciclovia ou ciclofaixa? Veja onde ficam os carros!", 0f),
-                Nivel("Voltar, guardar os carros e passear: três obras.", 0f),
-                Nivel("Planeje a rua inteira antes de o tempo acabar!", 200f),
+                Nivel("Voltar e guardar os carros: duas obras.", 0f),
+                Nivel("Planeje a rua inteira antes de o tempo acabar!", 110f),
             };
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
@@ -525,7 +529,10 @@ namespace CidadeViva.EditorArte
 
             // ---- ponte: no desenho da Ponte JK, de Brasília (três arcos brancos cruzando o tabuleiro).
             p = NovaEstrutura("ponte", out raiz);
-            MontarPonteJK(p, 10.6f, 4.6f);
+            MontarPonteJK(p, 10.6f, 4.6f, true);
+            // Quem vai a pé (pessoa ou bicho) usa a calçada do lado direito, não o meio da pista.
+            raiz.GetComponent<ObraEstrutura>().xAPe = 1.77f;
+            raiz.GetComponent<ObraEstrutura>().alturaAPe = .12f;
             SalvarEstrutura(raiz, F.V(0, 0, -7f), F.V(0, .74f, -5.3f), F.V(0, .74f, 5.3f), F.V(0, 0, 7f));
             // A mesma ponte, só de enfeite (sem o script da estrutura), pra área das Obras no Hub.
             raiz = F.Grupo("Ponte_JK");
@@ -691,6 +698,20 @@ namespace CidadeViva.EditorArte
                     SemSombra(F.Cubo(caminhoDeVeiculo, "Traco", "Branco", F.V(0, .016f, s * z), F.V(.14f, .012f, 1.2f)));
                 SemSombra(F.Caixa(caminhoDePedestre, "Calcada", "Cinza_Claro", 0, -.02f, s * 8.75f, 2.4f, .1f, 8.5f));
             }
+            // Pontas compridas: o caminho segue até sair da tela antes do primeiro lote e depois do último.
+            foreach (float s in new[] { -1f, 1f })
+            {
+                string nome = s < 0 ? "Ponta_Sul_Longa" : "Ponta_Norte_Longa";
+                float z0 = 13f, z1 = s < 0 ? 80f : 220f, meio = s * (z0 + z1) / 2f, comp = z1 - z0;
+                var pv = F.Grupo(nome, caminhoDeVeiculo).transform;
+                SemSombra(F.Caixa(pv, "Asfalto", "Asfalto", 0, -.09f, meio, 4.6f, .1f, comp));
+                for (float z = z0 + 1.2f; z < z1; z += 2.6f)
+                    SemSombra(F.Cubo(pv, "Traco", "Branco", F.V(0, .016f, s * z), F.V(.14f, .012f, 1.2f)));
+                pv.gameObject.SetActive(false);
+                var pp = F.Grupo(nome, caminhoDePedestre).transform;
+                SemSombra(F.Caixa(pp, "Calcada", "Cinza_Claro", 0, -.02f, meio, 2.4f, .1f, comp));
+                pp.gameObject.SetActive(false);
+            }
             // Coisas altas só do lado de lá (norte): do lado de cá tapariam a visão da câmera.
             // Ficam num grupo à parte: no modo Planejar a rua cada situação traz o seu próprio cenário.
             var enfeites = F.Grupo("Enfeites", lote).transform;
@@ -702,9 +723,13 @@ namespace CidadeViva.EditorArte
 
             // ---- obstáculo: rio.
             raiz = F.Grupo("Obstaculo_Rio");
-            SemSombra(F.Caixa(raiz.transform, "Agua", "Agua", 0, -.12f, 0, 20f, .1f, 9f));
+            // O rio corre em X e segue até sumir da tela (os lotes ficam em fila em Z).
+            SemSombra(F.Caixa(raiz.transform, "Agua", "Agua", 0, -.12f, 0, Comprido, .1f, 9f));
             foreach (float s in new[] { -1f, 1f })
-                SemSombra(F.Caixa(raiz.transform, "Margem", "Areia", 0, -.1f, s * 4.3f, 20f, .12f, .5f));
+                SemSombra(F.Caixa(raiz.transform, "Margem", "Areia", 0, -.1f, s * 4.3f, Comprido, .12f, .5f));
+            for (float x = 16f; x < 140f; x += 23f)
+                foreach (float lado in new[] { -1f, 1f })
+                    P(raiz.transform, "Natureza/Vitoria_Regia", F.V(lado * x, -.01f, (x % 3f) - 1.5f), x * 7f, 1.3f);
             P(raiz.transform, "Natureza/Pedra_1", F.V(-7.4f, 0, 4f), 20, 1.6f);
             P(raiz.transform, "Natureza/Pedra_Musgo", F.V(6.6f, 0, -4f), 80, 1.5f);
             P(raiz.transform, "Natureza/Vitoria_Regia", F.V(-5f, -.01f, 1f), 30, 1.4f);
@@ -713,8 +738,17 @@ namespace CidadeViva.EditorArte
 
             // ---- obstáculo: morro.
             raiz = F.Grupo("Obstaculo_Morro");
-            SemSombra(F.Caixa(raiz.transform, "Chao", "Verde_Claro", 0, -.1f, 0, 20f, .1f, 9f));
+            SemSombra(F.Caixa(raiz.transform, "Chao", "Verde_Claro", 0, -.1f, 0, Comprido, .1f, 9f));
             F.Esfera(raiz.transform, "Morro", "Verde_Escuro", F.V(0, 0, 0), F.V(18.4f, 11f, 10.5f));
+            // A serra continua pros dois lados até sumir da tela: só se passa pelo túnel.
+            {
+                var serra = F.Grupo("Serra", raiz.transform).transform;
+                int i = 0;
+                foreach (float lado in new[] { -1f, 1f })
+                    for (float x = 17f; x < Comprido / 2f; x += 12.5f, i++)
+                        F.Esfera(serra, "Morro_Da_Serra", i % 3 == 0 ? "Verde_Escuro" : i % 3 == 1 ? "Verde" : "Verde_Musgo",
+                            F.V(lado * x, 0, (i % 3 - 1) * .3f), F.V(17f + i % 4, 8f + (i * 7) % 6, 10.4f));
+            }
             F.Esfera(raiz.transform, "Morro_Esquerdo", "Verde", F.V(-6.8f, 0, .2f), F.V(6.2f, 7f, 9.6f));
             F.Esfera(raiz.transform, "Morro_Direito", "Verde_Musgo", F.V(6.8f, 0, -.2f), F.V(6.2f, 6f, 9.6f));
             P(raiz.transform, "Natureza/Pedra_2", F.V(-8.8f, 0, -4.2f), 0, 1.8f);
@@ -726,13 +760,13 @@ namespace CidadeViva.EditorArte
 
             // ---- obstáculo: avenida com carros (a via corre em X).
             raiz = Via("Obstaculo_Avenida", 8.4f, .3f, 4f, 2f,
-                new[] { "Carro_Hatch", "Carro_SUV", "Carro_Compacto_Azul", "Carro_Sedan_Azul" }, new[] { -7f, 3f, -2f, 8f });
-            for (float x = -9f; x <= 9f; x += 3f)
+                new[] { "Carro_Hatch", "Carro_SUV", "Carro_Compacto_Azul", "Carro_Sedan_Azul" }, 16);
+            for (float x = -Comprido / 2f + 1.5f; x <= Comprido / 2f; x += 3f)
                 SemSombra(F.Cubo(raiz.transform, "Traco", "Branco", F.V(x, .016f, 0), F.V(1.4f, .012f, .16f)));
             F.Salvar(raiz, Categoria);
 
             // ---- obstáculo: rua comum (mais estreita, com calçada, poucos carros e devagar).
-            raiz = Via("Obstaculo_Rua", 6.4f, 1.3f, 2.6f, 1.5f, new[] { "Carro_Cupe_Branco", "Carro_Hatch" }, new[] { -6f, 5f });
+            raiz = Via("Obstaculo_Rua", 6.4f, 1.3f, 2.6f, 1.5f, new[] { "Carro_Cupe_Branco", "Carro_Hatch", "Carro_Taxi" }, 8);
             F.Salvar(raiz, Categoria);
 
             // ---- local destacado: sinal amarelo que sobe e desce em cima do obstáculo.
@@ -762,7 +796,7 @@ namespace CidadeViva.EditorArte
         // Ponte no desenho da Ponte JK (Brasília): tabuleiro baixo e três arcos brancos que cruzam a pista em
         // diagonal, cada um nascendo de um lado e caindo do outro, com cabos descendo do arco até as bordas.
         // Não há modelo dela em Assets/Art: é feita de formas da paleta. O tabuleiro corre em Z, centrado na origem.
-        static void MontarPonteJK(Transform p, float comprimento, float largura)
+        static void MontarPonteJK(Transform p, float comprimento, float largura, bool calcadas = false)
         {
             const float alturaDoArco = 3.5f, yDaPista = .74f;
             float meio = comprimento / 2f, vao = comprimento / 3f, pe = largura / 2f + .45f;
@@ -777,7 +811,16 @@ namespace CidadeViva.EditorArte
 
             g = F.Grupo("Tabuleiro", p).transform;
             F.Cubo(g, "Laje", "Branco_Concreto", F.V(0, .55f, 0), F.V(largura, .3f, comprimento));
-            F.Cubo(g, "Pista", "Asfalto", F.V(0, .715f, 0), F.V(largura - .8f, .04f, comprimento));
+            F.Cubo(g, "Pista", "Asfalto", F.V(0, .715f, 0), F.V(calcadas ? 2.8f : largura - .8f, .04f, comprimento));
+            if (calcadas)
+            {
+                // Calçada dos dois lados, entre a pista e o guarda-corpo, com meio-fio branco.
+                foreach (float x in new[] { -1f, 1f })
+                {
+                    F.Cubo(g, "Calcada", "Cinza_Claro", F.V(x * 1.77f, .78f, 0), F.V(.74f, .16f, comprimento));
+                    SemSombra(F.Cubo(g, "Meio_Fio", "Branco_Concreto", F.V(x * 1.42f, .79f, 0), F.V(.06f, .16f, comprimento)));
+                }
+            }
             foreach (float x in new[] { -1f, 1f })
                 F.Cubo(g, "Guarda_Corpo", "Branco", F.V(x * (largura / 2f - .12f), .95f, 0), F.V(.1f, .32f, comprimento));
             Rampa(p, "Rampa_Sul", "Asfalto", largura, .14f, -meio - 1.7f, 0f, -meio, yDaPista);
@@ -809,32 +852,38 @@ namespace CidadeViva.EditorArte
         }
 
         // Via que corta o lote em X: asfalto, bordas (meio-fio ou calçada) e carros andando nas duas mãos.
-        static GameObject Via(string nome, float largura, float borda, float velocidade, float zDaPista, string[] carros, float[] xs)
+        // Comprimento das vias, do rio e da serra (em X, nas pontes) e das ruas (em Z, no Planejar a rua): passam
+        // bem da borda da tela. Os carros voltam ao começo só fora da vista (MeiaVoltaDosCarros).
+        const float Comprido = 300f, MeiaVoltaDosCarros = 125f;
+
+        static GameObject Via(string nome, float largura, float borda, float velocidade, float zDaPista, string[] carros, int quantos)
         {
             var raiz = F.Grupo(nome);
-            SemSombra(F.Caixa(raiz.transform, "Asfalto", "Asfalto", 0, -.09f, 0, 20f, .1f, largura));
+            SemSombra(F.Caixa(raiz.transform, "Asfalto", "Asfalto", 0, -.09f, 0, Comprido, .1f, largura));
             foreach (float s in new[] { -1f, 1f })
-                SemSombra(F.Caixa(raiz.transform, "Borda", "Cinza_Claro", 0, -.02f, s * (largura / 2f + borda / 2f), 20f, .1f, borda));
+                SemSombra(F.Caixa(raiz.transform, "Borda", "Cinza_Claro", 0, -.02f, s * (largura / 2f + borda / 2f), Comprido, .1f, borda));
             // O resto da faixa de 9 m é grama.
             float sobra = (9f - largura - borda * 2f) / 2f;
             if (sobra > .05f)
                 foreach (float s in new[] { -1f, 1f })
-                    SemSombra(F.Caixa(raiz.transform, "Grama", "Verde_Claro", 0, -.1f, s * (4.5f - sobra / 2f), 20f, .1f, sobra));
+                    SemSombra(F.Caixa(raiz.transform, "Grama", "Verde_Claro", 0, -.1f, s * (4.5f - sobra / 2f), Comprido, .1f, sobra));
 
             var transito = raiz.AddComponent<ObraTransito>();
             var grupo = F.Grupo("Carros", raiz.transform).transform;
             var lista = new List<Transform>();
             var sentidos = new List<float>();
-            for (int i = 0; i < carros.Length; i++)
+            for (int i = 0; i < quantos; i++)
             {
-                // Metade vai pra +X pela pista de cá (z negativo), metade volta pela de lá.
-                float sentido = i < (carros.Length + 1) / 2 ? 1f : -1f;
-                lista.Add(P(grupo, "Carros/" + carros[i], F.V(xs[i], .01f, -sentido * zDaPista), sentido * 90f).transform);
+                // Metade vai pra +X pela pista de cá (z negativo), metade volta pela de lá; espalhados pela via toda.
+                float sentido = i % 2 == 0 ? 1f : -1f;
+                float x = -MeiaVoltaDosCarros + (i + .5f) * (2f * MeiaVoltaDosCarros / quantos) + (i % 3) * 1.7f;
+                lista.Add(P(grupo, "Carros/" + carros[i % carros.Length], F.V(x, .01f, -sentido * zDaPista), sentido * 90f).transform);
                 sentidos.Add(sentido);
             }
             transito.carros = lista.ToArray();
             transito.sentidos = sentidos.ToArray();
             transito.velocidade = velocidade;
+            transito.meiaLargura = MeiaVoltaDosCarros;
             return raiz;
         }
 
@@ -848,17 +897,46 @@ namespace CidadeViva.EditorArte
 
         // Carros andando ao longo do lote (em Z): o ObraTransito anda em X, então o grupo fica girado.
         // Mão direita: quem vai pra +Z anda do lado +X.
-        static void TransitoAoLongo(Transform pai, float x, float zDaPista, float velocidade, string[] carros, float[] posicoes, float[] sentidos)
+        // Os carros vão de z -75 a 175 (centro em 50): somem atrás da câmera e lá na frente, na neblina.
+        static void TransitoAoLongo(Transform pai, float x, float zDaPista, float velocidade, string[] carros, int quantos)
         {
-            var grupo = F.Grupo("Transito", pai, F.V(x, 0, 0), F.V(0, -90, 0));
+            const float centro = 50f, meia = 125f;
+            var grupo = F.Grupo("Transito", pai, F.V(x, 0, centro), F.V(0, -90, 0));
             var transito = grupo.AddComponent<ObraTransito>();
             var lista = new List<Transform>();
-            for (int i = 0; i < carros.Length; i++)
-                lista.Add(P(grupo.transform, "Carros/" + carros[i], F.V(posicoes[i], .01f, -sentidos[i] * zDaPista), sentidos[i] * 90f).transform);
+            var sentidos = new List<float>();
+            for (int i = 0; i < quantos; i++)
+            {
+                float sentido = i % 2 == 0 ? 1f : -1f;
+                float pos = -meia + (i + .5f) * (2f * meia / quantos) + (i % 3) * 2f;
+                lista.Add(P(grupo.transform, "Carros/" + carros[i % carros.Length], F.V(pos, .01f, -sentido * zDaPista), sentido * 90f).transform);
+                sentidos.Add(sentido);
+            }
             transito.carros = lista.ToArray();
-            transito.sentidos = sentidos;
+            transito.sentidos = sentidos.ToArray();
             transito.velocidade = velocidade;
-            transito.meiaLargura = 13f;
+            transito.meiaLargura = meia;
+        }
+
+        // Rua comprida em Z (de z0 a z1), com meio-fio e tracejado opcionais.
+        static Transform RuaLonga(Transform pai, string nome, string mat, float x, float largura, float z0, float z1, bool meioFio, bool tracejado)
+        {
+            var g = F.Grupo(nome, pai).transform;
+            SemSombra(F.Caixa(g, "Piso", mat, x, -.09f, (z0 + z1) / 2f, largura, .1f, z1 - z0));
+            if (meioFio)
+                foreach (float lado in new[] { -1f, 1f })
+                    F.Caixa(g, "Meio_Fio", "Cinza_Claro", x + lado * (largura / 2f + .1f), -.02f, (z0 + z1) / 2f, .2f, .18f, z1 - z0);
+            if (tracejado)
+                Tracejado(g, "Tracejado", x, .016f, z0 + 1.5f, z1 - 1f, 3f, .14f, 1.2f);
+            return g;
+        }
+
+        // Estrada de terra comprida em Z, com as duas trilhas das rodas.
+        static void EstradaDeTerra(Transform pai, string nome, float z0, float z1)
+        {
+            var g = RuaLonga(pai, nome, "Marrom_Claro", 0, 4.6f, z0, z1, false, false);
+            foreach (float x in new[] { -.9f, .9f })
+                SemSombra(F.Caixa(g, "Trilha", "Marrom", x, -.004f, (z0 + z1) / 2f, .5f, .012f, z1 - z0));
         }
 
         static void SalvarEstruturaCompleta(GameObject raiz, Vector3[] vagas, params Vector3[] caminho)
@@ -883,6 +961,9 @@ namespace CidadeViva.EditorArte
         // As peças de via e o que se acrescenta numa rua pronta. Não há modelo de nenhuma em Assets/Art: são
         // formas da paleta. A APARÊNCIA de cada uma (terra na via rural, poste e meio-fio na via urbana...) é
         // escolha do jogo pra criança distinguir as peças; as definições não descrevem como elas são.
+        // Peças compridas do Planejar a rua (calçada, ciclofaixa, ciclovia): de z -75 a 175.
+        const float PecaZ = 50f, PecaComp = 250f;
+
         static void GerarPrefabsDeRuas()
         {
             GameObject raiz;
@@ -924,36 +1005,49 @@ namespace CidadeViva.EditorArte
 
             // ---- calçada: faixa elevada, com meio-fio, na beira da rua (o lote inteiro).
             p = NovaEstrutura("calcada", out raiz);
-            F.Cubo(p, "Piso", "Cinza_Claro", F.V(0, .08f, 0), F.V(1.9f, .16f, 26f));
-            F.Cubo(p, "Meio_Fio", "Branco_Concreto", F.V(-.95f, .09f, 0), F.V(.18f, .19f, 26f));
+            // Comprida como a rua (de z -75 a 175): não começa nem acaba na frente da câmera.
+            F.Cubo(p, "Piso", "Cinza_Claro", F.V(0, .08f, PecaZ), F.V(1.9f, .16f, PecaComp));
+            F.Cubo(p, "Meio_Fio", "Branco_Concreto", F.V(-.95f, .09f, PecaZ), F.V(.18f, .19f, PecaComp));
             g = F.Grupo("Juntas", p).transform;
-            for (float z = -12f; z <= 12f; z += 2f)
+            for (float z = -74f; z <= 174f; z += 2.5f)
                 SemSombra(F.Cubo(g, "Junta", "Cinza", F.V(.05f, .164f, z), F.V(1.75f, .012f, .06f)));
             SalvarEstruturaCompleta(raiz, null, F.V(0, .16f, -10.4f), F.V(0, .16f, 12.2f));
 
             // ---- ciclofaixa: PARTE DA VIA, no mesmo nível do asfalto e colada nele, pintada de vermelho,
             // separada dos carros só por uma linha branca com tachões.
+            // 2 m de largura (a faixa inteira entre os carros e o meio-fio), comprida como a rua, com o desenho
+            // da bicicleta pintado no chão.
             p = NovaEstrutura("ciclofaixa", out raiz);
-            SemSombra(F.Cubo(p, "Asfalto", "Asfalto", F.V(0, -.04f, 0), F.V(1.9f, .1f, 26f)));
-            SemSombra(F.Cubo(p, "Pintura_Vermelha", "Vermelho", F.V(.1f, .018f, 0), F.V(1.5f, .016f, 26f)));
-            SemSombra(F.Cubo(p, "Linha", "Branco", F.V(-.78f, .02f, 0), F.V(.14f, .02f, 26f)));
+            SemSombra(F.Cubo(p, "Asfalto", "Asfalto", F.V(0, -.04f, PecaZ), F.V(2f, .1f, PecaComp)));
+            SemSombra(F.Cubo(p, "Pintura_Vermelha", "Vermelho", F.V(.08f, .018f, PecaZ), F.V(1.8f, .016f, PecaComp)));
+            SemSombra(F.Cubo(p, "Linha", "Branco", F.V(-.9f, .02f, PecaZ), F.V(.16f, .02f, PecaComp)));
             g = F.Grupo("Tachoes", p).transform;
-            for (float z = -12f; z <= 12f; z += 2f)
-                F.Cubo(g, "Tachao", "Mostarda", F.V(-.78f, .06f, z), F.V(.16f, .08f, .34f));
-            Tracejado(p, "Marcas_De_Bicicleta", .1f, .03f, -9f, 9f, 6f, .5f, 1f);
+            for (float z = -74f; z <= 174f; z += 3f)
+                F.Cubo(g, "Tachao", "Mostarda", F.V(-.9f, .06f, z), F.V(.18f, .09f, .36f));
+            g = F.Grupo("Marcas_De_Bicicleta", p).transform;
+            for (float z = -70f; z <= 170f; z += 10f)
+            {
+                foreach (float dz in new[] { -.42f, .42f })
+                {
+                    SemSombra(F.Cilindro(g, "Roda", "Branco", F.V(.1f, .03f, z + dz), F.V(.62f, .006f, .62f)));
+                    SemSombra(F.Cilindro(g, "Roda_Dentro", "Vermelho", F.V(.1f, .033f, z + dz), F.V(.42f, .006f, .42f)));
+                }
+                SemSombra(F.Cubo(g, "Quadro", "Branco", F.V(.1f, .036f, z), F.V(.1f, .01f, .84f)));
+                SemSombra(F.Cubo(g, "Guidao", "Branco", F.V(.1f, .036f, z + .5f), F.V(.36f, .01f, .08f)));
+            }
             raiz.GetComponent<ObraEstrutura>().profundidade = 2f;
             SalvarEstruturaCompleta(raiz, null, F.V(.1f, .03f, -10.4f), F.V(.1f, .03f, 12.2f));
 
             // ---- ciclovia: VIA PRÓPRIA, separada: pista de outra cor entre dois canteiros com arbustos e placa.
             p = NovaEstrutura("ciclovia", out raiz);
-            SemSombra(F.Cubo(p, "Pista", "Terracota", F.V(0, .03f, 0), F.V(2.2f, .06f, 26f)));
+            SemSombra(F.Cubo(p, "Pista", "Terracota", F.V(0, .03f, PecaZ), F.V(2.2f, .06f, PecaComp)));
             g = F.Grupo("Canteiros", p).transform;
             foreach (float x in new[] { -1.5f, 1.5f })
-                F.Cubo(g, "Canteiro", "Verde", F.V(x, .07f, 0), F.V(.8f, .14f, 26f));
-            Tracejado(p, "Tracejado", 0, .066f, -11.7f, 11.7f, 2.6f, .1f, .9f);
+                F.Cubo(g, "Canteiro", "Verde", F.V(x, .07f, PecaZ), F.V(.8f, .14f, PecaComp));
+            Tracejado(p, "Tracejado", 0, .066f, -74f, 174f, 2.6f, .1f, .9f);
             g = F.Grupo("Arbustos", p).transform;
             foreach (float x in new[] { -1.5f, 1.5f })
-                for (float z = -9f; z <= 9f; z += 6f)
+                for (float z = -69f; z <= 170f; z += 8f)
                     P(g, "Natureza/Arbusto_2", F.V(x, .2f, z + (x > 0 ? 3f : 0f)), 0, .65f);
             P(p, "Props/Placa_Ciclovia", F.V(1.5f, .14f, -11.6f), 180);
             SalvarEstruturaCompleta(raiz, null, F.V(0, .06f, -10.4f), F.V(0, .06f, 12.2f));
@@ -998,6 +1092,11 @@ namespace CidadeViva.EditorArte
             // ---- fazenda de um lado, cidade do outro; no meio falta a ligação.
             raiz = F.Grupo("Situacao_" + ObstaculoDaObra.CampoECidade);
             Meio(raiz.transform, "Areia");
+            // A via rural sempre continua outra rural: estrada de terra dos dois lados da obra; ela só vira rua da
+            // cidade (asfalto com meio-fio) depois de chegar na cidade, lá adiante.
+            EstradaDeTerra(raiz.transform, "Estrada_Da_Fazenda", -80f, -4.6f);
+            EstradaDeTerra(raiz.transform, "Estrada_Ate_A_Cidade", 4.6f, 13f);
+            RuaLonga(raiz.transform, "Rua_Da_Cidade", "Asfalto", 0, 4.6f, 13f, 220f, true, true);
             g = F.Grupo("Fazenda", raiz.transform).transform;
             F.Cubo(g, "Celeiro", "Vermelho", F.V(-6.8f, 1.3f, -9.8f), F.V(4.4f, 2.6f, 3.6f));
             F.Cubo(g, "Celeiro_Telhado", "Marrom_Escuro", F.V(-6.8f, 2.85f, -9.8f), F.V(4.9f, .5f, 4.1f));
@@ -1014,6 +1113,8 @@ namespace CidadeViva.EditorArte
             // ---- dentro da cidade: casas de cá, prédio e loja de lá.
             raiz = F.Grupo("Situacao_" + ObstaculoDaObra.DentroDaCidade);
             Meio(raiz.transform, "Areia");
+            RuaLonga(raiz.transform, "Rua_De_Ca", "Asfalto", 0, 4.6f, -80f, -4.6f, true, true);
+            RuaLonga(raiz.transform, "Rua_De_La", "Asfalto", 0, 4.6f, 4.6f, 220f, true, true);
             P(raiz.transform, "Predios/Casa_01", F.V(-6.8f, 0, -9.8f), 0, .8f);
             P(raiz.transform, "Predios/Casa_03", F.V(6.8f, 0, -9.8f), 0, .8f);
             P(raiz.transform, "Predios/Predio_KayKit_B", F.V(-6.6f, 0, 10f), 180, .75f);
@@ -1023,6 +1124,8 @@ namespace CidadeViva.EditorArte
             // ---- nem cidade nem fazenda: um lago de cá, a mata de lá.
             raiz = F.Grupo("Situacao_" + ObstaculoDaObra.LugarQualquer);
             Meio(raiz.transform, "Areia");
+            RuaLonga(raiz.transform, "Via_De_Ca", "Asfalto", 0, 4.6f, -80f, -4.6f, false, true);
+            RuaLonga(raiz.transform, "Via_De_La", "Asfalto", 0, 4.6f, 4.6f, 220f, false, true);
             P(raiz.transform, "Natureza/Lago", F.V(-6.2f, .01f, -9f), 0, .7f);
             P(raiz.transform, "Natureza/Pedra_1", F.V(6f, 0, -8.4f), 30, 1.6f);
             P(raiz.transform, "Natureza/Arvore_Pinheiro", F.V(-7f, 0, 9f), 0, .9f);
@@ -1032,11 +1135,18 @@ namespace CidadeViva.EditorArte
             F.Salvar(raiz, Categoria);
 
             // ---- rua pronta, com carros nas duas mãos; a obra vai na beira direita.
+            // Rua comprida (as duas mãos dos carros, x de -2,3 a 2,3). Do lado direito, só no problema do ciclista
+            // (Calcada_Da_Direita, ligada pelo ObrasManager): a faixa de asfalto colada ao meio-fio, onde a
+            // ciclofaixa é pintada, o meio-fio e a calçada. No problema de quem anda a pé, essa beira está vazia.
             raiz = F.Grupo("Situacao_" + ObstaculoDaObra.BeiraDaRua);
             Meio(raiz.transform, "Verde_Claro");
-            SemSombra(F.Caixa(raiz.transform, "Asfalto", "Asfalto", 0, -.09f, 0, 4.6f, .1f, 9f));
-            Tracejado(raiz.transform, "Tracejado", 0, .016f, -3f, 3f, 3f, .14f, 1.2f);
-            TransitoAoLongo(raiz.transform, 0, 1.15f, 3.2f, new[] { "Carro_Hatch", "Carro_SUV", "Carro_Sedan_Azul" }, new[] { -8f, 5f, 0f }, new[] { 1f, 1f, -1f });
+            RuaLonga(raiz.transform, "Rua", "Asfalto", 0, 4.6f, -80f, 220f, false, true);
+            F.Caixa(raiz.transform, "Meio_Fio_Esquerdo", "Cinza_Claro", -2.4f, -.02f, 70f, .2f, .18f, 300f);
+            g = F.Grupo("Calcada_Da_Direita", raiz.transform).transform;
+            SemSombra(F.Caixa(g, "Faixa_Da_Beira", "Asfalto", 3.3f, -.09f, 70f, 2f, .1f, 300f));
+            F.Caixa(g, "Meio_Fio", "Branco_Concreto", 4.4f, -.02f, 70f, .2f, .18f, 300f);
+            F.Caixa(g, "Calcada", "Cinza_Claro", 5.45f, -.02f, 70f, 1.9f, .18f, 300f);
+            TransitoAoLongo(raiz.transform, 0, 1.15f, 3.2f, new[] { "Carro_Hatch", "Carro_SUV", "Carro_Sedan_Azul", "Carro_Compacto_Azul" }, 14);
             P(raiz.transform, "Predios/Casa_02", F.V(-7.4f, 0, 9.6f), 180, .8f);
             P(raiz.transform, "Natureza/Arvore_Comum_2", F.V(-6.6f, 0, -1f), 40, .7f);
             P(raiz.transform, "Natureza/Arbusto_1", F.V(-6f, 0, -9f), 0, .8f);
@@ -1045,8 +1155,8 @@ namespace CidadeViva.EditorArte
             // ---- parque: a rua dos carros fica lá longe, atrás das árvores.
             raiz = F.Grupo("Situacao_" + ObstaculoDaObra.SeparadoDoTransito);
             Meio(raiz.transform, "Verde_Claro");
-            SemSombra(F.Caixa(raiz.transform, "Rua_Dos_Carros", "Asfalto", -8f, -.09f, 0, 3.8f, .105f, 26f));
-            TransitoAoLongo(raiz.transform, -8f, .9f, 3.2f, new[] { "Carro_Taxi", "Carro_Hatch" }, new[] { -7f, 4f }, new[] { 1f, -1f });
+            SemSombra(F.Caixa(raiz.transform, "Rua_Dos_Carros", "Asfalto", -8f, -.09f, 70f, 3.8f, .105f, 300f));
+            TransitoAoLongo(raiz.transform, -8f, .9f, 3.2f, new[] { "Carro_Taxi", "Carro_Hatch", "Carro_Cupe_Branco" }, 10);
             foreach (float z in new[] { -7f, 0f, 7f })
                 P(raiz.transform, "Natureza/Arvore_Comum_1", F.V(-4.6f, 0, z), z * 20f, .6f);
             P(raiz.transform, "Natureza/Lago", F.V(6.6f, .01f, 3f), 90, .6f);
@@ -1057,12 +1167,12 @@ namespace CidadeViva.EditorArte
 
             // ---- avenida de duas pistas com canteiro no meio: a de cá sobe (+Z), a de lá desce.
             raiz = F.Grupo("Situacao_" + ObstaculoDaObra.MudarDeSentido);
-            SemSombra(F.Caixa(raiz.transform, "Asfalto", "Asfalto", 0, -.09f, 0, 10.6f, .105f, 26f));
+            SemSombra(F.Caixa(raiz.transform, "Asfalto", "Asfalto", 0, -.09f, 70f, 10.6f, .105f, 300f));
             foreach (float lado in new[] { -1f, 1f })
                 SemSombra(F.Caixa(raiz.transform, "Grama", "Verde_Claro", lado * 7.65f, -.1f, 0, 4.7f, .1f, 9f));
-            F.Caixa(raiz.transform, "Canteiro", "Verde", 0, 0, 0, 1.5f, .14f, 26f);
+            F.Caixa(raiz.transform, "Canteiro", "Verde", 0, 0, 70f, 1.5f, .14f, 300f);
             foreach (float lado in new[] { -1f, 1f })
-                F.Caixa(raiz.transform, "Meio_Fio", "Cinza_Claro", lado * .85f, 0, 0, .2f, .16f, 26f);
+                F.Caixa(raiz.transform, "Meio_Fio", "Cinza_Claro", lado * .85f, 0, 70f, .2f, .16f, 300f);
             g = F.Grupo("Setas_Das_Pistas", raiz.transform).transform;
             foreach (float z in new[] { -7f, 8.5f })
             {
@@ -1080,6 +1190,8 @@ namespace CidadeViva.EditorArte
             raiz = F.Grupo("Situacao_" + ObstaculoDaObra.GuardarVeiculos);
             Meio(raiz.transform, "Areia");
             SemSombra(F.Caixa(raiz.transform, "Entrada", "Asfalto", 0, -.09f, -8.75f, 12f, .1f, 8.5f));
+            // A rua que chega na loja vem lá de trás.
+            RuaLonga(raiz.transform, "Rua_Da_Loja", "Asfalto", 0, 6f, -80f, -13f, true, true);
             g = F.Grupo("Figurantes", raiz.transform).transform;
             P(g, "Carros/Carro_Hatch", F.V(-3.4f, .01f, -11.4f));
             P(g, "Carros/Carro_SUV", F.V(3.4f, .01f, -11f));

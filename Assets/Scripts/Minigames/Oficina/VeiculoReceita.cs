@@ -23,6 +23,8 @@ public enum TipoDePeca
     Remo,
     // "Parte de cima para cobrir" do quadriciclo.
     Cobertura,
+    // Equipamento de apagar incêndio (caminhão de bombeiro: "os equipamentos para apagar os incêndios").
+    Mangueira,
 }
 
 // Uma linha da receita: que peça, quantas, e a frase da definição que manda pôr essa peça.

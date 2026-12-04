@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d2_pontes2
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d2_pontes2
+  npc: 2
+  objetivo: Entre nas Obras e ajude a engenheira Ana.
+  falas:
+  - "Tem gente querendo atravessar o Eix\xE3o a p\xE9, mas os carros passam muito r\xE1pido."
+  - Precisamos de um jeito seguro de passar por cima da pista.
+  - Vamos? Entre nas Obras!
+  agradecimento: "Pronto! A passarela sobre o Eix\xE3o est\xE1 de p\xE9. Olha l\xE1!"
+  cena: Minigame_Obras
+  modo: 0
+  nomeDaArea: Obras da Cidade
+  nivel: 2
+  areaDoHub: Area_ObrasDaCidade
+  conserto: "Uma passarela aparece por cima do Eix\xE3o, ao norte do Eixo."
+  reconstruido: "Passarela sobre o Eix\xE3o"
+  ligaOTransito: 0

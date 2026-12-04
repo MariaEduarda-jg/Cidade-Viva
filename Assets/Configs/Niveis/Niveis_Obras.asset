@@ -50,7 +50,7 @@ MonoBehaviour:
       medida: 1
       para2Estrelas: 1
       para3Estrelas: 0
-  - objetivo: "Tr\xEAs obras, e as op\xE7\xF5es s\xE3o parecidas."
+  - objetivo: "Duas obras, e as op\xE7\xF5es s\xE3o parecidas."
     velocidade: 1
     quantidadeDeObstaculos: 0
     tempoEmSegundos: 0
@@ -65,7 +65,7 @@ MonoBehaviour:
   - objetivo: "Leve a ambul\xE2ncia at\xE9 o hospital antes de o tempo acabar!"
     velocidade: 1
     quantidadeDeObstaculos: 0
-    tempoEmSegundos: 180
+    tempoEmSegundos: 110
     quantidadeDeItens: 0
     errosPermitidos: -1
     regrasExtras: []

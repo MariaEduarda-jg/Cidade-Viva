@@ -53,6 +53,13 @@ public class ObjetoDoSafari : MonoBehaviour
         area.center = transform.InverseTransformPoint(caixa.center);
         Vector3 t = caixa.size * margem;
         area.size = new Vector3(Mathf.Max(t.x, tamanhoMinimo), Mathf.Max(t.y, tamanhoMinimo), Mathf.Max(t.z, tamanhoMinimo));
+        // Coisa baixa (faixa pintada no chão): a área de toque sai do chão pra cima, não metade enterrada.
+        if (t.y < tamanhoMinimo)
+        {
+            Vector3 c = area.center;
+            c.y = transform.InverseTransformPoint(new Vector3(0f, caixa.min.y, 0f)).y + area.size.y * 0.5f;
+            area.center = c;
+        }
     }
 
     public void Comemorar()

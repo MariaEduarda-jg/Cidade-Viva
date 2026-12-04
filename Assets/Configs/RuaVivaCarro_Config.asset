@@ -55,8 +55,8 @@ MonoBehaviour:
     - O parque da cidade reabriu hoje!
     - "A \xE1gua baixou e as ruas est\xE3o secando."
     recadoDeChegada: "Chegamos ao parque! Todo mundo de cinto, do come\xE7o ao fim."
-  - titulo: "Miss\xE3o 2: buscar a vov\xF3"
-    texto: "A vov\xF3 chega de \xF4nibus na rodovi\xE1ria. Vamos buscar!"
+  - titulo: "Miss\xE3o 2: buscar a tia"
+    texto: "A tia chega de \xF4nibus na rodovi\xE1ria. Vamos buscar!"
     novidade: 'Novo: a freada e a buzina.'
     ocupantes:
     - quem: pai
@@ -101,14 +101,14 @@ MonoBehaviour:
     - tipo: 2
       lugar: rodoviaria
       pedido: onibus
-      entra: vovo
+      entra: tia
       assento: 1
       descem: []
       espera: 
     radio:
     - "Os \xF4nibus voltaram a chegar na rodovi\xE1ria!"
     - "Os sem\xE1foros do cruzamento j\xE1 funcionam de novo."
-    recadoDeChegada: "A vov\xF3 chegou! E j\xE1 est\xE1 de cinto."
+    recadoDeChegada: "A tia chegou! E j\xE1 est\xE1 de cinto."
   - titulo: "Miss\xE3o 3: dia de escola"
     texto: "A escola abriu de novo! O pai leva as crian\xE7as, e no caminho busca a filha na casa da amiga."
     novidade: 'Novo: gente entrando no carro no meio do caminho.'
@@ -202,8 +202,8 @@ MonoBehaviour:
       descem: []
       espera: 
     - tipo: 0
-      lugar: lago
-      pedido: ponte
+      lugar: eixo
+      pedido: onibus
       entra: 
       assento: 0
       descem: []
@@ -245,10 +245,10 @@ MonoBehaviour:
       espera: 
     radio:
     - "O hospital pede doa\xE7\xF5es de roupas e brinquedos."
-    - "A ponte do lago j\xE1 foi consertada."
+    - "O Eixo Monumental j\xE1 est\xE1 limpinho de novo."
     recadoDeChegada: "As doa\xE7\xF5es chegaram ao hospital!"
   - titulo: "Miss\xE3o 5: a festa da reconstru\xE7\xE3o"
-    texto: "A cidade est\xE1 quase toda arrumada! A m\xE3e espera na festa. No caminho, a fam\xEDlia busca a vov\xF3."
+    texto: "A cidade est\xE1 quase toda arrumada! A m\xE3e espera na festa. No caminho, a fam\xEDlia busca a tia."
     novidade: "Agora \xE9 tudo junto: a viagem inteira."
     ocupantes:
     - quem: pai
@@ -263,9 +263,9 @@ MonoBehaviour:
     guardarSoltos: 1
     eventos:
     - tipo: 1
-      lugar: casa_vovo
+      lugar: casa_tia
       pedido: 
-      entra: vovo
+      entra: tia
       assento: 4
       descem: []
       espera: 
@@ -349,8 +349,15 @@ MonoBehaviour:
   aceleracao: 3
   freio: 5
   freioForte: 16
-  comecoDoPasseio: 30
-  espacoEntreEventos: 40
+  comecoDoPasseio: 14
+  espacoEntreEventos: 22
+  espacoDepoisDoLugar: 4
+  maiorEspacoSemNada: 4.5
+  falasDaTurma:
+  - "Olha a turma da reconstru\xE7\xE3o dando tchau!"
+  - "Eles est\xE3o ajudando a limpar a cidade. D\xE1 um tchau!"
+  - Mais gente ajudando a arrumar tudo!
+  - "Olha quem est\xE1 acenando pra gente!"
   antecipacaoDoPedido: 45
   toleranciaDepoisDoObjeto: 4
   velocidadeDevagar: 1.5

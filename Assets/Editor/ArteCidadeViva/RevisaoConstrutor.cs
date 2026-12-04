@@ -234,7 +234,7 @@ namespace CidadeViva.EditorArte
 
         static readonly Dictionary<string, string> Pessoas = new Dictionary<string, string>
         {
-            ["pai"] = "o pai", ["mae"] = "a mãe", ["voce"] = "você (a criança)", ["filha"] = "a filha", ["cacula"] = "o caçula", ["vovo"] = "a vovó",
+            ["pai"] = "o pai", ["mae"] = "a mãe", ["voce"] = "você (a criança)", ["filha"] = "a filha", ["cacula"] = "o caçula", ["tia"] = "a tia",
             ["ursinho"] = "um ursinho", ["caixa"] = "uma caixa",
         };
 

@@ -72,6 +72,7 @@ MonoBehaviour:
   recadoDeChegarPerto: "Chegue mais perto da linha e pare l\xE1."
   rotuloDevagar: devagar
   recadoDoSinaleiro: Abra o sinal de uma via de cada vez!
+  balaoFecheOOutro: "Primeiro feche o sinal de {0}! Quem se cruza n\xE3o pode passar junto."
   textoDoContador: Passaram {0} de {1}
   nomeDaViaA: Via azul
   nomeDaViaB: Via laranja

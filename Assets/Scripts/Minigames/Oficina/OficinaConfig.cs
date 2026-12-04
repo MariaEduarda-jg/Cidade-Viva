@@ -9,8 +9,8 @@ public class OficinaConfig : ScriptableObject
     [Header("Nomes das peças, na ordem do TipoDePeca")]
     public string[] nomesDasPecas =
     {
-        "roda", "pedal", "motor", "motor elétrico", "trilho", "sirene", "luzes", "carroceria", "engate", "assento",
-        "asa", "hélice", "âncora", "vela de barco", "remo", "cobertura",
+        "roda", "pedal", "motor", "motor elétrico", "trilho", "sirene", "faróis", "carroceria", "engate", "assento",
+        "asa", "hélice", "âncora", "vela de barco", "remo", "cobertura", "mangueira",
     };
 
     [Header("Peças erradas na prateleira, na ordem em que entram")]
@@ -46,7 +46,8 @@ public class OficinaConfig : ScriptableObject
     public string[] rotulosDosCriterios = { "Sem erro", "No tempo", "Sem dica" };
 
     [Header("Textos do teste na pista")]
-    public string recadoDoTeste = "Dirija com as setas e pegue as 3 moedas!";
+    public string recadoDoTeste = "Dirija com as setas (ou segure o clique onde quer ir) e pegue as 3 moedas!";
+    public string dicaDaSetaDeFrente = "Segure aqui pra andar pra frente!";
     public string recadoDoFimDoTeste = "Funcionou! Veja o que você montou.";
     public string recadoDoTesteNosTrilhos = "Acelere pelos trilhos e pegue as 3 moedas!";
     // {0} = palavra do veículo que puxa.

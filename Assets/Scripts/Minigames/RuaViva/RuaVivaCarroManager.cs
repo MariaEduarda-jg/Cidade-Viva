@@ -84,7 +84,7 @@ public class RuaVivaCarroManager : MinigameBase
     public Transform poseDaCasa;
 
     [Header("Pessoas e coisas soltas")]
-    [Tooltip("pai, mae, voce, filha, cacula, vovo.")]
+    [Tooltip("pai, mae, voce, filha, cacula, tia.")]
     public OcupanteDoCarro[] pessoas = new OcupanteDoCarro[0];
     public GameObject modeloDeUrsinho;
     public GameObject modeloDeCaixa;
@@ -126,6 +126,9 @@ public class RuaVivaCarroManager : MinigameBase
     public string UltimoRecado { get; private set; }
     public string UltimoRadio { get; private set; }
     public float Fim { get; private set; }
+    // Onde acontece alguma coisa no caminho (começo de cada lugar, objeto do pedido, parada, pessoa, bola), em metros.
+    public IList<float> Momentos { get { return momentos; } }
+    private readonly List<float> momentos = new List<float>();
     public ObjetoDoSafari ObjetoPedido { get { return pedido != null ? pedido.objeto : null; } }
     public string VerbetePedido { get; private set; }
     public IList<GameObject> CoisasSoltas { get { List<GameObject> l = new List<GameObject>(); foreach (Solto x in soltos) l.Add(x.objeto); return l; } }
@@ -147,6 +150,7 @@ public class RuaVivaCarroManager : MinigameBase
 
     private readonly List<Evento> eventos = new List<Evento>();
     private readonly List<Solto> soltos = new List<Solto>();
+    private readonly Dictionary<GameObject, Vector3> escalaDosSoltos = new Dictionary<GameObject, Vector3>();
     private readonly List<CarroDoTransito> transito = new List<CarroDoTransito>();
     private readonly HashSet<ObjetoDoSafari> jaTocados = new HashSet<ObjetoDoSafari>();
     private Evento pedido;
@@ -239,11 +243,18 @@ public class RuaVivaCarroManager : MinigameBase
         if (Missao.guardarSoltos && SoltosParaGuardar > 0)
         {
             EtapaAtual = Etapa.Soltos;
-            CameraEm(carro.posesDoCinto[soltos[0].assento], true);
+            // A câmera vai de perto, pela porta, até a coisa solta da vez (a do banco de trás também).
+            CameraEm(PoseDoSolto(soltos[0].assento), true);
             yield return Clarear();
             Dizer(config.recadoDosSoltos);
             while (SoltosParaGuardar > 0)
             {
+                foreach (Solto x in soltos)
+                {
+                    if (x.guardado) continue;
+                    CameraEm(PoseDoSolto(x.assento), false);
+                    break;
+                }
                 yield return null;
             }
             Dizer(config.recadoTudoGuardado);
@@ -309,13 +320,19 @@ public class RuaVivaCarroManager : MinigameBase
         }
     }
 
+    private Transform PoseDoSolto(int assento)
+    {
+        Transform pose = carro.posesDosSoltos != null && assento < carro.posesDosSoltos.Length ? carro.posesDosSoltos[assento] : null;
+        return pose != null ? pose : carro.posesDoCinto[assento];
+    }
+
     private void SentarNoCarro(OcupanteDoCarro p, int assento)
     {
         p.Sentar(carro.assentos[assento], assento);
         CintoDoAssento c = carro.cintos[assento];
         Vector3 peito = c.transform.InverseTransformPoint(carro.assentos[assento].TransformPoint(p.PeitoNoAssento));
         Vector3 colo = c.transform.InverseTransformPoint(carro.assentos[assento].TransformPoint(new Vector3(0f, 0.08f, 0.2f)));
-        c.Ocupar(peito, colo);
+        c.Ocupar(peito, colo, p.gameObject);
         c.Soltar();
     }
 
@@ -461,6 +478,7 @@ public class RuaVivaCarroManager : MinigameBase
             {
                 x.guardado = true;
                 SoltosParaGuardar--;
+                if (escalaDosSoltos.TryGetValue(x.objeto, out Vector3 esc)) x.objeto.transform.localScale = esc;
                 Tocar(config.somDoPortaMalas);
                 StartCoroutine(VoarProPortaMalas(x.objeto.transform));
                 return true;
@@ -501,6 +519,7 @@ public class RuaVivaCarroManager : MinigameBase
     {
         Random.State antes = Random.state;
         Random.InitState(137 * NivelAtual + 11);
+        momentos.Clear();
         float janela = Nivel.Extra("janelaDaBuzina", 4f);
         float s = config.comecoDoPasseio;
         int pedestre = 0;
@@ -548,12 +567,17 @@ public class RuaVivaCarroManager : MinigameBase
                     OcupanteDoCarro p = Pessoa(quem);
                     p.FicarDePe(e.lugar.chegada.position, e.lugar.chegada.position - e.lugar.transform.right);
                 }
-                s += modelo.comprimento + config.espacoEntreEventos * 0.5f;
+                momentos.Add(e.s);
+                if (e.sPedido > 0f) momentos.Add(e.sPedido);
+                if (e.sParada > 0f) momentos.Add(e.sParada);
+                s += modelo.comprimento + config.espacoDepoisDoLugar;
             }
             else
             {
-                s = ProximoTrechoReto(s, 20f) + 10f;
+                s = ProximoTrechoReto(s, 20f) + 4f;
                 e.s = s;
+                // A pessoa atenta para sozinha e não muda nada na tela: não conta como acontecimento.
+                if (def.tipo != TipoDeEvento.Atenta) momentos.Add(s);
                 if (def.tipo == TipoDeEvento.Bola)
                 {
                     GameObject bola = Instantiate(percurso.modeloDaBola, percurso.colocados);
@@ -577,6 +601,21 @@ public class RuaVivaCarroManager : MinigameBase
             if (def.tipo == TipoDeEvento.Destino) Fim = e.sParada;
         }
         if (Fim <= 0f) Fim = Mathf.Min(s, percurso.Comprimento - 5f);
+        momentos.Sort();
+        // Onde ficou um trecho comprido sem nada (as curvas), entra a turma da reconstrução acenando na calçada.
+        float maximo = config.maiorEspacoSemNada * Mathf.Max(1f, Nivel.velocidade);
+        var extras = new List<float>();
+        float anterior = 0f;
+        foreach (float m in new List<float>(momentos) { Fim })
+        {
+            float vao = m - anterior;
+            int quantos = Mathf.FloorToInt(vao / maximo);
+            for (int k = 1; k <= quantos; k++) extras.Add(anterior + vao * k / (quantos + 1));
+            anterior = Mathf.Max(anterior, m);
+        }
+        foreach (float sx in extras) PorTurma(sx);
+        momentos.AddRange(extras);
+        momentos.Sort();
         Random.state = antes;
         proximoCarroEm = 0f;
         Physics.SyncTransforms();
@@ -588,9 +627,54 @@ public class RuaVivaCarroManager : MinigameBase
         return p;
     }
 
+    private class Turma
+    {
+        public float s;
+        public string fala;
+        public bool dito;
+        public Animator animator;
+    }
+    private readonly List<Turma> turmas = new List<Turma>();
+
+    private void PorTurma(float s)
+    {
+        if (percurso.modelosDePedestre.Length == 0) return;
+        int i = turmas.Count;
+        var t = new Turma { s = s, fala = config.falasDaTurma.Length > 0 ? config.falasDaTurma[i % config.falasDaTurma.Length] : "" };
+        // Duas pessoas de colete (os trabalhadores) na calçada da direita, de frente pra rua.
+        for (int k = 0; k < 2; k++)
+        {
+            GameObject modelo = percurso.modelosDePedestre[(2 + i + k) % percurso.modelosDePedestre.Length];
+            GameObject copia = Instantiate(modelo, percurso.colocados);
+            copia.SetActive(true);
+            copia.transform.SetPositionAndRotation(Chao(percurso.Ponto(s + k * 1.6f, config.beiraDaRua + 1.4f + k * 0.5f)), Quaternion.LookRotation(-percurso.Direita(s)));
+            Animator an = copia.GetComponentInChildren<Animator>();
+            if (k == 0) t.animator = an;
+            else if (an != null) an.SetFloat("Velocidade", 0f);
+        }
+        turmas.Add(t);
+    }
+
+    private void CuidarDasTurmas()
+    {
+        foreach (Turma t in turmas)
+        {
+            if (t.dito || percurso.S < t.s - 16f) continue;
+            t.dito = true;
+            if (!string.IsNullOrEmpty(t.fala)) Dizer(t.fala);
+            if (t.animator != null)
+            {
+                foreach (string estado in new[] { "Wave", "Victory", "emote-yes" })
+                {
+                    if (t.animator.HasState(0, Animator.StringToHash(estado))) { t.animator.Play(estado); break; }
+                }
+            }
+        }
+    }
+
     private float ProximoTrechoReto(float s, float comprimento)
     {
-        while (s < percurso.Comprimento - 40f - comprimento && !percurso.EhRetoEntre(s, s + comprimento))
+        while (s < percurso.Comprimento - 40f - comprimento && !percurso.EhRetoSo(s, s + comprimento))
         {
             s += 5f;
         }
@@ -641,6 +725,14 @@ public class RuaVivaCarroManager : MinigameBase
             }
             Vector3 naTela = alvo != null ? cameraDoJogo.WorldToScreenPoint(alvo.position) : Vector3.zero;
             hud.Marca(naTela, alvo != null && naTela.z > 0f);
+            // A coisa solta da vez pulsa (fica fácil de ver no banco).
+            foreach (Solto x in soltos)
+            {
+                if (x.guardado || x.objeto == null) continue;
+                float pulso = x.objeto.transform == alvo ? 1f + Mathf.Abs(Mathf.Sin(Time.time * 4f)) * 0.18f : 1f;
+                if (!escalaDosSoltos.ContainsKey(x.objeto)) escalaDosSoltos[x.objeto] = x.objeto.transform.localScale;
+                x.objeto.transform.localScale = escalaDosSoltos[x.objeto] * pulso;
+            }
         }
         bool andando = EtapaAtual == Etapa.Passeio || EtapaAtual == Etapa.Parada || EtapaAtual == Etapa.Chegada;
         if (!andando)
@@ -803,6 +895,7 @@ public class RuaVivaCarroManager : MinigameBase
 
     private void CuidarDosEventos()
     {
+        CuidarDasTurmas();
         foreach (Evento e in eventos)
         {
             if (e.sParada >= 0f && !e.parou && percurso.S >= e.sParada - 0.4f && Velocidade < 0.05f)

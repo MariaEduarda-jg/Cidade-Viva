@@ -5,7 +5,8 @@ using UnityEngine;
 public enum TipoDeItemDaLoja
 {
     Roupa,      // troca a cor da camiseta
-    Acessorio,  // algo na cabeça (boné, óculos, chapéu)
+    Acessorio,  // algo no alto da cabeça (boné, chapéu)
+    Rosto,      // algo no rosto (óculos): dá pra usar junto com um acessório da cabeça (2026-12-04)
 }
 
 [Serializable]
@@ -54,6 +55,14 @@ public static class Loja
         Avisar();
     }
 
+    // Bônus (ex.: fim de etapa da campanha).
+    public static void Ganhar(int moedas)
+    {
+        if (moedas <= 0) return;
+        Perfis.Ativo.moedas += moedas;
+        Avisar();
+    }
+
     public static bool Tem(string id)
     {
         Perfil p = Perfis.Ativo;
@@ -63,7 +72,7 @@ public static class Loja
     public static bool Vestido(string id)
     {
         Perfil p = Perfis.Ativo;
-        return !string.IsNullOrEmpty(id) && (p.roupaVestida == id || p.acessorioVestido == id);
+        return !string.IsNullOrEmpty(id) && (p.roupaVestida == id || p.acessorioVestido == id || p.rostoVestido == id);
     }
 
     public static Resultado Comprar(string id)
@@ -87,13 +96,29 @@ public static class Loja
         if (item == null || !Tem(id)) return false;
         Perfil p = Perfis.Ativo;
         if (item.tipo == TipoDeItemDaLoja.Roupa) p.roupaVestida = p.roupaVestida == id ? "" : id;
+        else if (item.tipo == TipoDeItemDaLoja.Rosto) p.rostoVestido = p.rostoVestido == id ? "" : id;
         else p.acessorioVestido = p.acessorioVestido == id ? "" : id;
         Salvar();
         return true;
     }
 
     public static ItemDaLoja RoupaVestida => Catalogo != null ? Catalogo.Buscar(Perfis.Ativo.roupaVestida) : null;
-    public static ItemDaLoja AcessorioVestido => Catalogo != null ? Catalogo.Buscar(Perfis.Ativo.acessorioVestido) : null;
+    public static ItemDaLoja AcessorioVestido
+    {
+        get
+        {
+            ItemDaLoja item = Catalogo != null ? Catalogo.Buscar(Perfis.Ativo.acessorioVestido) : null;
+            // Perfil de antes de 2026-12-04 com os óculos no lugar do acessório: passa pro rosto.
+            if (item != null && item.tipo == TipoDeItemDaLoja.Rosto)
+            {
+                Perfis.Ativo.rostoVestido = item.id;
+                Perfis.Ativo.acessorioVestido = "";
+                return null;
+            }
+            return item;
+        }
+    }
+    public static ItemDaLoja RostoVestido => Catalogo != null ? Catalogo.Buscar(Perfis.Ativo.rostoVestido) : null;
 
     private static void Salvar()
     {

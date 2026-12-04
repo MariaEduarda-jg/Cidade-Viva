@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // O cinto de um banco: a tira sai da coluna (âncora, na altura do ombro), passa pela fivela e vai até a
@@ -30,13 +31,71 @@ public class CintoDoAssento : MonoBehaviour
         Ocupado = true;
         peito = peitoLocal;
         colo = coloLocal;
+        frente = null;
+        Esticar();
+    }
+
+    // Com o corpo de quem senta: mede a frente do corpo (o z mais à frente de cada pedacinho do peito e do
+    // colo, no espaço do cinto), pra a tira passar sempre por cima da roupa.
+    public void Ocupar(Vector3 peitoLocal, Vector3 coloLocal, GameObject corpo)
+    {
+        Ocupar(peitoLocal, coloLocal);
+        if (corpo == null) return;
+        frente = new Dictionary<long, float>();
+        var malha = new Mesh();
+        foreach (Renderer r in corpo.GetComponentsInChildren<Renderer>())
+        {
+            Vector3[] vs;
+            if (r is SkinnedMeshRenderer sk)
+            {
+                sk.BakeMesh(malha, true);
+                vs = malha.vertices;
+                for (int i = 0; i < vs.Length; i++) vs[i] = r.transform.position + r.transform.rotation * vs[i];
+            }
+            else
+            {
+                MeshFilter mf = r.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
+                vs = mf.sharedMesh.vertices;
+                for (int i = 0; i < vs.Length; i++) vs[i] = r.transform.TransformPoint(vs[i]);
+            }
+            foreach (Vector3 w in vs)
+            {
+                Vector3 p = transform.InverseTransformPoint(w);
+                long k = Chave(p.x, p.y);
+                if (!frente.TryGetValue(k, out float z) || p.z > z) frente[k] = p.z;
+            }
+        }
+        Destroy(malha);
         Esticar();
     }
 
     public void Desocupar()
     {
         Ocupado = false;
+        frente = null;
         Soltar();
+    }
+
+    private const float Celula = 0.03f;
+    private Dictionary<long, float> frente;
+    private readonly List<Transform> extras = new List<Transform>();
+
+    private static long Chave(float x, float y)
+    {
+        long i = Mathf.FloorToInt(x / Celula), j = Mathf.FloorToInt(y / Celula);
+        return (i + 100000) * 1000000 + (j + 100000);
+    }
+
+    // A frente do corpo perto do ponto (x, y): o maior z das células vizinhas (ou -infinito se não há corpo ali).
+    private float FrenteDoCorpo(float x, float y)
+    {
+        float m = float.NegativeInfinity;
+        int i0 = Mathf.FloorToInt(x / Celula), j0 = Mathf.FloorToInt(y / Celula);
+        for (int i = i0 - 1; i <= i0 + 1; i++)
+            for (int j = j0 - 1; j <= j0 + 1; j++)
+                if (frente.TryGetValue((i + 100000L) * 1000000 + (j + 100000L), out float z) && z > m) m = z;
+        return m;
     }
 
     public void Soltar()
@@ -65,6 +124,12 @@ public class CintoDoAssento : MonoBehaviour
 
     public void Esticar()
     {
+        if (Ocupado && frente != null && frente.Count > 0)
+        {
+            EsticarPorCimaDoCorpo();
+            return;
+        }
+        foreach (Transform t in extras) if (t != null) t.gameObject.SetActive(false);
         Vector3 a = ancora.localPosition;
         Vector3 f = fivela.localPosition;
         Vector3 b = ancoraBaixa.localPosition;
@@ -84,13 +149,55 @@ public class CintoDoAssento : MonoBehaviour
         Pedaco(3, n, b);
     }
 
+    // A tira vira uma linha de pedacinhos (âncora, fivela, âncora de baixo), cada ponto empurrado pra frente
+    // do corpo onde passa por ele (com uma folguinha), e alisada pra não fazer dente.
+    private void EsticarPorCimaDoCorpo()
+    {
+        const int N = 9, Folga = 0;
+        Vector3 a = ancora.localPosition, f = fivela.localPosition, b = ancoraBaixa.localPosition;
+        var pts = new List<Vector3>();
+        for (int k = 0; k <= N; k++) pts.Add(Vector3.Lerp(a, f, k / (float)N));
+        for (int k = 1; k <= N; k++) pts.Add(Vector3.Lerp(f, b, k / (float)N));
+        var z = new float[pts.Count];
+        for (int k = 0; k < pts.Count; k++)
+        {
+            float fr = FrenteDoCorpo(pts[k].x, pts[k].y);
+            z[k] = float.IsNegativeInfinity(fr) ? pts[k].z : Mathf.Max(pts[k].z, fr + 0.03f);
+        }
+        // Alisa: cada ponto do meio fica pelo menos na média dos vizinhos (a tira não afunda entre dois altos).
+        for (int it = 0; it < 3; it++)
+            for (int k = 1; k < pts.Count - 1; k++)
+                if (k != N) z[k] = Mathf.Max(z[k], (z[k - 1] + z[k + 1]) * 0.5f - 0.005f);
+        for (int k = 0; k < pts.Count; k++) pts[k] = new Vector3(pts[k].x, pts[k].y, z[k]);
+        pts[0] = a; pts[N] = f; pts[pts.Count - 1] = b;
+        int pedacos = pts.Count - 1 + Folga;
+        while (tiras.Length + extras.Count < pedacos)
+        {
+            Transform t = Instantiate(tiras[0].gameObject, tiras[0].parent).transform;
+            t.name = "Tira_Extra";
+            extras.Add(t);
+        }
+        for (int k = 0; k < tiras.Length + extras.Count; k++)
+        {
+            Transform t = k < tiras.Length ? tiras[k] : extras[k - tiras.Length];
+            bool usa = k < pts.Count - 1;
+            t.gameObject.SetActive(usa);
+            if (usa) Coloca(t, pts[k], pts[k + 1]);
+        }
+    }
+
     private void Pedaco(int i, Vector3 de, Vector3 ate)
     {
-        Transform t = tiras[i];
+        tiras[i].gameObject.SetActive(true);
+        Coloca(tiras[i], de, ate);
+    }
+
+    private void Coloca(Transform t, Vector3 de, Vector3 ate)
+    {
         Vector3 d = ate - de;
         float tamanho = d.magnitude;
         t.localPosition = (de + ate) / 2f;
         t.localRotation = tamanho > 0.0001f ? Quaternion.LookRotation(d, Vector3.forward + Vector3.up * 0.01f) : Quaternion.identity;
-        t.localScale = new Vector3(larguraDaTira, 0.008f, tamanho + 0.01f);
+        t.localScale = new Vector3(larguraDaTira, 0.008f, tamanho + 0.012f);
     }
 }

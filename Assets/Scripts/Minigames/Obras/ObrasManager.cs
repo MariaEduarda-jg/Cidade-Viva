@@ -191,13 +191,21 @@ public class ObrasManager : MinigameBase
             .Where(p => p.modo == Modo && p.nivel == NivelAtual).OrderBy(p => p.ordem).ToList();
         int emFila = problemas.Count(p => p.rotaDaAmbulancia);
         int aoLado = problemas.Count - emFila;
-        int j = 0, k = 0;
+        int j = 0, k = 0, n = 0;
         Transform ambulancia = null;
+        // Pontes e Passagens: os lotes ficam em fila (em Z), um depois do outro, pra o rio, o morro e as vias
+        // (que correm em X) seguirem até sumir da tela sem passar por cima de outro lote.
+        bool emFilaZ = Modo == 0;
 
         foreach (ObraProblema p in problemas)
         {
             Vector3 pos;
-            if (p.rotaDaAmbulancia)
+            int indice = n++;
+            if (emFilaZ)
+            {
+                pos = new Vector3(0f, 0f, indice * config.comprimentoDoLote);
+            }
+            else if (p.rotaDaAmbulancia)
             {
                 pos = new Vector3(0f, 0f, k++ * config.comprimentoDoLote);
             }
@@ -217,15 +225,25 @@ public class ObrasManager : MinigameBase
             // Pontas do caminho: no modo das pontes dependem de quem passa; no de planejar a rua, da situação.
             bool pontes = p.obstaculo <= ObstaculoDaObra.Via;
             bool veiculo = p.quemPassa == QuemPassaNaObra.Veiculo;
-            lote.raiz.Find("Caminho_Veiculo").gameObject.SetActive(pontes ? veiculo : TemPontasDeAsfalto(p.obstaculo));
+            // No modo Planejar a rua cada situação traz as suas próprias ruas, compridas (o lote não tem pontas).
+            lote.raiz.Find("Caminho_Veiculo").gameObject.SetActive(pontes && veiculo);
             lote.raiz.Find("Caminho_Pedestre").gameObject.SetActive(pontes && !veiculo);
             lote.raiz.Find("Enfeites").gameObject.SetActive(pontes);
+            // O caminho de quem passa continua pra fora da tela antes do primeiro lote e depois do último.
+            foreach (string c in new[] { "Caminho_Veiculo", "Caminho_Pedestre" })
+            {
+                Ligar(lote.raiz.Find(c), "Ponta_Sul_Longa", emFilaZ && indice == 0);
+                Ligar(lote.raiz.Find(c), "Ponta_Norte_Longa", emFilaZ && indice == problemas.Count - 1 && emFila == 0);
+            }
 
             GameObject obstaculo = Instantiate(ModeloDoCenario(p), lote.raiz);
             obstaculo.name = "Obstaculo";
             obstaculo.transform.localPosition = Vector3.zero;
             obstaculo.SetActive(true);
             lote.transito = obstaculo.GetComponentInChildren<ObraTransito>();
+            // Beira da rua: pro ciclista a rua já tem meio-fio e calçada, e a ciclofaixa vai na faixa colada ao
+            // meio-fio; pra quem anda a pé, a beira está vazia e a calçada é que falta.
+            Ligar(obstaculo.transform, "Calcada_Da_Direita", p.quemPassa == QuemPassaNaObra.Ciclista);
             Transform figurantes = obstaculo.transform.Find("Figurantes");
             if (figurantes != null)
             {
@@ -264,7 +282,7 @@ public class ObrasManager : MinigameBase
         {
             hospital = Instantiate(modeloDoHospital, mapa).transform;
             hospital.name = "Hospital";
-            hospital.localPosition = new Vector3(0f, 0f, (emFila - 0.5f) * config.comprimentoDoLote);
+            hospital.localPosition = new Vector3(0f, 0f, ((emFilaZ ? problemas.Count : emFila) - 0.5f) * config.comprimentoDoLote);
             hospital.gameObject.SetActive(true);
         }
     }
@@ -280,11 +298,13 @@ public class ObrasManager : MinigameBase
         return modelosDeSituacao.First(m => m.situacao == p.obstaculo).modelo;
     }
 
-    // Nas ligações (via, via rural, via urbana) e na beira da rua, as duas pontas do lote já são rua.
-    private static bool TemPontasDeAsfalto(ObstaculoDaObra situacao)
+    private static void Ligar(Transform pai, string filho, bool ligado)
     {
-        return situacao == ObstaculoDaObra.CampoECidade || situacao == ObstaculoDaObra.DentroDaCidade
-            || situacao == ObstaculoDaObra.LugarQualquer || situacao == ObstaculoDaObra.BeiraDaRua;
+        Transform t = pai != null ? pai.Find(filho) : null;
+        if (t != null)
+        {
+            t.gameObject.SetActive(ligado);
+        }
     }
 
     // Em que lado do lote (x) quem passa espera: no meio, na beira da rua ou na pista de ida.
@@ -499,7 +519,10 @@ public class ObrasManager : MinigameBase
                 }
             }
 
-            var pontos = lote.obra.caminho.Select(t => t.position).ToList();
+            // Na ponte, quem vai a pé (pessoa ou bicho) usa a calçada do canto, não o meio da pista.
+            bool aPe = p.quemPassa == QuemPassaNaObra.Pedestre || p.quemPassa == QuemPassaNaObra.Animal;
+            Vector3 desvio = aPe ? lote.obra.transform.right * lote.obra.xAPe + Vector3.up * lote.obra.alturaAPe : Vector3.zero;
+            var pontos = lote.obra.caminho.Select(t => t.position + desvio).ToList();
             if (!lote.obra.caminhoCompleto)
             {
                 pontos.Add(lote.raiz.TransformPoint(0f, 0f, config.zDaChegada));

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6b5bfb20a8f47940960dc9e229ee562, type: 3}
+  m_Name: Dia_3
+  m_EditorClassIdentifier: Assembly-CSharp::DiaDaCampanha
+  numero: 3
+  titulo: Os sinais
+  falasDaMae:
+  - "Agora come\xE7a a etapa 3: os sinais!"
+  - "Os sem\xE1foros e as placas do Eixo ca\xEDram com a enchente."
+  - "O guarda Beto vai precisar muito de voc\xEA. O Z\xE9 e a Ana tamb\xE9m!"
+  falasDoFim:
+  - "Os sinais do Eixo voltaram a funcionar. A cidade est\xE1 ficando segura!"
+  missoes:
+  - {fileID: 11400000, guid: 970a26bf9698d6444adccb7d85aa524b, type: 2}
+  - {fileID: 11400000, guid: 91ee2637a64fced459e7bcb2c2f284b0, type: 2}
+  - {fileID: 11400000, guid: 792d82dda1f691a4687ad7cc2c573f16, type: 2}
+  - {fileID: 11400000, guid: 43ae927759ec43c4d9c3a5bfc796cf43, type: 2}
+  - {fileID: 11400000, guid: 69414ca3958b4204cb4f32bc8785d5e7, type: 2}
+  - {fileID: 11400000, guid: e0202e22ed43e2d488c6f51efe3d0964, type: 2}
+  - {fileID: 11400000, guid: 868f2873adc1c57428b75b25d921755b, type: 2}

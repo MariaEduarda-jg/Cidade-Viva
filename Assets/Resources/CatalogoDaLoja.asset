@@ -56,7 +56,7 @@ MonoBehaviour:
     icone: {fileID: 6238187460106050167, guid: 88a4fd83626423c49940ac6295427760, type: 3}
   - id: oculos
     nome: "\xD3culos escuros"
-    tipo: 1
+    tipo: 2
     preco: 50
     corDaRoupa: {fileID: 0}
     acessorio: {fileID: 8726626336652310544, guid: daf52eee7b9518a419cf82cd6f2bfd46, type: 3}

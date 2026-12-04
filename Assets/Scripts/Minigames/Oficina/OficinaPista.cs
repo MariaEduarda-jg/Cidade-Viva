@@ -27,6 +27,8 @@ public class OficinaPista : MonoBehaviour
     public bool EmTrilhos { get; private set; }
     // true enquanto o reboque espera ser engatado.
     public bool EsperandoEngate { get; private set; }
+    // A criança já andou pra frente (seta de cima, botão Acelerar ou mouse): some a dica da seta.
+    public bool JaAndouPraFrente { get; private set; }
 
     // O veículo montado na bancada.
     public ChassiDaOficina Veiculo
@@ -72,6 +74,8 @@ public class OficinaPista : MonoBehaviour
         engatando = -1f;
         direcaoDosBotoes = 0f;
         aceleradorDosBotoes = false;
+        JaAndouPraFrente = false;
+        mouseNaPista = false;
 
         if (moedasNoLugar == null)
         {
@@ -175,7 +179,12 @@ public class OficinaPista : MonoBehaviour
         float pedal = Teclado.Eixo("Vertical");
         bool acelerando = aceleradorDosBotoes || pedal > 0.1f;
         float maxima = config.velocidadeMaxima * fatorDeVelocidade;
-        float alvo = acelerando ? maxima : (pedal < -0.1f ? -maxima * 0.4f : 0f);
+        // Mouse ou dedo segurando no chão da pista: o veículo vira pra lá e vai (2026-12-04).
+        bool peloMouse = DirecaoDoMouse(ref direcao);
+        if (peloMouse) acelerando = true;
+        if (acelerando && Velocidade > 0.3f) JaAndouPraFrente = true;
+        // Só virando (setas dos lados), o veículo anda devagar pra frente: as setas sempre fazem algo.
+        float alvo = acelerando ? maxima : (pedal < -0.1f ? -maxima * 0.4f : (Mathf.Abs(direcao) > 0.1f ? maxima * 0.45f : 0f));
         Velocidade = Mathf.MoveTowards(Velocidade, alvo, config.aceleracao * Time.deltaTime);
         Andar(direcao);
 
@@ -203,6 +212,30 @@ public class OficinaPista : MonoBehaviour
         {
             esperaFinal = 0.9f;
         }
+    }
+
+    private bool mouseNaPista;
+
+    // Segurando o clique (ou o dedo) num ponto da pista: devolve a direção do volante pra virar até lá.
+    private bool DirecaoDoMouse(ref float direcao)
+    {
+        if (Toque.Apertou) mouseNaPista = !Toque.SobreAInterface();
+        if (!Toque.Segurando) mouseNaPista = false;
+        if (!mouseNaPista) return false;
+        Camera cam = Camera.main;
+        if (cam == null) return false;
+        Ray raio = cam.ScreenPointToRay(Toque.Posicao);
+        var chao = new Plane(Vector3.up, Guiado.position);
+        if (!chao.Raycast(raio, out float d)) return false;
+        Vector3 alvo = raio.GetPoint(d) - Guiado.position;
+        alvo.y = 0f;
+        if (alvo.magnitude < 0.6f) return false;
+        if (!EmTrilhos)
+        {
+            float angulo = Vector3.SignedAngle(Guiado.forward, alvo, Vector3.up);
+            direcao = Mathf.Clamp(angulo / 25f, -1f, 1f);
+        }
+        return true;
     }
 
     private void Andar(float direcao)

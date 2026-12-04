@@ -27,4 +27,8 @@ public class MissaoDaCampanha : ScriptableObject
     public string areaDoHub;
     [Tooltip("O que se conserta no Hub quando a missão é feita (texto pra revisão; o objeto é Conserto_<id>).")]
     public string conserto;
+    [Tooltip("O mesmo conserto, em poucas palavras, pra tela \"Etapa concluída!\".")]
+    public string reconstruido;
+    [Tooltip("Quando feita, os carros voltam a circular no Eixo (antes dela o trânsito do Hub fica parado na campanha).")]
+    public bool ligaOTransito;
 }

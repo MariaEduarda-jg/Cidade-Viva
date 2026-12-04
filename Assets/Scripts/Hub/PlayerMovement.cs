@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// Jogador do Hub: setas/WASD andam em relação ao olhar, que é escolhido com o mouse (CameraFollow.Giro).
+// Jogador do Hub: setas (ou W A S D) andam em relação ao olhar da câmera (CameraFollow.Giro): ↑ ↓ pra frente e
+// pra trás, ← → pros lados. A câmera gira arrastando o mouse no cenário ou com Q/E.
 // "Pra cima" vai pra onde o personagem olha, "pros lados" anda de lado. Andando, ele vira pro lado
 // em que anda; parado, vira pra onde o mouse aponta.
 [RequireComponent(typeof(CharacterController))]
@@ -35,6 +36,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        // Setas (e W A S D): ↑ ↓ pra frente e pra trás, ← → pros lados. A câmera gira arrastando o mouse ou com Q/E.
         float horizontal = Teclado.Eixo("Horizontal");
         float vertical = Teclado.Eixo("Vertical");
 

@@ -59,6 +59,18 @@ public class RuaVivaPercurso : MonoBehaviour
         return Vector3.Angle(Direcao(s - 25f), Direcao(s + 25f)) < 3f;
     }
 
+    // Reto só de "de" a "ate" (com uma folguinha), sem exigir os 25 m de folga do EhReto: um lugar só precisa
+    // que o pedaço dele seja reto, e a curva pode começar logo depois.
+    public bool EhRetoSo(float de, float ate)
+    {
+        Vector3 a = Direcao(de - 4f);
+        for (float s = de; s <= ate + 4f; s += 4f)
+        {
+            if (Vector3.Angle(a, Direcao(s)) >= 3f) return false;
+        }
+        return Vector3.Angle(a, Direcao(ate + 4f)) < 3f;
+    }
+
     public bool EhRetoEntre(float de, float ate)
     {
         for (float s = de; s <= ate; s += 10f)

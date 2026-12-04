@@ -16,13 +16,15 @@ MonoBehaviour:
   npc: 3
   objetivo: Entre na Central de Sinais e ajude o guarda Beto.
   falas:
-  - "Ol\xE1! Os sem\xE1foros da cidade voltaram a ligar."
+  - "Ol\xE1! Eu sou o Beto, volunt\xE1rio do Glotec. Os sem\xE1foros da cidade voltaram a ligar."
   - "Mas antes de liberar o tr\xE2nsito, eles precisam ser testados."
   - Me ajuda a dirigir o carrinho de teste pelo bairro? Entre na Central de Sinais!
-  agradecimento: "Tudo testado! O primeiro sem\xE1foro j\xE1 est\xE1 de p\xE9 no cruzamento."
+  agradecimento: "Tudo testado! O sem\xE1foro da Central de Sinais j\xE1 est\xE1 de p\xE9."
   cena: Minigame_Sinais
   modo: 0
   nomeDaArea: Motorista Mirim
   nivel: 1
   areaDoHub: Area_CruzamentoCentral
-  conserto: "Um sem\xE1foro que estava ca\xEDdo volta a ficar de p\xE9 no cruzamento."
+  conserto: "O sem\xE1foro ca\xEDdo da Central de Sinais fica de p\xE9."
+  reconstruido: "Sem\xE1foro de p\xE9 na Central de Sinais"
+  ligaOTransito: 0

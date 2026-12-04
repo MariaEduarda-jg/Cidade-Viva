@@ -44,27 +44,30 @@ public class RoupaDoJogador : MonoBehaviour
             corpo.sharedMaterials = mats;
         }
 
-        ItemDaLoja item = Loja.AcessorioVestido;
+        Vestir(Loja.AcessorioVestido, ref acessorio, ref acessorioAtual);
+        Vestir(Loja.RostoVestido, ref noRosto, ref rostoAtual);
+    }
+
+    private GameObject noRosto;
+    private string rostoAtual = "";
+
+    private void Vestir(ItemDaLoja item, ref GameObject obj, ref string atual)
+    {
         string id = item != null ? item.id : "";
-        if (id == acessorioAtual)
-        {
-            return;
-        }
-        if (acessorio != null) Destroy(acessorio);
-        acessorio = null;
-        acessorioAtual = id;
-        if (item == null || item.acessorio == null || cabeca == null)
-        {
-            return;
-        }
+        if (id == atual && (obj != null || id == "")) return;
+        if (obj != null) Destroy(obj);
+        obj = null;
+        atual = id;
+        if (item == null || item.acessorio == null || cabeca == null) return;
         // Posiciona no espaço do personagem (frente = +Z do visual) e prende no osso da cabeça.
-        acessorio = Instantiate(item.acessorio);
-        acessorio.name = "Acessorio_" + item.id;
-        acessorio.transform.SetPositionAndRotation(cabeca.position + visual.rotation * item.posicaoNaCabeca, visual.rotation);
-        acessorio.transform.localScale = Vector3.Scale(acessorio.transform.localScale, visual.lossyScale);
-        acessorio.transform.SetParent(cabeca, true);
+        obj = Instantiate(item.acessorio);
+        obj.name = "Acessorio_" + item.id;
+        obj.transform.SetPositionAndRotation(cabeca.position + visual.rotation * item.posicaoNaCabeca, visual.rotation);
+        obj.transform.localScale = Vector3.Scale(obj.transform.localScale, visual.lossyScale);
+        obj.transform.SetParent(cabeca, true);
     }
 
     public string AcessorioNaCabeca => acessorio != null ? acessorioAtual : "";
+    public string NoRosto => noRosto != null ? rostoAtual : "";
     public Material CamisetaAgora => corpo != null ? corpo.sharedMaterials[indiceDaCamiseta] : null;
 }

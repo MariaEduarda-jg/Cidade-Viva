@@ -46,6 +46,7 @@ public class AlbumGlotransito : MonoBehaviour
     private void Start()
     {
         AbrirAba(0);
+        VoltarAoHub.PreCarregarHub();
     }
 
     public void VerFinal()

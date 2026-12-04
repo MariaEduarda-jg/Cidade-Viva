@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d3_motorista2
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d3_motorista2
+  npc: 3
+  objetivo: Entre na Central de Sinais e ajude o guarda Beto.
+  falas:
+  - "Os sem\xE1foros do outro cruzamento do Eixo, l\xE1 no leste, voltaram a ligar."
+  - Precisamos testar com o carrinho de novo. Vamos? Entre na Central de Sinais!
+  agradecimento: "Teste feito! Os sem\xE1foros do cruzamento do leste est\xE3o de p\xE9."
+  cena: Minigame_Sinais
+  modo: 0
+  nomeDaArea: Motorista Mirim
+  nivel: 2
+  areaDoHub: Area_CruzamentoCentral
+  conserto: "Os sem\xE1foros de carros do cruzamento do Eixo com as pistas do leste ficam de p\xE9 e acendem."
+  reconstruido: "Sem\xE1foros do cruzamento do leste"
+  ligaOTransito: 0

@@ -160,6 +160,8 @@ public class SinaisSinaleiro : MonoBehaviour
 
     private void AoMudarOSinal(SinalDeTransito sinal)
     {
+        for (int v = 0; v < 2; v++)
+            if (sinal == sinaisDasVias[v] && sinal.Cor == CorDoSinal.Amarelo) amareloDesde[v] = relogio;
         manager.Tocar(config.somDoTic);
         AtualizarTela();
     }
@@ -173,7 +175,100 @@ public class SinaisSinaleiro : MonoBehaviour
         {
             return;
         }
+        if (cor != CorDoSinal.Vermelho)
+        {
+            // Nunca dois verdes de quem se cruza: a outra via (e, pra via azul, a faixa) tem de estar fechada.
+            int outra = 1 - via;
+            if (DuasVias && sinaisDasVias[outra].Cor != CorDoSinal.Vermelho)
+            {
+                Recusar(outra == 0 ? config.nomeDaViaA : config.nomeDaViaB, outra);
+                return;
+            }
+            if (via == 0 && ComPedestres && sinalDePedestre.Cor != CorDoSinal.Vermelho)
+            {
+                Recusar(config.nomeDosPedestres, 2);
+                return;
+            }
+        }
         sinaisDasVias[via].Mudar(cor);
+        ultimaJogada = relogio;
+    }
+
+    public int Recusas { get; private set; }
+
+    private void Recusar(string nome, int grupoPraFechar)
+    {
+        Recusas++;
+        manager.Explicar(string.Format(config.balaoFecheOOutro, nome.ToLower()));
+        recusaAte = relogio + 3f;
+        grupoDaRecusa = grupoPraFechar;
+    }
+
+    // ------------------------------------------------------------------ dica: seta no botão a apertar
+
+    private float ultimaJogada, recusaAte = -1f;
+    private int grupoDaRecusa;
+    private readonly float[] amareloDesde = new float[2];
+
+    // Carros desta via chegando ou parados perto da linha.
+    private int NaFila(int via)
+    {
+        int n = 0;
+        foreach (Carro c in carros)
+            if (c.via == via && !c.passouDaLinha && c.s > linhaDaVia[via] - 16f) n++;
+        return n;
+    }
+
+    private CorDoSinal CorDoGrupo(int g) => g == 2 ? sinalDePedestre.Cor : sinaisDasVias[g].Cor;
+
+    // O botão que a criança deveria apertar agora (null = está tudo certo).
+    public BotaoDeSinal BotaoSugerido()
+    {
+        if (!rodando) return null;
+        if (recusaAte > relogio && CorDoGrupo(grupoDaRecusa) == CorDoSinal.Vermelho) recusaAte = -1f;
+        if (recusaAte > relogio) return Botao(grupoDaRecusa, CorDoSinal.Vermelho);
+        int[] fila = { NaFila(0), DuasVias ? NaFila(1) : 0, ComPedestres ? PedestresEsperando : 0 };
+        // Um grupo aberto sem ninguém pra passar, enquanto outro espera: fechar (via: amarelo antes do vermelho).
+        for (int g = 0; g < 3; g++)
+        {
+            if (CorDoGrupo(g) == CorDoSinal.Vermelho) continue;
+            bool outroEspera = false;
+            for (int h = 0; h < 3; h++) if (h != g && fila[h] > 0) outroEspera = true;
+            bool ninguem = g == 2 ? (fila[2] == 0 && !FaixaComPedestre) : fila[g] == 0;
+            if (!ninguem || !outroEspera) continue;
+            if (g < 2 && CorDoGrupo(g) == CorDoSinal.Verde) return Botao(g, CorDoSinal.Amarelo);
+            if (g < 2 && relogio - amareloDesde[g] < 1.2f) return null;
+            return Botao(g, CorDoSinal.Vermelho);
+        }
+        // Tudo fechado: abrir quem tem mais gente esperando (se ninguém que cruza estiver aberto).
+        int melhor = -1;
+        for (int g = 0; g < 3; g++)
+        {
+            if (fila[g] == 0 || CorDoGrupo(g) != CorDoSinal.Vermelho) continue;
+            bool conflito = g == 0 ? (CorDoGrupo(1) != CorDoSinal.Vermelho || CorDoGrupo(2) != CorDoSinal.Vermelho)
+                : g == 1 ? CorDoGrupo(0) != CorDoSinal.Vermelho : CorDoGrupo(0) != CorDoSinal.Vermelho;
+            if (conflito) continue;
+            // Só depois que quem cruza saiu do cruzamento (e da faixa): a seta nunca leva a uma quase batida.
+            bool ocupado = g == 0 ? (ViaOcupada(1) || FaixaComPedestre) : g == 1 ? ViaOcupada(0) : ViaOcupada(0);
+            if (ocupado) continue;
+            if (melhor < 0 || fila[g] > fila[melhor]) melhor = g;
+        }
+        return melhor < 0 ? null : Botao(melhor, CorDoSinal.Verde);
+    }
+
+    private BotaoDeSinal Botao(int grupo, CorDoSinal cor)
+    {
+        foreach (BotaoDeSinal b in manager.hud.botoesDeSinal)
+            if (b != null && b.grupo == grupo && b.cor == cor) return b;
+        return null;
+    }
+
+    private void AtualizarSeta()
+    {
+        // Níveis 1 a 3: a seta aparece sempre; 4 e 5: só depois de 2,5 s sem a criança mexer.
+        BotaoDeSinal b = BotaoSugerido();
+        bool espera = manager.NivelAtual >= 4 && relogio - ultimaJogada < 2.5f && recusaAte <= relogio;
+        manager.hud.ApontarBotao(espera ? null : b);
     }
 
     public void MudarSinalDePedestre(bool verde)
@@ -182,7 +277,13 @@ public class SinaisSinaleiro : MonoBehaviour
         {
             return;
         }
+        if (verde && sinaisDasVias[0].Cor != CorDoSinal.Vermelho)
+        {
+            Recusar(config.nomeDaViaA, 0);
+            return;
+        }
         sinalDePedestre.Mudar(verde ? CorDoSinal.Verde : CorDoSinal.Vermelho);
+        ultimaJogada = relogio;
     }
 
     // ------------------------------------------------------------------ o que há no cruzamento (pra tela e pros testes)
@@ -259,10 +360,12 @@ public class SinaisSinaleiro : MonoBehaviour
         MoverCarros();
         MoverPedestres();
         ProcurarQuaseBatidas();
+        AtualizarSeta();
 
         if (CarrosQuePassaram >= TotalDeCarros && PedestresQuePassaram >= TotalDePedestres)
         {
             rodando = false;
+            manager.hud.ApontarBotao(null);
             manager.Concluir(config.recadoDeFim, mundo.position + Vector3.up * 3f);
         }
         manager.hud.Contador(string.Format(config.textoDoContador, CarrosQuePassaram + PedestresQuePassaram, TotalDeCarros + TotalDePedestres));

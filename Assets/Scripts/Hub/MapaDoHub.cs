@@ -146,7 +146,7 @@ public class MapaDoHub : MonoBehaviour
         escurecer.gameObject.SetActive(true);
         escurecer.transform.SetAsLastSibling();
         yield return Escurecer(0f, 1f, 0.18f);
-        Teleportar(jogador, destino, giro);
+        Teleportar(jogador, PontoLivre(jogador, destino), giro);
         yield return new WaitForSecondsRealtime(0.08f);
         yield return Escurecer(1f, 0f, 0.25f);
         escurecer.gameObject.SetActive(false);
@@ -162,6 +162,25 @@ public class MapaDoHub : MonoBehaviour
             yield return null;
         }
         escurecer.color = new Color(0f, 0f, 0f, ate);
+    }
+
+    // Um ponto livre no chão perto do destino: nunca em cima de poste, banco ou fora do caminho (pela grade da
+    // trilha, que já respeita as paredes da beira das vias) e com lugar pro corpo inteiro (pela física).
+    public static Vector3 PontoLivre(Transform jogador, Vector3 destino)
+    {
+        Vector3 p = destino;
+        if (CampanhaNoHub.Instancia != null && CampanhaNoHub.Instancia.PontoLivreNaGrade(destino, out Vector3 q)) p = q;
+        CharacterController cc = jogador != null ? jogador.GetComponent<CharacterController>() : null;
+        float raio = cc != null ? cc.radius + .1f : .6f;
+        for (int volta = 0; volta < 40; volta++)
+        {
+            float ang = volta * 2.4f, dist = volta == 0 ? 0f : .5f + volta * .25f;
+            Vector3 t = p + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * dist;
+            bool batido = Physics.CheckCapsule(t + Vector3.up * (raio + .35f), t + Vector3.up * 1.8f, raio, ~0, QueryTriggerInteraction.Ignore);
+            bool andavel = LimitesDoEixo.Instancia == null || LimitesDoEixo.Instancia.Andavel(t);
+            if (!batido && andavel) return t;
+        }
+        return p;
     }
 
     // Põe o jogador no lugar e a câmera logo atrás dele, sem deslizar pelo mapa.

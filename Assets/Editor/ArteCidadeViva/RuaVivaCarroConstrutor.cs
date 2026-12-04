@@ -253,7 +253,7 @@ namespace CidadeViva.EditorArte
 
             var modelos = F.Grupo("Modelos", mundo).transform;
             percurso.lugares = Lugares(modelos);
-            percurso.modelosDePedestre = new[] { "Pedestre_Mulher", "Idoso", "Trabalhador", "Trabalhadora" }.Select(x => Inativo(P(modelos, "Personagens/" + x, Vector3.zero))).ToArray();
+            percurso.modelosDePedestre = new[] { "Medica", "Idoso", "Trabalhador", "Trabalhadora" }.Select(x => Inativo(P(modelos, "Personagens/" + x, Vector3.zero))).ToArray();
             var transito = new List<GameObject>();
             foreach (var c in new[] { "Cars/Car_06", "Cars/Car_13", "Cars/Car_16", "Cars/Car_19", "Cars/Van" }) transito.Add(Inativo(CC(modelos, c, Vector3.zero)));
             foreach (var c in new[] { "Carros/Carro_Taxi", "Carros/Carro_SUV_Branco", "Carros/Carro_Hatch" }) transito.Add(Inativo(P(modelos, c, Vector3.zero)));
@@ -362,6 +362,59 @@ namespace CidadeViva.EditorArte
             t.resizeTextForBestFit = true; t.resizeTextMinSize = 40; t.resizeTextMaxSize = 84;
         }
 
+        // Ciclovia contínua: um anel com cantos arredondados (piso terracota de 2,4 m, linha tracejada no meio,
+        // beira de concreto). Devolve os pontos do meio do anel, pra o ciclista andar nele.
+        static Vector3[] AnelDaCiclovia(Transform lugar, float x0, float x1, float z0, float z1, float raio)
+        {
+            var g = F.Grupo("Ciclovia", lugar).transform;
+            var pts = new List<Vector3>();
+            void Canto(float cx, float cz, float a0)
+            {
+                for (int k = 0; k <= 4; k++)
+                {
+                    float a = (a0 + k * 22.5f) * Mathf.Deg2Rad;
+                    pts.Add(F.V(cx + Mathf.Cos(a) * raio, 0, cz + Mathf.Sin(a) * raio));
+                }
+            }
+            // Cantos no sentido anti-horário visto de cima; depois a lista é invertida, pra o lado da rua (x0) ir pra frente (+z).
+            Canto(x0 + raio, z0 + raio, 180f);
+            Canto(x1 - raio, z0 + raio, 270f);
+            Canto(x1 - raio, z1 - raio, 0f);
+            Canto(x0 + raio, z1 - raio, 90f);
+            pts.Reverse();
+            for (int i = 0; i < pts.Count; i++)
+            {
+                Vector3 a = pts[i], b = pts[(i + 1) % pts.Count];
+                if (Vector3.Distance(a, b) < .01f) continue;
+                var piso = SemSombra(F.Cubo(g, "Piso", "Terracota", (a + b) / 2f + Vector3.up * .02f, F.V(2.4f, .05f, Vector3.Distance(a, b) + .9f)));
+                piso.transform.localRotation = Quaternion.LookRotation(b - a);
+                float l = Vector3.Distance(a, b);
+                for (float d = 1f; d < l - .5f; d += 2.6f)
+                {
+                    var traco = SemSombra(F.Cubo(g, "Tracejado", "Branco", Vector3.Lerp(a, b, d / l) + Vector3.up * .048f, F.V(.1f, .01f, .9f)));
+                    traco.transform.localRotation = piso.transform.localRotation;
+                }
+            }
+            P(g, "Props/Placa_Ciclovia", F.V(x0 - 1.8f, 0, z0 + 3f), 0);
+            return pts.ToArray();
+        }
+
+        // O ciclista do parque: uma moça numa bicicleta, pedalando no anel da ciclovia (é objeto do safari).
+        static void Ciclista(Transform lugar, Vector3[] anel)
+        {
+            // Montado na origem, sem giro (as medidas da bicicleta são em espaço de mundo), e só depois posto no lugar.
+            var go = F.Grupo("Ciclista_Do_Parque");
+            RuaVivaPedaladaConstrutor.Ciclista(go.transform, out var pedalar, "Trabalhadora", "Bicicleta_Q1", .9f, 1f, "Laranja");
+            Marcar(go, "ciclista", "um", 0f, "bicicleta");
+            go.transform.SetParent(lugar, false);
+            var anda = go.AddComponent<PercorrerCaminho>();
+            anda.pontos = anel;
+            anda.velocidade = 2.4f;
+            anda.comecarComACameraA = 55f;
+            anda.pedalar = pedalar;
+            go.transform.localPosition = anel[0];
+        }
+
         static SinalDeTransito Sinal(GameObject poste)
         {
             var sinal = F.Grupo("Sinal", poste.transform).AddComponent<SinalDeTransito>();
@@ -391,7 +444,7 @@ namespace CidadeViva.EditorArte
             P(t, "Predios/Casa_05", F.V(15, 0, 32), -90);
             P(t, "Natureza/Arvore_Comum_2", F.V(9, 0, 2), 30);
             CC(t, "Vegetation/Bush_07", F.V(8.5f, 0, 18), 0);
-            CC(t, "Props/Trash_Can_08", F.V(4.6f, 0, 19), -90);
+            CC(t, "Props/Trash_Can_08", F.V(4.6f, 0, 19), -90, .55f); // o modelo tem 1,2 m: lixeira de rua ~0,7 m
             Obj(t, "automovel", "um", "Carros/Carro_Sedan", F.V(6.4f, 0, 12), 0f);
             Obj(t, "motocicleta", "uma", "Carros/Moto", F.V(5.6f, 0, 22), 0f);
             Obj(t, "motoneta", "uma", "Oficina/Pronto_Motoneta", F.V(5.6f, 0, 26), 0f);
@@ -402,15 +455,16 @@ namespace CidadeViva.EditorArte
             l = NovoLugar(pai, "parque", "Parque", "Olha o parque!", 45f, 30f, F.V(9, 0, 30));
             t = l.transform;
             SemSombra(F.Plano(t, "Gramado_Do_Parque", "Verde", F.V(24, -.06f, 22), 40, 46));
-            P(t, "Natureza/Arvore_Comum_1", F.V(20, 0, 6), 10);
-            P(t, "Natureza/Arvore_Betula", F.V(30, 0, 38), 70);
-            P(t, "Natureza/Arvore_Comum_3", F.V(36, 0, 16), 150);
-            P(t, "Natureza/Flores", F.V(15, 0, 12), 0);
+            P(t, "Natureza/Arvore_Comum_1", F.V(20, 0, 11), 10);
+            P(t, "Natureza/Arvore_Betula", F.V(29, 0, 37), 70);
+            P(t, "Natureza/Arvore_Comum_3", F.V(37.5f, 0, 16), 150);
+            P(t, "Natureza/Flores", F.V(15, 0, 13), 0);
             CC(t, "Props/Fountain_03", F.V(24, 0, 24), 0, .9f);
             P(t, "Props/Banco_De_Praca", F.V(13.5f, 0, 26), -90);
             Placa(t, "Parque", 3f);
-            Obj(t, "ciclovia", "uma", "Obras/Estrutura_ciclovia", F.V(7.6f, 0, 22), 0f);
-            Obj(t, "ciclista", "um", "Obras/Ciclista", F.V(7.6f, .05f, 16), 0f, 1f, "bicicleta");
+            // Ciclovia de verdade (2026-12-04): um anel contínuo de 2,4 m em volta do gramado, e o ciclista pedalando nele.
+            var anel = AnelDaCiclovia(t, 7.8f, 33.5f, 6.5f, 42f, 4f);
+            Ciclista(t, anel);
             Obj(t, "bicicleta", "uma", "Carros/Bicicleta_Azul", F.V(12, 0, 30), 90f);
             Fechar(l); lista.Add(l);
 
@@ -433,7 +487,7 @@ namespace CidadeViva.EditorArte
             for (int i = 0; i < 8; i++) SemSombra(F.Caixa(t, "Faixa", "Branco", -5f + i * .9f, .012f, 15.6f, .45f, .01f, 1.8f));
             CC(t, "Buildings/Regular_Building_TwistedTower_Large", F.V(24, 0, 5), -90, .35f);
             CC(t, "Buildings/Eco_Building_Grid", F.V(24, 0, 38), -90, .35f);
-            CC(t, "Props/Trash_Can_06", F.V(4.6f, 0, 10), -90);
+            CC(t, "Props/Trash_Can_06", F.V(4.6f, 0, 10), -90, .55f);
             var poste = P(t, "Props/Semaforo_Carros", F.V(2.9f, 0, 15.4f), 0f, 1.3f);
             var sinal = Sinal(poste);
             Marcar(poste, "semaforo", "um", 180f);
@@ -451,7 +505,7 @@ namespace CidadeViva.EditorArte
             var faixa = F.Grupo("Faixa_De_Pedestre", t, F.V(-1.8f, 0, 16)).transform;
             for (int i = 0; i < 8; i++) SemSombra(F.Caixa(faixa, "Listra", "Branco", -3.15f + i * .9f, .012f, 0, .5f, .01f, 3f));
             Marcar(faixa.gameObject, "faixa_de_pedestre", "uma", 0f);
-            P(t, "Personagens/Pedestre_Mulher", F.V(4.3f, 0, 15.4f), -90);
+            P(t, "Personagens/Trabalhadora", F.V(4.3f, 0, 15.4f), -90);
             P(t, "Natureza/Arvore_Comum_2", F.V(9, 0, 6), 80);
             Fechar(l); lista.Add(l);
 
@@ -481,15 +535,26 @@ namespace CidadeViva.EditorArte
             Obj(t, "viatura", "uma", "Carros/Viatura_De_Policia", F.V(7, 0, 20), 0f, 1f, Auto);
             Fechar(l); lista.Add(l);
 
-            // Lago Paranoá com a ponte.
-            l = NovoLugar(pai, "lago", "Lago Paranoá", "Olha o Lago Paranoá!", 55f, 27f, F.V(6, 0, 27));
+            // Eixo Monumental (2026-12-04, no lugar do Lago Paranoá): o gramado do canteiro, a Catedral, o Museu
+            // e os ministérios ao fundo; o ônibus parado na baia, ao lado da calçada.
+            l = NovoLugar(pai, "eixo", "Eixo Monumental", "Olha o Eixo Monumental!", 45f, 22f, F.V(8, 0, 22));
             t = l.transform;
-            SemSombra(F.Plano(t, "Agua", "Agua", F.V(28, -.07f, 27), 40, 50));
-            SemSombra(F.Plano(t, "Areia", "Areia", F.V(6.5f, -.08f, 27), 4, 50));
-            P(t, "Natureza/Arvore_Salgueiro", F.V(6, 0, 4), 0);
-            P(t, "Natureza/Palmeira_1", F.V(6, 0, 50), 60);
-            Placa(t, "Lago Paranoá", 3f);
-            Obj(t, "ponte", "uma", "Obras/Ponte_JK", F.V(26, 0, 27), 90f, 1.6f);
+            SemSombra(F.Plano(t, "Gramado_Do_Eixo", "Verde_Claro", F.V(34, -.065f, 22), 56, 60));
+            SemSombra(F.Caixa(t, "Baia_Do_Onibus", "Asfalto", 6.6f, -.085f, 20, 3.4f, .1f, 26));
+            P(t, "Predios/Brasilia_Museu_Cupula", F.V(26, 0, 4), 0, .6f);
+            P(t, "Predios/Brasilia_Catedral", F.V(27, 0, 34), 0, .75f);
+            for (int i = 0; i < 3; i++)
+            {
+                var bloco = F.Grupo("Ministerio_" + i, t, F.V(50, 0, -2 + i * 26)).transform;
+                F.Caixa(bloco, "Bloco", "Branco_Concreto", 0, 0, 0, 8, 12, 22);
+                for (int andar = 0; andar < 4; andar++)
+                    SemSombra(F.Caixa(bloco, "Janelas", "Vidro", -4.02f, 1.5f + andar * 2.6f, 0, .05f, 1.3f, 21));
+            }
+            P(t, "Natureza/Arvore_Comum_2", F.V(12, 0, 44), 40);
+            P(t, "Natureza/Arvore_Comum_1", F.V(14, 0, 0), 120);
+            CC(t, "Props/Bus_Stop_02", F.V(9.2f, 0, 27), -90);
+            Placa(t, "Eixo Monumental", 3f);
+            Obj(t, "onibus", "um", "Carros/Onibus_Urbano", F.V(6.6f, 0, 18), 0f, 1f, Auto);
             Fechar(l); lista.Add(l);
 
             // Obra da reconstrução: entulho da enchente, cones, o caminhão trator e o reboque.
@@ -533,7 +598,8 @@ namespace CidadeViva.EditorArte
             Fechar(l); lista.Add(l);
 
             // Casas de quem entra no caminho.
-            foreach (var (id, nome, casa) in new[] { ("casa_amiga", "Casa da amiga", "Casa_03"), ("casa_vovo", "Casa da vovó", "Casa_07") })
+            // (Sem placa: a usuária pediu pra tirar as placas "Casa da amiga" e "Casa da vovó".)
+            foreach (var (id, nome, casa) in new[] { ("casa_amiga", "Casa da amiga", "Casa_03"), ("casa_tia", "Casa da tia", "Casa_07") })
             {
                 l = NovoLugar(pai, id, nome, "", 40f, 20f, F.V(6, 0, 20));
                 t = l.transform;
@@ -542,7 +608,6 @@ namespace CidadeViva.EditorArte
                 P(t, "Natureza/Flores", F.V(8, 0, 16), 0);
                 P(t, "Natureza/Flores", F.V(8, 0, 24), 90);
                 P(t, "Props/Cerca_Pequena", F.V(4.6f, 0, 14), 90);
-                Placa(t, nome, 3f);
                 Fechar(l); lista.Add(l);
             }
             return lista.ToArray();
@@ -653,28 +718,30 @@ namespace CidadeViva.EditorArte
             areaDoRadio.size = F.V(.26f, .12f, .12f);
             c.radio = areaDoRadio;
 
-            // Volante: o meio é o botão da buzina; a mão do motorista fica no aro.
-            F.Barra(dentro, "Coluna_Do_Volante", "Grafite", F.V(-.42f, .84f, 1.14f), F.V(-.42f, .98f, .86f), .06f);
-            var volante = F.Grupo("Volante", dentro, F.V(-.42f, 1.0f, .84f), F.V(-63f, 0, 0)).transform;
+            // Volante: o meio é o botão da buzina. Fica ao alcance dos braços do motorista (2026-12-04: a mão era uma
+            // forma solta e parecia cortada; agora os braços do próprio pai vão até o aro, ver CarroDaFamilia.Braco).
+            F.Barra(dentro, "Coluna_Do_Volante", "Grafite", F.V(-.42f, .84f, 1.14f), F.V(-.42f, .93f, .6f), .06f);
+            var volante = F.Grupo("Volante", dentro, F.V(-.42f, .96f, .56f), F.V(-60f, 0, 0)).transform;
             P(volante, "Carros/Interior_Volante", F.V(0, -.05f, 0));
             c.botaoDaBuzina = F.Cilindro(volante, "Botao_Da_Buzina", "Mostarda", F.V(0, .012f, 0), F.V(.1f, .03f, .1f)).transform;
             var areaDaBuzina = F.Grupo("Area_Da_Buzina", volante, F.V(0, .02f, 0)).AddComponent<SphereCollider>();
             areaDaBuzina.isTrigger = true;
-            areaDaBuzina.radius = .13f;
+            areaDaBuzina.radius = .14f;
             c.centroDoVolante = areaDaBuzina;
-            c.maoNoVolante = F.Grupo("Mao_No_Volante", volante, F.V(.17f, .06f, .02f)).transform;
-            c.maoNaBuzina = F.Grupo("Mao_Na_Buzina", volante, F.V(.02f, .07f, 0)).transform;
-            var mao = F.Grupo("Mao_Do_Motorista", dentro, Vector3.zero, F.V(-63f, 0, 0)).transform;
-            F.Esfera(mao, "Palma", "Marrom_Claro", Vector3.zero, F.V(.09f, .05f, .1f));
-            F.Capsula(mao, "Dedao", "Marrom_Claro", F.V(-.045f, 0, .02f), F.V(.025f, .06f, .025f), F.V(0, 0, 60));
-            F.Cilindro(mao, "Manga", "Petroleo_Claro", F.V(.04f, -.02f, -.09f), F.V(.07f, .14f, .07f), F.V(60, 0, 0));
-            c.maoDoMotorista = mao;
+            c.maoNoVolante = F.Grupo("Mao_No_Volante", volante, F.V(.165f, .02f, .02f)).transform;
+            c.maoEsquerdaNoVolante = F.Grupo("Mao_Esquerda_No_Volante", volante, F.V(-.165f, .02f, .02f)).transform;
+            c.maoNaBuzina = F.Grupo("Mao_Na_Buzina", volante, F.V(.02f, .06f, 0)).transform;
+            c.maoDoMotorista = F.Grupo("Mao_Do_Motorista", dentro, Vector3.zero).transform;
 
-            // Chave, do lado da coluna do volante.
+            // Chave, do lado da coluna do volante: cabeça redonda com furo, lâmina com dentes e o chaveiro.
             F.Cilindro(dentro, "Ignicao", "Grafite", F.V(-.2f, .86f, 1.03f), F.V(.06f, .02f, .06f), F.V(90, 0, 0));
             var chave = F.Grupo("Chave", dentro, F.V(-.2f, .86f, 1.0f)).transform;
-            F.Caixa(chave, "Cabeca", "Mostarda", 0, -.025f, -.035f, .05f, .05f, .014f);
-            F.Caixa(chave, "Haste", "Cinza_Claro", 0, -.005f, 0, .012f, .01f, .05f);
+            F.Cilindro(chave, "Cabeca", "Mostarda", F.V(0, 0, -.05f), F.V(.055f, .007f, .055f), F.V(90, 0, 0));
+            F.Cilindro(chave, "Furo", "Grafite", F.V(0, .014f, -.05f), F.V(.012f, .008f, .012f), F.V(90, 0, 0));
+            F.Caixa(chave, "Lamina", "Cinza_Claro", 0, -.006f, -.01f, .014f, .012f, .05f);
+            foreach (float zd in new[] { .0f, .012f })
+                F.Caixa(chave, "Dente", "Cinza_Claro", 0, -.012f, zd, .006f, .008f, .006f);
+            F.Esfera(chave, "Chaveiro", "Vermelho", F.V(0, -.045f, -.07f), F.V(.03f, .03f, .012f));
             var areaDaChave = chave.gameObject.AddComponent<BoxCollider>();
             areaDaChave.isTrigger = true;
             areaDaChave.size = F.V(.14f, .14f, .14f);
@@ -730,7 +797,15 @@ namespace CidadeViva.EditorArte
                 c.chaoDosAssentos[i] = F.Grupo("Chao_" + i, dentro, F.V(a.x, .31f, i < 2 ? .78f : -.2f)).transform;
                 c.portas[i] = F.Grupo("Porta_" + i, raiz, F.V(1.45f, 0, a.z)).transform;
             }
-            c.poseDaChave = Pose(raiz, "Pose_Da_Chave", F.V(.1f, 1.2f, .55f), F.V(-.25f, .88f, 1.0f));
+            c.poseDaChave = Pose(raiz, "Pose_Da_Chave", F.V(.22f, 1.08f, .74f), F.V(-.22f, .86f, 1.0f)); // longe do braço do pai
+            // Coisas soltas: a câmera de perto, pela porta aberta (a do banco de trás também fica fácil de ver).
+            c.posesDosSoltos = new Transform[5];
+            for (int i = 0; i < 5; i++)
+            {
+                Vector3 a = Assentos[i];
+                float lado = i == 0 || i == 2 ? -1f : 1f;
+                c.posesDosSoltos[i] = Pose(raiz, "Pose_Solto_" + i, F.V(lado * 1.05f, 1.22f, a.z + .22f), a + F.V(lado * -.05f, .05f, .05f));
+            }
             // Os olhos de quem vai no meio do banco de trás, inclinado pra frente entre os dois bancos da frente:
             // vê a rua pelo para-brisa, o volante do motorista e a janela da direita.
             c.poseDoPasseio = F.Grupo("Pose_Do_Passeio", raiz, F.V(.03f, 1.24f, -.1f), F.V(4f, 6f, 0)).transform;
@@ -794,7 +869,7 @@ namespace CidadeViva.EditorArte
             var quem = new (string id, string nome, string prefab)[]
             {
                 ("pai", "Pai", "Familia_Pai_Animado"), ("mae", "Mãe", "Familia_Mae_Animado"), ("voce", "Você", "Familia_FilhoMaisVelho_Animado"),
-                ("filha", "Filha", "Familia_Filha_Animado"), ("cacula", "Caçula", "Familia_FilhoMaisNovo_Animado"), ("vovo", "Vovó", "Idosa"),
+                ("filha", "Filha", "Familia_Filha_Animado"), ("cacula", "Caçula", "Familia_FilhoMaisNovo_Animado"), ("tia", "Tia", "Pedestre_Mulher"),
             };
             var lista = new List<OcupanteDoCarro>();
             foreach (var q in quem)
@@ -828,12 +903,12 @@ namespace CidadeViva.EditorArte
         public static readonly string[] NaoVemDasDefinicoes =
 
         {
-                         "AS MISSÕES DEPOIS DA ENCHENTE: 1 o parque que reabriu; 2 buscar a vovó na rodoviária; 3 levar o caçula à escola (buscando a filha na casa da amiga); 4 levar doações ao hospital; 5 a festa da reconstrução. Os lugares do percurso (parque, rodoviária, cruzamento, escola, bombeiros, hospital, delegacia, Lago Paranoá, obra, festa, casa da amiga, casa da vovó), os nomes nas placas e as notícias do rádio também são do jogo.",
-                         "O safari ligado aos lugares: ambulância no hospital, ônibus na rodoviária, viatura na delegacia, ponte no lago etc. É associação do jogo, não das definições.",
-                         "QUEM APERTA A BUZINA É O MOTORISTA. A definição diz \"quando alguém apertado\", sem dizer quem. A criança toca no meio do volante pra pedir, e a mão do motorista aperta. A mão é uma forma simples, solta do corpo do personagem.",
+                         "A turma da reconstrução: nas curvas (onde não cabe lugar nem pessoa), duas pessoas de colete acenam na calçada e o motorista comenta, pra a criança nunca ficar mais de uns 6 s sem nada pra ver. É enfeite do jogo.", "AS MISSÕES DEPOIS DA ENCHENTE: 1 o parque que reabriu; 2 buscar a tia na rodoviária; 3 levar o caçula à escola (buscando a filha na casa da amiga); 4 levar doações ao hospital; 5 a festa da reconstrução (buscando a tia em casa). Os lugares do percurso (parque, rodoviária, cruzamento, escola, bombeiros, hospital, delegacia, Eixo Monumental, obra, festa, casa da amiga, casa da tia), os nomes nas placas e as notícias do rádio também são do jogo.",
+                         "O safari ligado aos lugares: ambulância no hospital, ônibus na rodoviária e no Eixo Monumental, viatura na delegacia etc. É associação do jogo, não das definições.",
+                         "QUEM APERTA A BUZINA É O MOTORISTA. A definição diz \"quando alguém apertado\", sem dizer quem. A criança toca no meio do volante pra pedir, e a mão do motorista aperta. São os braços do próprio pai que vão até o volante.",
                          "O motorista prende o próprio cinto sozinho, e a criança puxa a fivela dos outros (adultos também). Na vida real cada adulto prende o seu e ajuda as crianças.",
                          "A chave só liga o carro depois de todos de cinto (\"o carro só sai com todos de cinto\"): a definição diz que a gente deve prender ao entrar, não fala da chave.",
-                         "A criança vai no meio do banco de trás: vem da regra de trânsito (criança no banco de trás), não do glossário. Pelo mesmo motivo nenhuma criança vai na frente; o banco da frente fica vazio na maior parte das missões (também pra cabeça de quem vai na frente não tapar a rua), e só a vovó senta lá, no fim da missão 2.",
+                         "A criança vai no meio do banco de trás: vem da regra de trânsito (criança no banco de trás), não do glossário. Pelo mesmo motivo nenhuma criança vai na frente; o banco da frente fica vazio na maior parte das missões (também pra cabeça de quem vai na frente não tapar a rua), e só a tia senta lá, no fim da missão 2.",
                          "Coisas soltas (ursinho, caixas) voam na freada e vão pro chão do carro; nos níveis 4 e 5 a criança guarda tudo no porta-malas antes de sair. A definição fala de não machucar quem está de cinto, não de objetos.",
                          "A bola que atravessa a rua e faz o motorista frear (níveis 2 e 4), e quem está de cinto inclinar um pouco e ficar no banco.",
                          "Buzinar à toa ser errado e assustar a família: a definição diz para que serve a buzina, não proíbe outros usos.",
@@ -841,7 +916,7 @@ namespace CidadeViva.EditorArte
                          "No cruzamento, o verde abre depois de alguns segundos com o carro parado.",
                          "Desafivelar ao descer (escola): a definição não fala de soltar o cinto.",
                          "\"Automóvel\" aceitar ônibus, ambulância, bombeiro, viatura e micro-ônibus (vem da letra: \"Veículo com motor, com quatro ou mais rodas\"); o semáforo de pedestre também responde \"semáforo\"; ciclista e bicicleta elétrica também respondem \"bicicleta\".",
-                         "Modelos substitutos: micro-ônibus = van; ciclista = bicicleta com menino parado em cima. O carro da família, os bancos e a cabine são formas da paleta.",
+                         "Modelos substitutos: micro-ônibus = van; ciclista = uma moça pedalando numa bicicleta (o mesmo jeito de pedalar da Pedalada), no anel de ciclovia do parque. O carro da família, os bancos e a cabine são formas da paleta; o Eixo Monumental é simplificado (Museu, Catedral e três blocos de ministério).",
                          "O retrovisor, o rádio, os carros que vêm na outra mão (níveis 2 a 5, mais cheio no 4 e no 5).",
                          "Passageiro, cinto de segurança e buzina não aparecem como pedido do safari: são a própria mecânica. Os outros verbetes fora dos pedidos: via, via rural, via urbana, calçada, ciclofaixa, retorno, túnel, viaduto, passarela, passagem subterrânea, engarrafamento, bonde, quadriciclo, sinal verde, sinal amarelo e sinal vermelho (este aparece no cruzamento, sem pedido).",
 
@@ -934,7 +1009,7 @@ namespace CidadeViva.EditorArte
             var atenta = TipoDeEvento.Atenta;
             var bola = TipoDeEvento.Bola;
             var rodoviaria = Destino("rodoviaria", "onibus");
-            rodoviaria.entra = "vovo";
+            rodoviaria.entra = "tia";
             rodoviaria.assento = 1;
             var escola = Destino("escola", "faixa_de_pedestre");
             escola.descem = new[] { "cacula", "filha" };
@@ -954,14 +1029,14 @@ namespace CidadeViva.EditorArte
                 },
                 new MissaoDoPasseio
                 {
-                    titulo = "Missão 2: buscar a vovó",
-                    texto = "A vovó chega de ônibus na rodoviária. Vamos buscar!",
+                    titulo = "Missão 2: buscar a tia",
+                    texto = "A tia chega de ônibus na rodoviária. Vamos buscar!",
                     novidade = "Novo: a freada e a buzina.",
                     ocupantes = new[] { O("pai", 0), O("mae", 2), O("voce", 3) },
                     soltos = new[] { O("ursinho", 4) },
                     eventos = new[] { Lugar("bairro", "motocicleta"), Tipo(bola), Lugar("cruzamento", "semaforo"), Tipo(distraida), rodoviaria },
                     radio = new[] { "Os ônibus voltaram a chegar na rodoviária!", "Os semáforos do cruzamento já funcionam de novo." },
-                    recadoDeChegada = "A vovó chegou! E já está de cinto.",
+                    recadoDeChegada = "A tia chegou! E já está de cinto.",
                 },
                 new MissaoDoPasseio
                 {
@@ -981,21 +1056,21 @@ namespace CidadeViva.EditorArte
                     ocupantes = new[] { O("pai", 0), O("mae", 2), O("voce", 3) },
                     soltos = new[] { O("caixa", 1), O("ursinho", 4) },
                     guardarSoltos = true,
-                    eventos = new[] { Lugar("obra", "caminhao_trator"), Tipo(bola), Lugar("lago", "ponte"), Tipo(distraida), Lugar("delegacia", "viatura"), Tipo(atenta), Tipo(distraida), Destino("hospital", "ambulancia") },
-                    radio = new[] { "O hospital pede doações de roupas e brinquedos.", "A ponte do lago já foi consertada." },
+                    eventos = new[] { Lugar("obra", "caminhao_trator"), Tipo(bola), Lugar("eixo", "onibus"), Tipo(distraida), Lugar("delegacia", "viatura"), Tipo(atenta), Tipo(distraida), Destino("hospital", "ambulancia") },
+                    radio = new[] { "O hospital pede doações de roupas e brinquedos.", "O Eixo Monumental já está limpinho de novo." },
                     recadoDeChegada = "As doações chegaram ao hospital!",
                 },
                 new MissaoDoPasseio
                 {
                     titulo = "Missão 5: a festa da reconstrução",
-                    texto = "A cidade está quase toda arrumada! A mãe espera na festa. No caminho, a família busca a vovó.",
+                    texto = "A cidade está quase toda arrumada! A mãe espera na festa. No caminho, a família busca a tia.",
                     novidade = "Agora é tudo junto: a viagem inteira.",
                     ocupantes = new[] { O("pai", 0), O("voce", 3), O("filha", 2) },
                     soltos = new[] { O("caixa", 1) },
                     guardarSoltos = true,
                     eventos = new[]
                     {
-                        Parada("casa_vovo", "vovo", 4), Lugar("parque", "ciclista"), Tipo(distraida), Lugar("obra", "reboque"), Tipo(atenta),
+                        Parada("casa_tia", "tia", 4), Lugar("parque", "ciclista"), Tipo(distraida), Lugar("obra", "reboque"), Tipo(atenta),
                         Lugar("cruzamento", "semaforo_de_pedestre"), Tipo(distraida), Lugar("rodoviaria", "micro_onibus"), Tipo(atenta), Tipo(distraida), festa,
                     },
                     radio = new[] { "Hoje tem festa da reconstrução!", "A cidade está quase toda arrumada." },
@@ -1032,7 +1107,7 @@ namespace CidadeViva.EditorArte
             asset.niveis = new List<NivelConfig>
             {
                 Nivel("O parque reabriu! Prenda o cinto de todos.", 5f, 2, 0, 5f, 0f, 0f, figura, para),
-                Nivel("Buscar a vovó: a freada e a buzina.", 5.5f, 3, 1, 5f, 0f, 160f, devagar, dica),
+                Nivel("Buscar a tia: a freada e a buzina.", 5.5f, 3, 1, 5f, 0f, 160f, devagar, dica),
                 Nivel("Dia de escola: gente entra no caminho.", 6f, 3, 2, 4.5f, 0f, 110f, devagar),
                 Nivel("Doações ao hospital: guarde o que está solto.", 6.5f, 4, 2, 4f, 0f, 55f),
                 Nivel("A festa da reconstrução: a viagem inteira!", 7.5f, 5, 3, 3.5f, 8f, 40f),

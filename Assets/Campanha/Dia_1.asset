@@ -16,11 +16,10 @@ MonoBehaviour:
   titulo: Depois da enchente
   falasDaMae:
   - "Que bom que voc\xEA chegou! A enchente bagun\xE7ou a cidade inteira."
-  - "Hoje come\xE7a a reconstru\xE7\xE3o. Muita gente precisa da sua ajuda."
+  - "Os volunt\xE1rios do Glotec est\xE3o nas esta\xE7\xF5es da tenda pra reconstruir tudo. Muita gente precisa da sua ajuda."
   - "Quem tem um ponto de exclama\xE7\xE3o em cima quer falar com voc\xEA. Siga as setas no ch\xE3o!"
   falasDoFim:
-  - "Voc\xEA ajudou o bairro todo hoje! Que orgulho!"
-  - "Amanh\xE3 a gente continua a reconstru\xE7\xE3o."
+  - "Voc\xEA ajudou muita gente! Que orgulho!"
   missoes:
   - {fileID: 11400000, guid: a07fee0e2b5db9e418afb8c28f2df52f, type: 2}
   - {fileID: 11400000, guid: 6477082f1a313424581cd48265c38eee, type: 2}

@@ -14,6 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CampanhaDados
   dias:
   - {fileID: 11400000, guid: 0d5a8901d25f98446a4d76918c4e255d, type: 2}
+  - {fileID: 11400000, guid: 89f788446d783f34aa7d205ba6b1a120, type: 2}
+  - {fileID: 11400000, guid: 2ac2da637cc48824da8f82154185fd8d, type: 2}
+  - {fileID: 11400000, guid: 05358cc98d51a624983e0ceda0f614c5, type: 2}
+  - {fileID: 11400000, guid: 6191ad9972ab3f9429b897fab37140c4, type: 2}
   npcs:
   - quem: 0
     nome: "M\xE3e"
@@ -30,28 +34,47 @@ MonoBehaviour:
   - quem: 4
     nome: "a vizinha L\xFAcia"
     lugar: "na Rua Viva, no fundo, \xE0 direita"
-  objetivoAndarAteAMae: "Ande at\xE9 a sua m\xE3e (setas ou W A S D)."
+  objetivoAndarAteAMae: "Ande at\xE9 a sua m\xE3e (use as setas)."
   objetivoFalarComAMae: "Fale com a sua m\xE3e: toque nela ou aperte E."
   objetivoAbrirOAlbum: "Toque no \xC1lbum pra ver a sua figurinha nova!"
   falasDoAlbum:
   - "Viu s\xF3? Cada ajuda que voc\xEA d\xE1 vira uma figurinha nova."
   - "Toque no \xC1lbum, l\xE1 no canto de cima, pra ver a sua!"
   objetivoFalarCom: Fale com {0} {1}.
-  objetivoVoltarAMae: "Volte e fale com a sua m\xE3e."
+  objetivoVoltarAMae: "Volte at\xE9 a sua m\xE3e."
   objetivoLivre: Jogue de novo o que quiser!
   falasDaMaeComMissao:
   - Ainda tem gente precisando de ajuda!
   - Fale com {0} {1}. Siga as setas!
   falasDoFimDaCampanha:
-  - "Por hoje \xE9 s\xF3! Os pr\xF3ximos dias da reconstru\xE7\xE3o est\xE3o chegando."
-  - "Enquanto isso, voc\xEA pode jogar de novo o que quiser."
+  - "Agora tudo est\xE1 livre: jogue o que quiser, quando quiser."
+  - E tente conseguir 3 estrelas em tudo!
   falaAntesDaMae: "Calma! Primeiro fale com a sua m\xE3e. Ela est\xE1 na pra\xE7a do meio da tenda."
-  falaSemMissaoHoje: "Ainda n\xE3o \xE9 hora daqui. Fale com a sua m\xE3e pra saber o que fazer hoje."
+  falaSemMissaoHoje: "Isso a gente vai fazer na pr\xF3xima etapa!"
   falaMissaoAceita: "\xC9 s\xF3 entrar ali! Siga as setas."
-  falaJaAjudou: "Obrigado pela ajuda! Se quiser jogar de novo, \xE9 s\xF3 entrar."
+  falaJaAjudou: "Obrigado pela ajuda! Quer jogar de novo o que a gente j\xE1 fez?"
   textoConversar: Conversar (E)
   textoSeguir: Seguir
   textoVamos: Vamos!
   textoOuvir: Ouvir
   textoPular: Pular tutorial
   textoMoedas: +{0} moedas!
+  textoEtapa: Etapa {0} de {1}
+  textoCidade: "Cidade reconstru\xEDda: {0}%"
+  tituloEtapaConcluida: "Etapa {0} conclu\xEDda!"
+  textoReconstruido: "O que foi reconstru\xEDdo"
+  textoPalavrasNovas: Palavras novas
+  textoSemPalavras: Nenhuma palavra nova nesta etapa.
+  textoBonus: "+{0} moedas de b\xF4nus!"
+  textoContinuar: Continuar
+  bonusDaEtapa: 30
+  falaEtapaFutura: "Isso a gente vai fazer na pr\xF3xima etapa!"
+  textoJogarDeNovo: Jogar de novo
+  textoAgoraNao: "Agora n\xE3o"
+  objetivoTresEstrelas: Consiga 3 estrelas em tudo! ({0} de {1} estrelas)
+  objetivoTudoCompleto: "Voc\xEA conseguiu 3 estrelas em tudo! Parab\xE9ns!"
+  objetivoFalarComAMaeDaFesta: "Fale com a sua m\xE3e."
+  objetivoIrAFesta: "V\xE1 at\xE9 a festa, do outro lado do Eix\xE3o, e jogue Corre, Correndo!"
+  falasDaFesta:
+  - "A festa da reconstru\xE7\xE3o come\xE7ou! \xC9 no gramado do outro lado do Eix\xE3o, depois da faixa."
+  - "E tem um jogo novo l\xE1: Corre, Correndo! Siga as setas!"

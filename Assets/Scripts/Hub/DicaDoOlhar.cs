@@ -1,26 +1,26 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Linha de ajuda no pé da tela do Hub: ensina a prender e a soltar o mouse (ver CameraFollow).
+// Linha de ajuda no pé da tela do Hub: como girar a câmera (ver CameraFollow). Some depois que a criança
+// já girou a câmera algumas vezes, e volta ao abrir o Hub de novo.
 public class DicaDoOlhar : MonoBehaviour
 {
     public Text texto;
-    public string comMouseSolto = "Clique no cenário para olhar em volta com o mouse";
-    public string comMousePreso = "Mexa o mouse para olhar  •  Esc solta o mouse";
+    public string comMouse = "Arraste no cenário para olhar em volta  •  Q e E giram  •  rodinha aproxima";
+    public string comToque = "Arraste o dedo no cenário para olhar em volta";
+    [Tooltip("Segundos girando a câmera até a dica sumir.")]
+    public float someDepoisDe = 2.5f;
 
-    private bool preso;
+    private float girando;
 
     private void Start()
     {
-        texto.text = comMouseSolto;
+        texto.text = Input.touchSupported && Application.isMobilePlatform ? comToque : comMouse;
     }
 
     private void Update()
     {
-        if (CameraFollow.MousePreso != preso)
-        {
-            preso = CameraFollow.MousePreso;
-            texto.text = preso ? comMousePreso : comMouseSolto;
-        }
+        if (CameraFollow.Arrastando || Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.E)) girando += Time.deltaTime;
+        if (girando > someDepoisDe) gameObject.SetActive(false);
     }
 }

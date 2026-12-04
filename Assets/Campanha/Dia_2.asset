@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6b5bfb20a8f47940960dc9e229ee562, type: 3}
+  m_Name: Dia_2
+  m_EditorClassIdentifier: Assembly-CSharp::DiaDaCampanha
+  numero: 2
+  titulo: Os caminhos
+  falasDaMae:
+  - "Agora come\xE7a a etapa 2: os caminhos!"
+  - "A \xE1gua levou peda\xE7os das ruas e das cal\xE7adas do Eixo Monumental."
+  - "A engenheira Ana e o mec\xE2nico Z\xE9 precisam de voc\xEA. Siga as setas!"
+  falasDoFim:
+  - "D\xE1 pra andar pelo Eixo de novo. Que trabalho bonito!"
+  missoes:
+  - {fileID: 11400000, guid: 24b0f20b749a33947a9c60d923819add, type: 2}
+  - {fileID: 11400000, guid: d07c8326015a2164ba1741f9ae10a6bc, type: 2}
+  - {fileID: 11400000, guid: 8b9a352621a444f4e8fe216841e0e6da, type: 2}
+  - {fileID: 11400000, guid: ea19651154cae9244ab0f2bf6773192d, type: 2}
+  - {fileID: 11400000, guid: 204c437afd80a024e86f135f699a2eb0, type: 2}
+  - {fileID: 11400000, guid: 572aca0909e89bb4ebc2022d60186633, type: 2}

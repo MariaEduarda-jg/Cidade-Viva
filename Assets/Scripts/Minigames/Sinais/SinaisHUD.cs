@@ -147,6 +147,68 @@ public class SinaisHUD : MonoBehaviour
     }
 
     // Destaca no painel a luz acesa de cada semáforo (grupo 0 = via A, 1 = via B, 2 = pedestres).
+    // Seta amarela pulsando em cima do botão que a criança deveria apertar (criada na hora, 2026-12-04).
+    private RectTransform setaDoBotao;
+    private BotaoDeSinal botaoApontado;
+    public BotaoDeSinal BotaoApontado => botaoApontado;
+
+    public void ApontarBotao(BotaoDeSinal botao)
+    {
+        if (botaoApontado != null && botaoApontado != botao) botaoApontado.transform.localScale = Vector3.one * (botaoApontado.aro.activeSelf ? 1.12f : 0.92f);
+        botaoApontado = botao;
+        if (setaDoBotao == null)
+        {
+            var go = new GameObject("Seta_Do_Botao", typeof(RectTransform), typeof(Image));
+            setaDoBotao = (RectTransform)go.transform;
+            setaDoBotao.SetParent(controlesDoSinaleiro.transform, false);
+            setaDoBotao.sizeDelta = new Vector2(90f, 80f);
+            var img = go.GetComponent<Image>();
+            img.sprite = Triangulo();
+            img.color = new Color(1f, .84f, .15f);
+            img.raycastTarget = false;
+            var sombra = go.AddComponent<Outline>();
+            sombra.effectColor = new Color(.16f, .18f, .2f);
+            sombra.effectDistance = new Vector2(3f, -3f);
+        }
+        setaDoBotao.gameObject.SetActive(botao != null && botao.gameObject.activeInHierarchy);
+    }
+
+    private static Sprite triangulo;
+
+    private static Sprite Triangulo()
+    {
+        if (triangulo != null) return triangulo;
+        const int n = 64;
+        var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        var px = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                // Ponta pra baixo.
+                float meia = (y / (float)(n - 1)) * (n / 2f);
+                bool dentro = Mathf.Abs(x - n / 2f) <= meia;
+                px[y * n + x] = dentro ? new Color32(255, 255, 255, 255) : new Color32(255, 255, 255, 0);
+            }
+        t.SetPixels32(px);
+        t.Apply();
+        triangulo = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(.5f, .5f));
+        return triangulo;
+    }
+
+    private void LateUpdate()
+    {
+        if (setaDoBotao == null || botaoApontado == null || !setaDoBotao.gameObject.activeSelf) return;
+        var rb = (RectTransform)botaoApontado.transform;
+        float pulo = Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5f)) * 18f;
+        Vector3[] cantos = new Vector3[4];
+        rb.GetWorldCorners(cantos);
+        Vector3 topo = (cantos[1] + cantos[2]) / 2f;
+        float escala = setaDoBotao.lossyScale.y;
+        setaDoBotao.position = topo + Vector3.up * (105f + pulo) * escala; // acima do título do painel
+        float k = 1.12f + 0.1f * Mathf.Sin(Time.unscaledTime * 7f);
+        botaoApontado.transform.localScale = Vector3.one * k;
+    }
+
     public void LuzDoPainel(int grupo, CorDoSinal cor)
     {
         foreach (BotaoDeSinal botao in botoesDeSinal)

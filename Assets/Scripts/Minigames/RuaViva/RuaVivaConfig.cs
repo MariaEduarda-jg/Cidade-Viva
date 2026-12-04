@@ -15,7 +15,7 @@ public enum TipoDeEvento
 [Serializable]
 public class OcupanteDaMissao
 {
-    [Tooltip("pai, mae, voce, filha, cacula, vovo (ou ursinho, caixa, nas coisas soltas).")]
+    [Tooltip("pai, mae, voce, filha, cacula, tia (ou ursinho, caixa, nas coisas soltas).")]
     public string quem;
     [Tooltip("0 = motorista, 1 = da frente, 2 = atrás à esquerda, 3 = atrás no meio, 4 = atrás à direita.")]
     public int assento;
@@ -93,8 +93,22 @@ public class RuaVivaConfig : ScriptableObject
     public float freio = 5f;
     [Tooltip("Freada forte (bola e pessoa distraída).")]
     public float freioForte = 16f;
-    public float comecoDoPasseio = 30f;
-    public float espacoEntreEventos = 40f;
+    [Tooltip("Metros do começo do passeio até o primeiro acontecimento.")]
+    public float comecoDoPasseio = 14f;
+    [Tooltip("Metros entre um acontecimento (pessoa, bola) e o próximo. Curto: a criança nunca fica mais de uns 5 a 8 s sem nada.")]
+    public float espacoEntreEventos = 22f;
+    [Tooltip("Metros depois do fim de um lugar até o próximo acontecimento.")]
+    public float espacoDepoisDoLugar = 4f;
+    [Tooltip("Maior tempo (s) sem nada acontecendo: nas curvas, onde não cabe lugar nem pessoa, entra a turma da reconstrução acenando.")]
+    public float maiorEspacoSemNada = 4.5f;
+    [Tooltip("O que o motorista diz ao passar pela turma da reconstrução (uma frase por turma, em ordem).")]
+    public string[] falasDaTurma =
+    {
+        "Olha a turma da reconstrução dando tchau!",
+        "Eles estão ajudando a limpar a cidade. Dá um tchau!",
+        "Mais gente ajudando a arrumar tudo!",
+        "Olha quem está acenando pra gente!",
+    };
     [Tooltip("A esta distância o motorista faz o pedido.")]
     public float antecipacaoDoPedido = 45f;
     [Tooltip("Depois de passar do objeto, por quanto o pedido ainda vale.")]

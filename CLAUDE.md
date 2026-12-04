@@ -34,6 +34,8 @@ Jogo educativo 3D para crianças de 6 a 9 anos, parte do projeto de extensão Gl
 - **Hub** ampliado pro norte (Eixo + Avenida) com as quatro áreas dos verbetes, cada uma abrindo o seu minigame; a câmera gira com o mouse.
 - Álbum, cartão do verbete, narração, perfis, níveis: prontos (ver as seções abaixo).
 
+**Correções de 2026-12-04** (depois de a usuária jogar tudo; a Rua Viva tem seção própria, "Rua Viva: correções da usuária"): ver a seção "Correções depois de a usuária jogar tudo", com a REGRA DOS CONSERTOS e a tabela missão > conserto > onde.
+
 **Falta fazer** (a lista do que entra na entrega está em "Versão final", no topo):
 1. **Versão final**: testar os builds de entrega (WebGL no itch.io e Windows; ver "Builds de entrega"). Já feitos: Hub limpo, Build Settings, 16:9 fixo, Créditos, abertura e final 3D, loja e os dois builds.
 2. **A usuária ainda não jogou** as Obras parte 2 (Planejar a rua), o Sinaleiro, o Passeio de Carro refeito, a Pedalada nem a câmera nova do Hub (o Motorista Mirim ela jogou uma vez, antes do segundo ajuste). Tudo foi testado só por piloto (script que chama os métodos públicos). Esperar pedidos de ajuste quando ela jogar.
@@ -70,12 +72,207 @@ Jogo educativo 3D para crianças de 6 a 9 anos, parte do projeto de extensão Gl
   - Não mexido (já tinham colisão ou não têm gente se cruzando): Travessia (carro que encosta = tropeço), Corre (batida), Passeio de Carro (o carro freia ou buzina pra pessoa distraída), Obras e Oficina.
 - Cenas reconstruídas: Obras, Oficina, Sinais, Pedalada e Hub. **Não testado**: jogar as Obras com as estruturas novas (o caminho de quem passa não mudou; os pontos `Caminho` são os mesmos), sombra/desempenho das árvores novas no Hub no WebGL.
 
-## Campanha "Os 5 dias da reconstrução" (2026-11-22, branch `campanha`; parte 1 feita)
+## Obras da Cidade: correções da usuária (2026-12-04; vale por cima dos itens "Obras da Cidade" mais abaixo)
+
+- **Vias até sair da tela**:
+  - No modo Pontes os lotes ficam em fila no Z (`ObrasManager.MontarMapa`, `emFilaZ`), e rio, morro (com uma `Serra` de morros), avenida e rua correm 300 m em X.
+  - No Planejar a rua, as ruas de cada situação vão de z -80 a 220.
+  - O lote tem `Ponta_Sul_Longa`/`Ponta_Norte_Longa`, ligadas só na primeira e na última obra.
+  - Os carros (`ObraTransito`, `meiaLargura` 125) voltam ao começo longe da vista. Na fila do sinal ou da faixa, cada carro para 5,5 m atrás do da frente (`distanciaNaFila`); antes eles se encavalavam.
+- **Via rural**:
+  - A via rural é terra dos dois lados (`EstradaDeTerra`) e só vira rua de asfalto com meio-fio dentro da cidade (`CampoECidade`).
+  - A via urbana tem asfalto com meio-fio dos dois lados.
+- **Ponte com calçadas**: `MontarPonteJK(..., calcadas: true)`, só na `Estrutura_ponte`. A `Obras/Ponte_JK` do Hub não mudou. Pedestre e animal andam pela calçada da direita (`ObraEstrutura.xAPe` 1,77 / `alturaAPe`).
+- **Morro**: nenhum problema de morro oferece viaduto. O nível 4 perdeu a caminhonete na avenida (viaduto já ensinado no nível 2). O túnel já fazia o veículo entrar numa boca e sair na outra.
+- **Ciclofaixa**:
+  - É uma faixa vermelha de 2 m colada no meio-fio da direita da rua, com tachões e desenho de bicicleta a cada 10 m, ao longo da rua inteira.
+  - Na situação `BeiraDaRua` com ciclista aparece o grupo `Calcada_Da_Direita` (faixa de asfalto, meio-fio e calçada). Com pedestre, a obra é a própria calçada.
+- **Níveis mais curtos** (problemas por nível, antes -> agora):
+
+  | Modo | Nível 1 | Nível 2 | Nível 3 | Nível 4 | Nível 5 |
+  |---|---|---|---|---|---|
+  | Pontes | 2 -> 2 | 2 -> 2 | 2 -> 2 | 3 -> 2 | 4 -> 2 |
+  | Planejar | 2 -> 2 | 2 -> 2 | 2 -> 2 | 3 -> 2 | 4 -> 2 |
+
+  - Saíram (com `nivel = 0`, assets mantidos): `n4_avenida_caminhonete`, `n5_rio_ambulancia`, `n5_rua_cachorro`, `r4_rua_cachorro`, `r5_fazenda_caminhao`, `r5_cidade_taxi`.
+  - Nível 5 das Pontes: a ambulância passa pelo morro (túnel) e pela avenida (viaduto), em 110 s.
+  - Nível 5 do Planejar: calçada pra menina e ciclofaixa, em 110 s.
+- **"Última obra"**: o texto não existe no projeto. A fala enganosa era a da engenheira na `d3_pontes4` ("obras mais difíceis"). Agora é "E tem gente querendo atravessar o morro a pé. Me ajuda? Entre nas Obras!" (`Docs/Falas_Da_Campanha.md` e `Docs/Revisao_Coordenacao.md` gerados de novo).
+- **Hub, regra dos consertos**: o `ChaosController` não liga os grupos `Ordem_*` das áreas (bancos, jarros, flores, píer, veículos da Oficina...) enquanto a campanha anda; liga depois do final ou com o professor. Durante a campanha só aparecem os `Conserto_*`. Conferido em Play: com os 38 verbetes e a campanha andando, os 16 `Ordem_*` desligados; com o professor, ligados.
+- **Testado**:
+  - Piloto `PilotoDeCliques.Comecar("obras_todos","ruas_todos")`, parte nova `ObrasNivel`: os 10 níveis com 0 erros e 0 notas reais.
+  - 37 carros voltaram ao começo, nenhum dentro da tela.
+  - A moça passa a 1,77 m do meio da ponte.
+  - A `Calcada_Da_Direita` está certa nas 4 obras de beira de rua.
+  - Fotos em `Temp/fotos_finais/*obras_m*`.
+  - As notas "ponta aparece na tela" são do próprio teste: ele também conta a ponta que encosta no lote.
+- **Não testado**: toque de verdade, as escolhas erradas e os balões nos níveis novos, o desempenho das vias compridas no WebGL.
+
+## Rua Viva: correções da usuária (2026-12-04; vale por cima dos itens "Rua Viva, parte 1" e "parte 2" mais abaixo)
+
+**Passeio de Carro**:
+- **Motorista**: as duas mãos seguram o volante por IK de dois ossos no `LateUpdate` (`CarroDaFamilia.maoEsquerdaNoVolante` e `maoDoMotorista`, que agora é só o alvo da mão direita, sem a mão falsa). O piloto mediu 0,000 m entre cada mão e o aro. O volante e a coluna foram para (-0,42; 0,96; 0,56).
+- **Chave**: tem cabeça redonda com furo, lâmina com dentes e chaveiro vermelho. A câmera da chave fica longe do braço do pai (`Pose_Da_Chave`).
+- **Lixeiras** em escala 0,55.
+- **Cinto por cima do corpo**: `CintoDoAssento.Ocupar(peito, colo, corpo)` mede a frente do corpo de quem está sentado (o z máximo de cada quadradinho de 3 cm da malha). A tira é feita de 9+9 pedaços que passam 3 cm na frente do corpo.
+- **Ritmo**:
+  - Os acontecimentos depois de um lugar só esperam até a próxima reta (`RuaVivaPercurso.EhRetoSo`); antes, um lugar podia pular a curva inteira e deixar até 147 m vazios.
+  - Distâncias: `comecoDoPasseio` 14, `espacoEntreEventos` 22, `espacoDepoisDoLugar` 4.
+  - Onde ainda sobra trecho maior que `maiorEspacoSemNada` (4,5 s), entra a **turma da reconstrução**: duas pessoas na calçada que acenam, com a fala de `falasDaTurma`.
+  - O manager guarda `Momentos` (onde acontece cada coisa), que o piloto usa pra conferir o plano.
+- **A vovó virou a tia** (`Pedestre_Mulher`, id `tia`). Missão 2: "Buscar a tia"; na missão 5 ela entra na `casa_tia`. As falas da campanha também mudaram.
+- As placas "Casa da amiga" e "Casa da vovó" foram tiradas.
+- **Coisas soltas (níveis 4 e 5)**: a câmera vai pra fora da porta, perto do banco (`CarroDaFamilia.posesDosSoltos`), segue a próxima coisa a guardar, e essa coisa pulsa.
+- **Lago Paranoá trocado pelo Eixo Monumental** (lugar `eixo`):
+  - gramado, baia de ônibus, Museu, Catedral, 3 ministérios e ponto de ônibus;
+  - pedido "ônibus" (aceita automóvel);
+  - rádio da missão 4: "O Eixo Monumental já está limpinho de novo.".
+- **Parque**: `AnelDaCiclovia` (ciclovia de 2,4 m em anel, com tracejado). O ciclista é uma Trabalhadora na `Bicicleta_Q1` de quadro laranja, pedalando por `PercorrerCaminho` (`Scripts/Minigames/RuaViva`, 2,4 m/s; começa quando a câmera chega a 55 m).
+- **Área de toque das coisas baixas** (`ObjetoDoSafari.Preparar`): sai do chão pra cima, em vez de ficar metade enterrada. A faixa de pedestre da escola era difícil de tocar.
+
+**Pedalada**:
+- **Capacete**:
+  - sem viseira, com casco arredondado;
+  - com o mouse em cima de uma coisa do banquinho, aparece o nome dela (`PedaladaHUD.Etiqueta`, igual à Oficina).
+- **Pedestres**:
+  - só atravessam nas faixas de pedestre (`PedaladaRota.travessias`, achadas onde a calçada cruza a ciclovia);
+  - esperam na beira se a bicicleta está chegando.
+- **Batidas**: bicicleta a menos de `encostaNoPedestre` (0,55 m) de um pedestre perde a estrela "sem batida" (`BatidasEmPedestre`). Encostar num carro também perde: do trânsito ou da fila do engarrafamento, inclusive em curva, medido pela posição de verdade (`BatidasEmCarro`; o carro freia e fica pra trás).
+- **Carros esperam perto do buraco**: quando a bicicleta chega a 16 m de um buraco ou cone, os carros que vêm atrás esperam e não passam por ela (`BicicletaPertoDoObstaculo`). Motivo: a criança desvia pra qualquer lado e não vê quem vem por trás.
+- **Floreiras e pilaretes** foram para a beira de fora da calçada, fora do caminho.
+- **Engarrafamento**: os carros da fila ficam 0,45 m mais longe da ciclofaixa, pra o ciclista ter espaço.
+- **Hub, ciclistas da `d4_pedalada1`**: três pessoas diferentes (Médica com bicicleta azul, Trabalhador com laranja, Idoso com verde), cada uma andando em volta do caminho do canteiro (`PercorrerCaminho`). Montado por `RuaVivaPedaladaConstrutor.Ciclista(pai, out pedalar, personagem, bicicleta, escala, escalaDaPessoa, corDoQuadro)`.
+
+**Testado** (piloto `PilotoDeCliques.Comecar("carro_todos","pedalada_todos")`, em Play no Menu_Inicial; abre cada cena como Visitante e segue pelo "Próximo nível"; o piloto anota a pausa mais longa e onde ela começou):
+- **Carro**: os 5 níveis terminam, com todos os pedidos achados (2, 3, 3, 4 e 5). As duas mãos do motorista ficam a 0,000 m do aro. A maior pausa sem nada novo na tela foi de 5,0 / 8,5 / 6,8 / 7,7 / 8,4 s; antes das correções, 12 a 14 s nos níveis 3 e 5. Há foto do cinto de cada banco.
+- **Pedalada**: os 3 níveis terminam, cada coisa do banquinho mostra o nome, e ninguém encostou em pedestre (o mais perto foi 0,86 m). A batida no carro, de propósito no nível 2, contou. Jogando certo, nenhuma batida nos níveis 1 e 3.
+- **Hub**: o caminho dos 3 ciclistas da `d4_pedalada1` só cruza o entulho de antes da `d2_planejar3`, que já sumiu quando eles aparecem.
+- 0 erros no Console.
+- Não foram criados perfis de teste.
+- Rodados `CampanhaConstrutor.Dados()` e `ConsertosDasEtapas`.
+- `Docs/Falas_Da_Campanha.md` e `Docs/Revisao_Coordenacao.md` gerados de novo.
+
+**Cuidado ao rodar o piloto**: com o Unity sem foco, o Play para no meio. Trazer a janela pra frente de tempos em tempos (`frente_unity2.ps1`).
+
+**Não testado**: toque e mouse de verdade, ouvir a voz, build.
+
+## Oficina e Central de Sinais: correções da usuária (2026-12-04)
+
+**Oficina**:
+- **Setas da pista**: virar sozinho (← ou →, sem acelerar) agora anda devagar pra frente (45% da velocidade); antes o veículo parado não saía do lugar. **Mouse/dedo**: segurar o clique num ponto da pista (fora da interface) leva o veículo pra lá (`OficinaPista.DirecaoDoMouse`).
+- **Dica da seta de frente**: no primeiro veículo testado de cada vez que a cena abre, um balão amarelo "Segure aqui pra andar pra frente!" fica em cima do botão de acelerar, que pisca, até o veículo andar pra frente (`OficinaHUD.DicaDaSetaDeFrente`, `OficinaConfig.dicaDaSetaDeFrente`, `OficinaPista.JaAndouPraFrente`). O recado do teste agora cita o clique.
+- **Rodas**: o raio das rodas do chassi de quatro rodas leva em conta o comprimento do veículo (`ChassiDaOficina`: `min(altura*0,2; comprimento*0,07)`, entre 0,1 e 0,4); no ônibus passou de 0,28 para ~0,18.
+- **"Luzes" virou "faróis"** (`OficinaConfig.nomesDasPecas`; o enum continua `Luzes`).
+- **Caminhão de bombeiro**: peça nova **Mangueira** (`TipoDePeca.Mangueira`, carretel vermelho com esguicho, `Peca_Mangueira`), exigida pela receita com o trecho literal "os equipamentos para apagar os incêndios" (a conferência passa). **Não vem da definição**: a definição não diz quais equipamentos; a mangueira é escolha do jogo pra representá-los (está na `observacao` da receita). 4 rodas e 1 motor continuam base padrão; sirene e faróis, extras.
+
+**Central de Sinais**:
+- **Pessoas** 0,78 do tamanho do modelo (`SinaisConstrutor.EscalaDasPessoas`: pedestres dos lugares, trabalhadores da obra e os do Sinaleiro).
+- **Sinaleiro**: nunca dois verdes de quem se cruza: abrir (verde ou amarelo) uma via com a outra via ou a faixa abertas é recusado com o balão "Primeiro feche o sinal de ...!" (`balaoFecheOOutro`; não conta erro). **Seta amarela** pulando em cima do botão a apertar (`SinaisSinaleiro.BotaoSugerido`, `SinaisHUD.ApontarBotao`): sempre nos níveis 1 a 3; nos 4 e 5 só depois de 2,5 s sem mexer. Ela só sugere abrir quando o cruzamento e a faixa já estão livres (seguir a seta nunca dá quase batida). Rodadas menores: 4 / 6 / 6+3 pedestres / 8+4 / 8+4 com a ambulância, carros a cada 2,4 / 2,2 s, tempo 45 a 95 s (cada nível leva ~20 a 30 s). As duas regras novas estão no `NaoVemDasDefinicoes`.
+- **Motorista Mirim, obra**: o carrinho muda pra outra mão antes da primeira barreira e só volta depois da última (antes voltava em cima da barreira); a linha e o semáforo da outra mão foram pra z 31. Os carros da outra mão não crescem mais do chão: têm sempre o tamanho certo, começam lá longe (na neblina, ~65 a 80 m da câmera, antes da curva seguinte) e ficam escondidos nas pontas do caminho; não saem enquanto o carrinho está no trecho de mão única (`SinaisCruzamento.CarrinhoNaMaoUnica`) e esperam se ele estiver na frente (`CarrinhoNaFrente`). O mesmo vale no nível 3. Pedestres também não crescem mais do chão.
+- **Ônibus escolar** do gramado da escola tirado.
+- **Hub, placas** (cena, com Undo): a placa de PARE solta no gramado ao lado da Oficina (`Area_Oficina/Ordem_3_No_Lugar/Placa_Pare` e a caída) desligada; placa nova de PARE na saída do estacionamento (`Area_CruzamentoCentral/Ordem_3_No_Lugar/Placa_Pare_Saida_Do_Estacionamento`, (-28,6; -13,4), virada pra quem sai, e a caída no `Caos_3`). Na estação da Central de Sinais, a placa de faixa de pedestre e o semáforo de pedestre do meio do gramado desligados; semáforos de pedestre novos nas duas pontas da faixa (`Semaforo_Pedestres_Na_Faixa_1/2`) e placa de faixa antes dela (`Placa_FaixaDePedestre_Antes_Da_Faixa`), com as caídas no `Caos_3`. **A orientação das peças da estação não foi vista em foto** (o toldo tapa).
+- **Testado** (piloto `PilotoDeCliques.Comecar("oficina_todos","motorista_todos","sinaleiro_todos")`, em Play no Menu_Inicial; abre cada cena direto como Visitante com tudo liberado e segue pelo "Próximo nível"): Oficina 5 níveis (14 veículos; dica aparece, a seta da direita sozinha anda 1,7 m, segurar o clique anda 1,2 m, a dica some ao andar pra frente; mangueira na prateleira do bombeiro; fotos das rodas do ônibus); Motorista 3 níveis, 0 erros, carrinho a no mínimo 2,1 m das coisas da obra e 3,6 m dos carros da outra mão, sem ônibus; Sinaleiro 5 níveis só seguindo a seta, 0 erros, 0 vezes dois verdes, recusa testada no nível 2. 0 erros no Console. **Não testado**: toque de verdade, mouse de verdade (o piloto simula), ver na tela se a seta e o balão da Oficina ficam bons em celular.
+
+## Correções depois de a usuária jogar tudo (2026-12-04; vale por cima das seções de campanha, menu e loja abaixo)
+
+Cópia do Hub antes: `Assets/Scenes/Backup/Hub_antes_das_correcoes_0412.unity`. Nada que ela posicionou foi movido: só se acrescentaram objetos e se ligaram/desligaram objetos.
+
+**REGRA DOS CONSERTOS (vale pra toda missão, inclusive as que forem criadas depois):**
+- Depois de cada missão aparece SÓ o que a criança fez naquela missão, no lugar do mapa onde isso existe de verdade: bicicletas e motos no bicicletário que a usuária pôs (praça da Catedral, x -30 a -45, z 66); carros e ônibus nas vias ou no estacionamento dela; ambulância, viatura e caminhões na pista (a pista ao sul do estacionamento, z -16,6), nunca na calçada; semáforo de pedestre só onde há faixa de pedestre; calçadas, estacionamento e pistas que as Obras ensinam ficam com bagunça e voltam quando a missão é feita.
+- Nada de festa (mesas, guarda-sol, banco, jarros) durante as etapas. A festa (`Festa_Da_Reconstrucao`, desligada na cena) só aparece depois do final, no gramado do outro lado do Eixão, onde ela pôs o círculo central (-47; 185) e os bancos.
+- A tela "Etapa concluída" lista exatamente o `reconstruido` das missões daquela etapa (o piloto confere).
+- As falas dos NPCs citam só o que a missão atual faz; nenhum NPC diz "última" se não for a última.
+
+**Como os consertos funcionam**: grupos `Campanha/Consertos/Conserto_<id>` (e `Conserto_<id>__N` quando a missão conserta mais de um lugar), criados por **Cidade Viva > Campanha > Pôr os consertos de todas as missões no Hub (cena aberta)** (`CampanhaConstrutor.ConsertosDasEtapas`; apaga e refaz só os `Conserto_*` e a festa; relatório em `Temp/consertos_etapas.txt`). Cada grupo pode ter `Antes`/`Depois` (peças novas) e o componente `ObjetosDoConserto` (`aparecem`/`somem`: objetos DELA que a missão liga ou desliga, sem mover; `distanciaDaCamera`; `fechaAPista` = a bagunça fecha as rotas do trânsito). Os semáforos dos cruzamentos (`Semaforos_Da_Cidade`, de pé e caídos) são soltos do `ChaosController` no jogo (`CampanhaNoHub.SoltarSemaforosDaCidade`) e seguem a missão de cada cruzamento. A câmera visita cada lugar consertado (os de longe também).
+
+| Missão | O que conserta | Onde aparece |
+|---|---|---|
+| d1_oficina | bicicleta e moto; um carro | bicicletário (praça da Catedral); estacionamento |
+| d1_pontes | a Ponte JK | no lago, ao fundo |
+| d1_motorista | semáforo de pé | estação da Central de Sinais |
+| d1_passeio | o carro da família | estacionamento |
+| d2_pontes2 | passarela | por cima do Eixão, ao norte do Eixo |
+| d2_planejar1 | buraco e asfalto quebrado somem | pista norte do Eixo, em frente à tenda |
+| d2_oficina2 | ônibus; ambulância e quadriciclo | pista do Eixo; pista ao sul do estacionamento |
+| d2_pontes3 | as 64 listras das faixas de pedestre (a calçada passa a atravessar o Eixão) | Eixão e pistas do leste |
+| d2_planejar2 | lama, buraco e papéis somem | calçada norte do Eixo, em frente à tenda |
+| d2_planejar3 | caminho de bicicleta pintado + placa; entulho some | canteiro do Eixo (oeste) |
+| d3_sinaleiro1 | semáforos de carros | cruzamento Eixo x Eixão |
+| d3_motorista2 | semáforos de carros | cruzamento Eixo x pistas do leste |
+| d3_oficina3 | viatura e caminhão de bombeiros | pista ao sul do estacionamento |
+| d3_sinaleiro2 | semáforos de carros | cruzamento Eixão x pista norte |
+| d3_pontes4 | pontezinha | lago da estação das Obras |
+| d3_sinaleiro3 | semáforos de pedestre (nas faixas) | cruzamento Eixo x Eixão |
+| d3_oficina4 | caminhão trator com reboque | pista ao sul do estacionamento |
+| d4_passeio2 | os dois ônibus | Rodoviária |
+| d4_pedalada1 | ciclistas | caminho de bicicleta do canteiro |
+| d4_passeio3 | cavaletes somem, trânsito liga; 8 carros | pista do Eixo; estacionamento |
+| d4_planejar4 | lama e entulho somem | corredores do estacionamento |
+| d4_pedalada2 | mais bicicletas | bicicletário |
+| d4_sinaleiro4 | semáforos de pedestre (nas faixas) | cruzamento Eixo x pistas do leste |
+| d4_passeio4 | 10 carros | meio do estacionamento |
+| d5_pontes5 | barricada some (fecha a pista até lá) | pista sul do Eixo |
+| d5_oficina5 | bicicleta elétrica e motoneta; micro-ônibus | bicicletário; pista ao sul do estacionamento |
+| d5_motorista3 | semáforos de carros | cruzamento pista norte x pistas do leste |
+| d5_planejar5 | lama some, pilaretes | calçada sul do Eixo, perto da Catedral |
+| d5_sinaleiro5 | semáforos de carros | cruzamento Eixão x pista sul |
+| d5_passeio5 | 10 carros | fila de baixo do estacionamento |
+| d5_pedalada3 | bicicletas azuis | bicicletário |
+
+**Outras mudanças**:
+- **Fim de etapa**: depois da tela "Etapa X concluída!", o objetivo vira "Volte até a sua mãe." com a trilha; a conversa só abre quando a criança chega a menos de 3 m dela (`CampanhaNoHub.Update`). Depois do final, a mãe tem "!" e, perto dela, avisa da festa (`falasDaFesta`, `ProgressoDaCampanha.festaAvisada`); o objetivo vira ir à festa e jogar o Corre, Correndo!, com trilha e "Ir", até ele ser jogado.
+- **Trilha**: as setas ficam na altura do piso (`AlturaDoPiso`: gramado da praça e calçadas são mais altos que 0,08 m, por isso sumiam no meio da tenda). **Seta na borda da tela** (triângulo amarelo pulsando) aponta pro NPC ou lugar do objetivo enquanto ele está fora da vista; some com ele na tela, em conversa, na tela da etapa ou no mapa.
+- **Voluntários na entrada do portal maior da estação**: Zé (-245,2; 173,3), Ana (-202,1; 173,3), Beto (-234,9; 192,7), Lúcia (-209,1; 192,7), virados pra praça.
+- **Por onde se anda** (`Scripts/Hub/LimitesDoEixo.cs`, objeto `Limites_Do_Eixo` criado no jogo): tenda, portal GLOTEC e calçada norte do Eixo; paredes invisíveis (camada Ignore Raycast) na beira das pistas; o Eixão e as pistas do leste só se atravessam pela faixa, e as faixas só abrem com a `d2_pontes3`; o gramado da festa abre depois do final. As `Evento_Glotec/Paredes` antigas só são desligadas no jogo. `Andavel(p)` é usado pela trilha e pelo "Ir".
+- **"Ir" e Mapa**: o destino passa por `MapaDoHub.PontoLivre` (célula livre da grade, depois uma espiral testando cápsula e `Andavel`): nunca em cima de poste nem fora do caminho.
+- **Menu inicial**: fundo = foto do Hub atual (`Assets/Art/UI/Menu/fundo_do_menu.png`, portal GLOTEC e tenda vistos do Eixo, Canvas `Fundo_Do_Menu`); o `Cenario` antigo fica desligado; "Ver abertura" saiu (desligado); no "Mais jogos" só a Travessia Segura (o Corre fica escondido até o fim da campanha e aparece na festa, `Area_CorreCorrendo`). Feito na cena e também no `MenuConstrutor`.
+- **Álbum**: abre já carregando o Hub por trás (`VoltarAoHub.PreCarregarHub`); "Voltar" e "Ver o final" só ativam a cena pronta (`AbrirHubPreCarregado`). Qualquer troca de cena nova dentro do Álbum tem de passar por aí.
+- **Loja**: os óculos viraram tipo `Rosto` (`Perfil.rostoVestido`): dá pra usar camiseta + boné/chapéu + óculos juntos. Camiseta + acessório já funcionava (conferido em Play); perfil antigo com óculos no lugar do acessório passa sozinho pro rosto.
+- **Níveis só de revisão um pouco mais curtos**: Sinaleiro 4 e 5: 16 -> 13 carros, 8 -> 6 pedestres, tempo 130/140 -> 110/120 s; Pontes 5: sem o cachorro da passagem subterrânea (`Problema_n5_rua_cachorro` com `nivel = 0`), 4 -> 3 obras, 180 -> 150 s; Planejar 5: sem o táxi da via urbana (`Problema_r5_cidade_taxi`, `nivel = 0`), 4 -> 3 obras, 200 -> 160 s. Construtores atualizados.
+- **Trilha no jogo**: a grade é assada no editor com tudo ligado (semáforos de pé e caídos, bagunça e conserto), o que fechava as faixas do Eixão. No jogo, `CampanhaNoHub.LimitesMudaram` (no começo e depois de cada conserto) reconfere pela física de agora (cápsula de 0,4 m) as células que a grade marcou como bloqueadas; os marcadores das áreas continuam fechados. Lixo da bagunça (`Cidade_Baguncada`) em cima das faixas do Eixão e na saída delas perde o colisor quando as faixas abrem.
+- **Seta na borda** fica dentro de uma moldura que não cobre a coluna da direita (Álbum, moedas, Loja), o objetivo no alto, o mapa e a dica.
+- **Testado** (2026-12-04, piloto `campanha_inteira` com perfil novo, do tutorial ao final; depois a parte nova `depois_do_final`): as 31 missões, 35 grupos de conserto certos depois de cada missão (0 errados), as 5 telas de etapa listando só o que a etapa fez, mãe esperando a criança chegar (a 20,7 m, sem falar de longe), seta na borda sempre que o NPC estava fora da vista, Voltar do Álbum em 0,62 s, barra até 100%, final, festa ligada, mãe avisando da festa só de perto, trilha até o Corre, Correndo! (179 pontos, atravessa o Eixão pela faixa) e o jogo abrindo; paredes: não atravessa a pista do Eixo (para em z 119,6), não atravessa o Eixão fora da faixa, atravessa pela faixa; andar contra poste não sobe (y 1,08 = altura normal); o "Ir" em cima de poste cai num ponto livre. 0 notas, 0 exceções. Fotos de perto do bicicletário, do estacionamento e da pista ao sul em `Temp/correcoes`. **Não testado**: toque de verdade, os níveis jogados de verdade (o piloto termina pelo `FinalizarNivel`, então a cidade continua bagunçada no fim do piloto), loja com óculos + boné na tela (só os dados), níveis encurtados jogados, build.
+- **Piloto** (`PilotoDeCliques.Comecar("campanha_inteira")`) agora confere também: os consertos de todas as missões depois de cada uma (`ConferirConsertos`), a lista de cada tela de etapa (`ConferirTelaDaEtapa`), mãe só de perto, seta na borda, tempo do Voltar do Álbum, festa + Corre, paredes do Eixo e o "Ir" perto de postes (`FestaEPrecos`).
+
+## Campanha completa: as 5 etapas (2026-12-03; vale por cima da seção "Campanha" logo abaixo)
+
+Pedido: fechar a campanha inteira, jogável do começo ao fim, sem mover nada do Hub. Na interface e nas falas é **"Etapa"** (no código e nos assets continua `dia`/`Dia_N`). É só um capítulo: sem relógio nem espera; a próxima etapa abre assim que a anterior termina.
+- **Dados**: `CampanhaConstrutor.Dados()` (seguro: só grava `Assets/Campanha/*.asset` e `CampanhaDados.asset`, não toca na cena) monta as 5 etapas e as **31 missões** da tabela aprovada. Os ajudantes se apresentam como **voluntários do Glotec** nas estações da tenda. Cada missão: objetivo, 2 ou 3 falas só com o motivo, agradecimento, `conserto` (descrição) e `reconstruido` (linha curta da tela de fim de etapa); `ligaOTransito` só na `d4_passeio3`. Falas novas em `Docs/Falas_Da_Campanha.md` (pendentes de revisão da coordenação).
+- **Consertos das etapas 2 a 5** (27 grupos `Campanha/Consertos/Conserto_d2_*..d5_*`, com `Antes`/`Depois`): ferramenta **Cidade Viva > Campanha > Pôr os consertos das etapas 2 a 5 no Hub (cena aberta)** (`CampanhaConstrutor.ConsertosDasEtapas`). Só cria ou refaz esses grupos; não mexe em nada da usuária; cada peça desce até o chão e só as peças novas ganham colisor; salva a cena. Ficam no Eixo Monumental: calçada norte na frente da tenda (buraco tapado, floreiras e banco, motos e bicicletas, semáforos de pé e acesos, placa de PARE, viatura e ambulância, lixeiras de reciclagem, ponto de ônibus, cavaletes que saem quando os carros voltam, ônibus da festa, família chegando), faixas de pedestre repintadas (em frente ao portal, x -221,5, e em frente à Catedral, x -88), calçada sul (semáforos, floreiras, pilaretes perto da Catedral, família com cachorro, laranjeiras), semáforo perto da Rodoviária (x 30) e a **parte oeste do canteiro** (x -325 a -278: ciclovia pintada com ciclistas, árvores novas, banco e flores, mesas e enfeites da festa). **O canteiro a leste de x -276 é o jardim dela, todo ocupado: não pôr nada lá.** Relatório em `Temp/consertos_etapas.txt`. Se ela mexer no Eixo, pode rodar de novo (refaz só esses grupos); depois rodar o "Atualizar depois de editar à mão".
+- **Volta de missão**: se o conserto fica a mais de 14 m (todos os do Eixo), a câmera vai até ele (pose 13 m ao lado e 6 m acima, primeiro do lado sul), mostra a troca Antes -> Depois e volta (`CampanhaNoHub.MostrarConserto`). A `d4_passeio3` liga o trânsito: antes dela, na campanha, os carros do Eixo não circulam (`TrafegoDaCidade.bloqueadoPelaCampanha`, `Campanha.TransitoParado`).
+- **Fim de etapa**: depois do agradecimento da última missão, a tela **"Etapa X concluída!"** (criada na hora, `MontarTelaDaEtapa`): título da etapa, "O que foi reconstruído" (o `reconstruido` de cada missão), "Palavras novas" (verbetes desbloqueados desde que a etapa abriu: `ProgressoDaCampanha.verbetesAntesDaEtapa`), "+30 moedas de bônus!" (`bonusDaEtapa`, `Loja.Ganhar`, uma vez só: `etapaComemorada`) e "Continuar" (ou Enter/Espaço). Em seguida a mãe fala de onde estiver: fecha a etapa e já abre a próxima (`falasDoFim` + `falasDaMae` da próxima). Na última, ela diz as `falasDoFimDaCampanha` e começa o **final 3D** (`Historia.ComecarFinal`, grava `viuFinal`, volta ao Hub). Se a criança sair antes, o Hub abre o final sozinho (`Historia.AoCarregar`: campanha terminada e `!viuFinal`).
+- **Barra "Etapa N de 5 • Cidade reconstruída: X%"** embaixo do objetivo (filho `Progresso_Da_Cidade` da barra do objetivo, criada na hora): X = missões feitas / 31. Depois do final mostra só "Cidade reconstruída: 100%".
+- **Liberdade**:
+  - O ajudante que já teve missão feita e não tem missão agora pergunta "Obrigado pela ajuda! Quer jogar de novo o que a gente já fez?" com **"Jogar de novo"** (abre a seleção de níveis do jogo dele, no modo da última missão feita: `Campanha.AbrirSelecao`) e **"Agora não"** (`Botao_Agora_Nao`, criado na hora; Esc também).
+  - Entrar numa estação liberada abre a seleção normal.
+  - **Nível de missão que ainda não está disponível não abre**: na seleção fica com cadeado, mas dá pra tocar, e a dica embaixo mostra "<Nome>: "Isso a gente vai fazer na próxima etapa!""; o botão "Próximo nível" da tela de fim também some. Gancho: `MinigameBase.MotivoDoBloqueio` (preenchido pela `Campanha`), `MinigameBase.Bloqueio(nivel)`, usado por `JogarNivel`, `TemProximoNivel` e `TelaSelecaoDeNivel`.
+  - Nível de missão jogado pela seleção ou pelo "Próximo nível" conta como missão feita: na volta ao Hub vem o agradecimento e o conserto dela (`Campanha.PorAgradecer`), sem moedas extras.
+  - **Depois do final, tudo livre**: qualquer estação e qualquer nível; o objetivo vira "Consiga 3 estrelas em tudo! (N de 93 estrelas)" (`EstrelasGanhas`; com tudo: "Você conseguiu 3 estrelas em tudo! Parabéns!").
+- **Perfil antigo**: `ProgressoDaCampanha.versao` (< 2 = de antes das etapas). Na primeira vez, `Campanha.Preparar` conta como feitas as missões cujo nível já tem estrela, marca as etapas anteriores como comemoradas (sem telas nem agradecimentos repetidos) e guarda os verbetes atuais. Ele entra na etapa certa.
+- **Modo do professor**: botão discreto **"Professor"** no canto de baixo à direita da tela inicial do menu (`ModoDoProfessor`, criado na hora pelo `MenuInicial.Start`; a cena do menu não mudou). Teclado numérico na tela (e teclado de verdade). **Código: 7315** (`ModoDoProfessor.Codigo`). Cria (na primeira vez) ou abre o perfil "Professor" (`Perfil.professor`): todas as missões feitas, `viuAbertura` e `viuFinal`, tutoriais feitos, todos os verbetes, `GameProgress.NivelDesbloqueado` sempre verdadeiro. Entra direto no Hub, sem abertura nem tutorial. O perfil não aparece na lista "Entrar" das crianças.
+- **Interface criada na hora**: `Scripts/Core/UiNaHora.cs` (caixa, texto, botão e fundo com as fontes e o sprite do jogo).
+- **Código mexido**: `Campanha`, `CampanhaNoHub`, `CampanhaDados`, `MissaoDaCampanha`, `DadosDaCampanha`, `MinigameBase`, `TelaSelecaoDeNivel`, `GameProgress`, `Perfil`, `Loja.Ganhar`, `Historia.ComecarFinal`, `TrafegoDaCidade`, `MenuInicial`, `ModoDoProfessor` (novo), `UiNaHora` (novo), `CampanhaConstrutor`, `PilotoDeCliques`.
+- **Testado** (piloto `PilotoDeCliques.Comecar("campanha_inteira","professor")`, em Play no Menu_Inicial; log em `Temp/piloto_final/log.txt`, fotos em `Temp/fotos_finais`):
+  - Perfil novo "Piloto", sem a abertura (tem parte própria), com o tutorial dos controles terminado pelo código (tem piloto próprio). Depois: a mãe, as **31 missões** pelo NPC ("Ir", conversa, trilha até a estação, o nível certo abrindo direto), as 5 telas de etapa, a mãe chamando pra próxima, o final começando sozinho e "Voltar ao Hub".
+  - Resultado: **0 notas, 0 erros no Console**, objetivo na tela em todos os momentos livres, barra de 0% a 100%.
+  - Rejogar no meio (Etapa 2): o guarda oferece "Jogar de novo", "Agora não" fecha e "Jogar de novo" abre a seleção do Motorista Mirim. Lá, o nível 2 (etapa 3) fica com cadeado e explica sem abrir; o nível 1 jogado de novo não mostra "Próximo nível". Entrar na estação também abre a seleção.
+  - Depois do final: 0 níveis da campanha fechados, todos os níveis das Obras abertos, objetivo de estrelas e o Zé oferecendo jogar de novo.
+  - Professor: não aparece na lista "Entrar"; o código errado mostra o recado; o 7315 entra no Hub sem filme nem tutorial, com 31/31 e tudo aberto.
+  - Os perfis Piloto e Professor de teste foram apagados.
+- **Não testado**:
+  - os níveis jogados de verdade (o piloto termina cada um pelo `FinalizarNivel`), por isso a lista de "Palavras novas" só foi vista vazia;
+  - toque de verdade nos botões novos;
+  - um perfil antigo de verdade passando pela migração (`versao`);
+  - o trânsito ligando de fato depois da `d4_passeio3`, visto com os olhos;
+  - a abertura junto com a campanha nesta rodada;
+  - o build WebGL.
+
+## Campanha "Os 5 dias da reconstrução" (2026-11-22, branch `campanha`; base da campanha; as etapas 2 a 5 estão na seção acima)
 
 Camada POR CIMA das mecânicas (nenhuma mecânica mudou): cada dia abre com a mãe no Hub e tem missões; cada missão é um NPC com "!" que conversa (balões com Ouvir), mostra o objetivo fixo no alto e uma trilha de setas no chão até a área, e abre UM nível de uma mecânica direto (sem a tela de seleção). Na volta: o NPC agradece, aquele lugar do Hub se conserta com uma animação curta e aparece "+N moedas!". Missões feitas podem ser jogadas de novo livremente (a área abre a seleção de níveis normal). O `ChaosController` continua valendo por cima.
 
 - **Antes da campanha**: o `main` guarda a versão anterior. Build de Windows pra apresentação em `Builds/Apresentacao_23-11` (2026-11-22; sem Development; 0 erros). **Nesse build foi achado e corrigido um erro grave que também está no `main`**: o SSAO só desligado (2026-11-19) fazia o URP falhar a cada quadro no build ("Couldn't find the required resources for the ScreenSpaceAmbientOcclusion"); agora o `AmbienteConstrutor.ConfigurarURP` TIRA o SSAO do `URP_Renderer` (arquivos: `AmbienteConstrutor.cs`, `Assets/Settings/URP_Renderer.asset`). Os builds de entrega antigos (`WebGL_final`, `Windows_final`) têm esse erro.
-- **Tabela dos dias (aprovada)**: Dia 1 depois da enchente (tutorial + Oficina 1, Pontes 1, Motorista 1, Passeio 1); Dia 2 os caminhos (Pontes 2, Planejar 1, Oficina 2, Pontes 3, Planejar 2, Planejar 3); Dia 3 os sinais (Sinaleiro 1, Motorista 2, Oficina 3, Sinaleiro 2, Pontes 4, Sinaleiro 3, Oficina 4); Dia 4 as pessoas voltam às ruas (Passeio 2, Pedalada 1, Passeio 3, Planejar 4, Pedalada 2, Sinaleiro 4, Passeio 4); Dia 5 a festa (Pontes 5, Oficina 5, Motorista 3, Planejar 5, Sinaleiro 5, Passeio 5, Pedalada 3, depois o final 3D). Decisões aprovadas: missões do dia livres (só uma do mesmo modo espera a anterior); fim do dia com a mãe; perfil antigo entra no dia certo; Travessia e Corre ficam fora (extras livres); área bloqueada é explicada pelo NPC dela. **Só o Dia 1 está implementado**; os dias 2 a 5 estão só na tabela (`CampanhaConstrutor.Tabela` e `Docs/Falas_Da_Campanha.md`).
+- **Tabela dos dias (aprovada)**: Dia 1 depois da enchente (tutorial + Oficina 1, Pontes 1, Motorista 1, Passeio 1); Dia 2 os caminhos (Pontes 2, Planejar 1, Oficina 2, Pontes 3, Planejar 2, Planejar 3); Dia 3 os sinais (Sinaleiro 1, Motorista 2, Oficina 3, Sinaleiro 2, Pontes 4, Sinaleiro 3, Oficina 4); Dia 4 as pessoas voltam às ruas (Passeio 2, Pedalada 1, Passeio 3, Planejar 4, Pedalada 2, Sinaleiro 4, Passeio 4); Dia 5 a festa (Pontes 5, Oficina 5, Motorista 3, Planejar 5, Sinaleiro 5, Passeio 5, Pedalada 3, depois o final 3D). Decisões aprovadas: missões do dia livres (só uma do mesmo modo espera a anterior); fim do dia com a mãe; perfil antigo entra no dia certo; Travessia e Corre ficam fora (extras livres); área bloqueada é explicada pelo NPC dela. Desde 2026-12-03 as 5 etapas estão implementadas (ver "Campanha completa", acima).
 - **Dados** (`Scripts/Campanha`): `MissaoDaCampanha` (id, NPC, objetivo, falas, agradecimento, cena, modo, `nomeDaArea`, nível, `areaDoHub`, o que se conserta), `DiaDaCampanha` (falas da mãe pra abrir e fechar o dia, missões), `CampanhaDados` (`Assets/Resources/CampanhaDados.asset`: dias, nomes dos NPCs, falas do tutorial e frases gerais); assets em `Assets/Campanha`. Tudo gerado pelo `CampanhaConstrutor.Dados()` (sobrescreve: depois da revisão da coordenação, mudar as falas no construtor).
 - **Regras** (`Campanha`, estática): missão feita = está no perfil OU o nível dela já foi concluído; dia atual = primeiro dia com missão por fazer; `Disponivel`, `Sugerida` (ordem da tabela), `AreaLiberada` (antes de falar com a mãe nenhuma área de verbete abre; depois, só as que têm missão disponível ou feita; quando os dias que existem acabam, tudo livre), `Jogar` (define `ObrasManager/SinaisManager.DefinirModo`, `MinigameBase.PreEscolherNivel` e carrega a cena). Ganchos mínimos fora da campanha: `MinigameBase.PreEscolherNivel`, `DefinirModo` nos dois managers de dois modos e a `AreaTrigger` perguntando ao `CampanhaNoHub.AoEntrarNaArea`.
 - **Perfil**: `Perfil.campanha` (`ProgressoDaCampanha`: iniciada, tutorialFeito, passoDoTutorial 0 andar até a mãe, 1 falar, 2 seguir a trilha, 3 primeira missão, 4 abrir o Álbum; diaAberto, diaFechado, missaoAtiva, missoesFeitas). Perfil antigo sem o campo carrega sem erro; `Campanha.Preparar` pula o tutorial de quem já tem nível concluído e abre o dia certo.
@@ -92,6 +289,152 @@ Camada POR CIMA das mecânicas (nenhuma mecânica mudou): cada dia abre com a m�
 - **Cópia de segurança** da cena antes da edição manual: `Assets/Scenes/Backup/Hub_antes_da_edicao_manual.unity`.
 - **Depois de cada sessão de edição** ela roda **Cidade Viva > Hub > Atualizar depois de editar à mão** (`HubAtualizar.cs`, `HubConstrutor.AtualizarDepoisDeEditar`), que NÃO move nem apaga nada: põe colisor só em objeto novo que ainda não tem (`ColisoresDoCenario.Criar`), faz a frente de cada NPC virar o `olharPadrao` dele, refaz a grade da trilha de setas (`CampanhaConstrutor.AssarGrade(zona)`, com o retângulo alargado até cobrir áreas, NPCs e jogador com 8 m de folga), redesenha as duas imagens do mapa com uma foto de cima da cena (`mapa_do_hub.png`, `mapa_da_superquadra.png`) e põe as bolinhas das áreas onde elas estão; salva a cena. Os nomes escritos no mapa (`Rotulo`) não mudam de lugar. Testado em 2026-12-01: posições de áreas e NPCs iguais antes e depois, grade 130 x 126, trilha até a Rua Viva ok.
 - **Não apagar nem renomear** (o código procura por eles): as `Area_*` (Oficina, ObrasDaCidade, CruzamentoCentral, RuaViva) e os filhos `Visual`, `Caos_*`, `Ordem_*`, `Luz`, `Letreiro`; `Player` (e o `Visual` dele); `PontoDeRetorno`; `Campanha` com `Consertos/Conserto_<id>/Antes|Depois` e os NPCs; `UI_Hub` e os botões/painéis dentro dele; a `Main Camera`; `Ambiente_Padrao`. Mover pode.
+
+## Cidade bagunçada x cidade arrumada (2026-12-03; `EstadoDaCidade` + `CidadeBaguncada.cs`)
+
+Pedido da usuária: o cenário que as duas montaram é a cidade **ARRUMADA** (é o que fica salvo na cena e o que se vê no editor); criar a **BAGUNÇADA** (bem bagunçada: só árvores mortas, enchente, lama, lixo pra todo lado, mais escuro, grama seca e feia). Cópia antes em `Assets/Scenes/Backup/Hub_arrumado_antes_da_bagunca.unity`.
+- **Como funciona no jogo** (`Scripts/Hub/EstadoDaCidade.cs`, no objeto `Estado_Da_Cidade`): mesmo progresso do `ChaosController` (os 38 verbetes do perfil, faixas 0 a 4). A bagunça fica em `Cidade_Baguncada/Faixa_1..4` (a da faixa i fica ligada enquanto Faixa <= i-1, então a Faixa_1 é a primeira a sumir); as plantas saudáveis (raízes `Arvore_*`, `Flores*`, `Planta_*`, `Arbusto_Frutinhas*`, `Grama_Alta*` e `Cidade/Arborizacao`, 2.655 objetos) estão em 4 grupos que voltam um por faixa, e cada árvore seca é trocada pela saudável do mesmo grupo (mesmo lugar). Grama: seca (faixas 0-1, `Materials/Hub/Grama_Seca_Hub`, textura `Grama_Seca_Cor.jpg` gerada da grama verde, palha e manchas de terra), meio seca (2), verde (3-4); a terra verde das 96 floreiras do Eixo seca junto. Luz: sol, céu (cópia do material, o do projeto não muda), luz ambiente e neblina vão do nublado e escuro (faixa 0) ao normal (4); lagos com cor barrenta (por `MaterialPropertyBlock`). `EstadoDaCidade.faixaSimulada` (estático) finge uma faixa pra teste.
+- **A bagunça** (`Assets/Editor/ArteCidadeViva/CidadeBaguncada.cs`, menu **Cidade Viva > Hub > Cidade bagunçada > Montar (refaz a bagunça)**; mesmo sorteio sempre): 141 árvores secas no lugar de ~35% das árvores (e 40 galhos caídos, 58 arbustos secos); 790 coisas espalhadas: na reta do Eixo (lama, poças, papéis, lixo miúdo, sacos, buracos e asfalto quebrado nas pistas, cones e cavaletes caídos, entulho, móveis arrastados, carros tombados e capotados), dentro da tenda só coisa deitada no chão (lama, poças, papéis: não atrapalha a trilha de setas) e, mais espalhado, no resto da cidade. Poças: disco achatado de contorno irregular (`Art/Malhas/Poca_De_Enchente.asset`, material `Materials/Hub/Agua_Da_Poca`). Lixo miúdo só de prefab com até 700 triângulos. Nada a menos de 3,5 m de marcador de área ou NPC, nada dentro de água nem colado em prédio.
+- **Ver as duas no editor**: **Cidade Viva > Hub > Cidade bagunçada > Ver bagunçada / Ver no meio do caminho / Ver arrumada (deixe assim antes de salvar)**. A prévia troca objetos, grama, floreiras, sol e lagos (o céu e a neblina só mudam no jogo). Se salvar na bagunçada não estraga nada (o jogo aplica o estado certo ao abrir), mas o editor fica mostrando a bagunçada.
+- **Colisão** (2026-12-03, a usuária atravessava coisas): o `ColisoresDoCenario` pulava tudo que estava dentro de grupo com nome de chão (`Faixa_1..4` da bagunça, `Caos_2_Lama_E_Secas` das áreas) e a placa `Placa_FaixaDePedestre`. Agora o nome dos grupos `Caos*`, `Ordem*`, `Faixa_*`, `Bagunca*` não conta e placa sempre ganha colisão. Conferido: na área andável (tenda, portal, Eixo), arrumada e bagunçada, só ficam sem colisão as tendas e o toldo (de propósito, senão fechariam a entrada), tapetes deitados e três coisas a menos de 2,8 m dos marcadores (regra antiga, pra criança pisar livre na entrada da estação). Piloto (`menu`, `abertura`, `campanha`, `mapa`) com a cidade bagunçada: 0 notas, 0 exceções.
+- **Se a usuária acrescentar plantas ou árvores novas**, rodar o Montar de novo (pra elas entrarem nos grupos que somem na bagunçada) e depois o "Atualizar depois de editar à mão".
+
+## Abertura e final dentro do Hub + trânsito da cidade (2026-12-03; vale por cima de "Versão final: abertura e final 3D")
+
+Pedido: refazer a abertura (~45 s, 8 planos) e o final (~20 s) na própria cena do Hub, com Timeline e Cinemachine. Depois a usuária pediu também **carros andando pela cidade, nas regras do trânsito, fluidos e naturais**. Cópia da cena antes: `Assets/Scenes/Backup/Hub_antes_da_cinematica.unity`.
+- **Construtor**: `CinematicaConstrutor.cs`, menu **Cidade Viva > História > Montar a abertura e o final no Hub (cena aberta)** e **Cidade Viva > Hub > Montar o trânsito (cena aberta)**. Ele só cria ou refaz dois objetos na raiz do Hub, `Cinematica` (desligado) e `Trafego_Da_Cidade`; não move nem apaga nada da usuária. Acha as peças dela pelo nome: `Toldo_Grande`, `Tenda_De_Feira*`, `Cidade/Superquadra/Portal_*`, os semáforos `Semaforo_<cruzamento>_*` de `Area_CruzamentoCentral/Ordem_3_No_Lugar/Semaforos_Da_Cidade`, `Placa_Catedral`, `Placa_Torre_de_TV`, `Player`, `UI_Hub`. Se ela renomear essas peças, rodar o menu de novo. Pacotes: Timeline 6.6.0 e Cinemachine 6.6.0 (API 3, `Unity.Cinemachine`). Timelines em `Assets/Cinematica/{Abertura,Final}.playable`.
+- **Como roda**:
+  - `Historia.Abrir(Pedido...)` carrega o Hub, e `Historia.AoCarregar` chama `CinematicaDoHub.Comecar(final)`.
+  - Durante o filme ficam desligados `UI_Hub`, `PlayerMovement`, `CameraFollow` e `CampanhaNoHub`. A `Main Camera` ganha um `CinemachineBrain`, removido no fim.
+  - Cada plano é uma `CinemachineCamera` com `CinemachineSplineDolly` num caminho em curva. O avanço é suavizado (acelera e freia), a mistura entre planos é de 1,2 s e há um tremor leve de câmera na mão (mais forte nos trovões).
+  - O último plano termina exatamente na pose da câmera do jogo (medido: 0,05 m), então a passagem pro jogo é direta.
+  - Durante o filme a cidade é posta arrumada (`EstadoDaCidade.Aplicar(4)` + `ChaosController.Simular(1)`) e vira bagunçada quando a água baixa. No fim volta o estado real do perfil.
+  - As cenas `Abertura`/`Final` e o `CenaDaHistoria` continuam no projeto, mas **saíram do Build Settings**.
+- **Gatilhos e botões** (iguais aos de antes): primeira vez do perfil, "Ver abertura" no menu, 38 verbetes e "Ver o final" no Álbum. Pular e Esc funcionam. "Ouvir" lê a legenda só ao apertar. A tela final "Você reconstruiu a cidade!" tem a grade dos 38 verbetes; o nome do verbete ganhou fonte 28 com duas linhas.
+- **Abertura** (46,5 s), plano a plano:
+  1. A câmera faz uma curva alta por trás do Congresso e desce sobre o Eixo, com carros e ônibus andando.
+  2. Baixa ao lado do Eixo, dos ministérios até a Rodoviária; um ônibus sai de baixo da plataforma (rota `Rodoviaria_Saida`).
+  3. Tempestade:
+     - o céu, o sol e a neblina escurecem e cai chuva inclinada, com poucas partículas;
+     - as árvores perto da Rodoviária e da Catedral balançam;
+     - há relâmpagos com o som `impactPunch_medium` e a câmera treme;
+     - os pedestres correm pra baixo da Rodoviária.
+  4. Enchente:
+     - a água nasce no espelho d'água da Catedral e sobe pelo Eixo: um disco com ondas por vértice (`AguaDaEnchente`), de raio 20 a 125 m e altura até 1,3 m;
+     - os semáforos do cruzamento Eixo x Eixão e as placas da Catedral viram cópias com física (`Flutuante`: empuxo, correnteza e giro) que tombam e boiam; cones e lixeiras extras boiam também;
+     - os carros somem durante a mistura dos planos.
+  5. A água baixa, o sol volta e aparece a bagunça da `CidadeBaguncada`; a câmera recua pelo Eixo.
+  6. A família, de frente pro Eixo, na **praça da Catedral** (-76; 64): a câmera gira na frente dela e a mãe aponta (`ApontarOBraco`). **Mudança em relação ao pedido**: o canteiro do Eixo é todo ocupado por árvores e canteiros dela, e a família ficava escondida.
+  7. A tenda se monta: o toldo desce com um pequeno amassado, as tendas das estações crescem, os portais pulam um a um com som e 6 voluntários entram pelo portal GLOTEC. A câmera sobe como uma grua, com o Museu ao lado.
+  8. A câmera desce, entra por baixo do toldo e chega à câmera do jogo.
+- **Final** (20 s):
+  1. Eixo arrumado, com o trânsito andando.
+  2. Volta em torno da Catedral.
+  3. Festa na frente do portal GLOTEC: a família e os 6 voluntários fazem "Victory" e "Jump", com confete e o som `confirmation_003`.
+  4. Depois, a tela final.
+- **Legendas (não vêm do glossário; revisar com a coordenação; também em `Temp/historia_textos.txt`)**:
+  - Abertura:
+    - "Era um dia comum em Brasília."
+    - "De repente, veio uma tempestade muito forte!"
+    - "A água subiu e levou as placas e os semáforos."
+    - "Quando a água baixou, a cidade estava toda bagunçada."
+    - "A família olhou a cidade e decidiu ajudar."
+    - "O Glotec montou a Tenda da Reconstrução e chamou todo mundo pra ajudar!"
+  - Final:
+    - "Placa por placa, semáforo por semáforo, a cidade voltou a funcionar."
+    - "A família e os voluntários se reuniram pra comemorar."
+    - "Você reconstruiu a cidade!"
+    - "{0} de {1} verbetes do Glotrânsito"
+    - botão "Voltar ao Hub".
+- **Trânsito** (`Scripts/Hub/Transito/TrafegoDaCidade.cs`, objeto `Trafego_Da_Cidade`):
+  - **Rotas** (mão direita brasileira, faixa da direita, curvas arredondadas, um ponto a cada 0,5 m):
+    - Eixo pro leste pela faixa da direita: desvia pela faixa da esquerda do carro parado da cena (o SUV de `Cidade`, em x 62, que fica na faixa dela), só quando a faixa da esquerda está livre (`RotaDoTrafego.cede`, `pontoDeCeder`, `zonaDeCeder`; às vezes forma uma fila curta, de até 4 carros, que se desfaz), e vira à direita nas pistas do leste;
+    - Eixo pro leste pela faixa da esquerda, que vira à esquerda e sobe as pistas do leste;
+    - pistas do leste descendo: a faixa da direita vira à direita e entra no Eixo pela pista norte (oeste); a da esquerda segue reto;
+    - Eixão nos dois sentidos; pistas do leste subindo;
+    - a saída de ônibus da Rodoviária, que só roda quando a abertura pede.
+  - Carro que entra numa rota com semáforo logo à frente entra mais devagar (dá pra parar no vermelho). O carro de trás também "vê" quem está trocando de faixa na frente dele (até 2,3 m de lado; as faixas ficam a 4 m).
+  - **Semáforos**: 5 cruzamentos com duas fases (leste-oeste e norte-sul), verde, amarelo e um tempo com tudo vermelho. As luzes dos semáforos dela acendem de verdade, e o de pedestre fica verde no fim do verde dos carros leste-oeste.
+  - **Como os carros andam**:
+    - aceleração e freada suaves pelo modelo IDM, guardando distância do carro da frente;
+    - reduzem antes das curvas;
+    - param na linha no vermelho; no amarelo, só passam se não der pra parar com conforto;
+    - param pra pedestre e pra criança;
+    - nascem só fora da vista.
+  - Cada carro tem um colisor cinemático na camada Ignore Raycast, então a criança não atravessa.
+  - **No jogo** o trânsito só liga quando a Central de Sinais chega à faixa 3 (semáforos de pé). Rota que passa a menos de 2,2 m de bagunça ligada fica fechada.
+  - Até 46 carros, entre 11 modelos e 2 ônibus.
+- **Testado** (piloto `PilotoDeCliques.Comecar("menu","abertura","transito","final")`, partes novas `transito` e `final`):
+  - perfil novo, a abertura inteira (45,6 s) e a volta ao jogo: câmera a 0,05 m da pose, CameraFollow, movimento e `UI_Hub` de volta, brain removido;
+  - trânsito por 20 s: 46 carros, 0 furos de sinal, 0 carros encostando, menor distância na mesma faixa 2,3 m (parados na fila);
+  - "Ver o final" inteiro, a tela final e "Voltar ao Hub";
+  - Ouvir clicado nos dois filmes; 0 notas e 0 exceções.
+  - **FPS no Editor** (1920 x 1080): enchente 96; final com trânsito 90 (1,4 mi triângulos, 4.850 draw calls); Hub com trânsito 154.
+  - Fotos: 2 por plano (começo, depois da mistura, e meio), em `Temp/fotos_finais/*_Hub_abertura_*` e `*_Hub_final_*`; prévias de todos os planos em `Temp/cine_prev`.
+- **Não testado**:
+  - ouvir a voz;
+  - toque de verdade em Pular e Ouvir;
+  - a abertura disparando sozinha pelo "Ver abertura" do menu (o piloto só testou a do perfil novo);
+  - o final disparando sozinho com 38 verbetes;
+  - o trânsito ligando no jogo depois da Central de Sinais;
+  - WebGL e build (a física da enchente e as partículas são leves, mas ninguém mediu no navegador).
+- **Pendências**:
+  - a `Placa_Torre_de_TV` não tem desenho próprio e não boia (o objeto `Torre_De_TV` da cena está vazio: não existe torre);
+  - o piloto precisa do Unity na frente o tempo todo: sem foco, o jogo para e o piloto, que roda no editor, se perde.
+
+## Tutorial dos controles (2026-12-03; antes da mãe)
+Pedido da usuária: logo depois da abertura, um tutorial que ensina a andar, a mexer a câmera e os botões, com "Muito bem!" quando a criança faz; depois segue o tutorial de sempre com a mãe. Aparece **uma vez por perfil**. **"Pular tutorial" durante os controles pula só os controles** (`CampanhaNoHub.PularTutorial` chama `TutorialDosControles.Terminar`; grava `controlesFeitos` e o objetivo vira ir até a mãe); depois, na parte da mãe, ele pula o resto como antes. (2026-12-03, 2ª versão: na 1ª, a usuária ficou presa no passo de andar porque as setas ← → giravam a câmera e o passo pedia A e D; e o "Pular" pulava a mãe.)
+- **Código**: `Scripts/Campanha/TutorialDosControles.cs`. **A interface é criada na hora** (dentro da `Area_16x9` do `UI_Hub`, com as fontes e o sprite da barra do objetivo): a cena do Hub não foi mexida. O `CampanhaNoHub.Comecar` chama `TutorialDosControles.Comecar` quando `Precisa(P)` (tutorial não feito, `ProgressoDaCampanha.controlesFeitos` falso, `passoDoTutorial` 0, não voltando de missão). Enquanto roda (`Rodando`): sem objetivo, sem "!", sem trilha, sem "Ir" e ninguém conversa. No fim grava `controlesFeitos` (perfil antigo sem o campo: falso; quem já passou da mãe não vê, porque o passo não é 0).
+- **Passos** (cartão no alto com o desenho à direita, barra de progresso e "Ouvir"; os textos são constantes da classe e saem no `Docs/Falas_Da_Campanha.md`, pendentes de revisão):
+  1. **Andar com as setas**: setas desenhadas ↑ / ← ↓ → (W A S D também contam, sem aparecer), cada uma fica amarela quando apertada e verde depois de 0,35 s; passa com as 4 e 2 m andados -> "Muito bem! Agora é só explorar a cidade!".
+  2. **Olhar em volta**: desenho do mouse com o botão esquerdo aceso indo e voltando; o texto cita arrastar e as teclas Q e E; passa com 120° girados -> "Parabéns! Agora dá pra olhar a cidade toda!". No celular o texto fala do dedo.
+  3. **Rodinha** (não aparece em celular): passa com 2 m de zoom -> "Isso aí! Agora dá pra ver de perto e de longe!". As frases de parabéns usam a fonte, o tamanho e a cor do texto das instruções (a usuária não gostou do verde com fonte de título).
+  4. **Botões**, cartão no meio, moldura amarela piscando e seta grande apontando, botão "Entendi!" (ou Enter/Espaço): objetivo no alto (mostrado com o texto da mãe), Mapa, Álbum, moedas + Loja, conversar (sem moldura), "Pular tutorial".
+  5. "Pronto! Agora vá falar com a sua mãe..." com "Vamos!" -> objetivo "Ande até a sua mãe (use as setas)." (nos dados e no `CampanhaConstrutor`).
+- **Continua de onde parou**: `ProgressoDaCampanha.etapaDosControles` (0 andar, 1 olhar, 2 rodinha, 3 a 8 os botões, 9 o fim) é gravado a cada etapa vencida. Se a criança sai do Hub no meio (ex.: toca no Álbum quando o tutorial mostra o Álbum, e o Álbum é outra cena), ao voltar o tutorial recomeça nessa etapa, não do começo.
+- **Testado** (piloto `PilotoDaCamera.ComecarTutorial(false)` e `(true)`, Play no Hub direto = visitante novo; fotos em `Temp/tutorial_controles`): começa sozinho, só ir pra frente não passa, as 4 setas passam, arrasto curto não passa e setas completam, zoom, os 6 botões com moldura e "Entendi!" (um pelo Enter), mensagem final, segue pra mãe com o objetivo certo, cartão some; "Pular tutorial" no 1º passo pula só os controles, o objetivo vira ir até a mãe e, recarregando o Hub, os controles não voltam. `PilotoDeCliques.Comecar("menu","abertura","campanha")`: o tutorial aparece logo depois da abertura (a parte `campanha` termina ele com `Terminar()` e segue), Dia 1 inteiro, 0 notas, 0 exceções. **Não testado**: toque de verdade, ouvir a voz, navegador.
+- **Cuidado ao rodar piloto**: se o navegador (Opera) estiver na frente, o Play não anda. O `frente_unity.ps1` antigo às vezes não basta; o `scratchpad/frente_unity2.ps1` (AttachThreadInput) funciona.
+
+## Câmera do Hub sem prender o mouse (2026-12-03; vale por cima do que as seções antigas dizem do `CameraFollow`)
+Motivo: no navegador o pointer lock não soltava e a criança não conseguia clicar em Seguir, Álbum, Loja. **Nenhum script do projeto prende ou esconde o cursor** (conferido: só o `CameraFollow` fazia isso; `SoltarOMouse` ficou e só garante cursor livre).
+- **Girar** (`CameraFollow`): segurar o botão esquerdo ou o direito num ponto vazio do cenário e arrastar (`grausPorTela` 200 por altura de tela; arrastar pra cima/baixo também inclina um pouco). Só vira arrasto depois de `limiarDoArrasto` 8 px; antes disso é clique. Começou em cima da interface: não gira. Dedo no cenário = mesmo caminho (toque chega como mouse; dois dedos não giram). Teclado: só Q/E (`giroPorTecla` 100°/s); E não gira quando o botão "Conversar" está na tela ou numa conversa (E é Conversar/Seguir). **As setas andam** (↑ ↓ frente e trás, ← → pros lados, como W A S D; pedido da usuária, 2ª versão de 2026-12-03: na 1ª as setas ← → giravam a câmera).
+- **Clique no NPC** (`CampanhaNoHub.TocouNo`): conta no SOLTAR, se não virou arrasto (`CameraFollow.ClicouNoCenario`, vale no quadro do clique e no seguinte). Arrastar começando no NPC só gira.
+- **Volta pra trás do personagem**: andando sem mexer na câmera há `esperaParaVoltar` 1,5 s, o giro vai suave (`suavidadeDaVolta` 0,6 s) pro rumo de quem anda, e a inclinação volta à de começo. Só quando o rumo está a até 60° do olhar (pra frente ou diagonal): de lado puro ou pra trás não, senão giraria sem parar (o "pra frente" depende da câmera).
+- **Zoom**: rodinha (fora da interface), `Aproximar(cliques)`, entre `distanciaMinimaDoZoom` 4 m e `distanciaMaximaDoZoom` 16 m (começa em 10,8). O desvio de prédios e o "descer embaixo da Rodoviária" não mudaram (usam a distância do zoom).
+- **Dica no pé da tela** (`DicaDoOlhar`): "Arraste no cenário para olhar em volta • Q e E giram • rodinha aproxima" (no celular: "Arraste o dedo no cenário para olhar em volta"); some depois de 2,5 s girando.
+- **Página web** (`Assets/WebGLTemplates/CidadeViva/index.html`): o menu do botão direito do navegador fica desligado no jogo.
+- **Testado** por piloto (`Assets/Editor/Teste/PilotoDaCamera.cs`, `PilotoDaCamera.Comecar()` em Play no Hub, log em `Temp/piloto_camera_log.txt`): 28 conferências, 0 falhas (clique não prende nem gira; 5 px não gira; arrasto de 300 px gira 53°; arrasto começando no botão do Álbum não gira; Q e E giram; as setas ← → andam e não giram; zoom para em 4 e 16 m; voltar pra trás depois de ~1,5 s; parado fica quieto; arrastar a partir da mãe não abre conversa e tocar nela abre). **Não testado**: botão direito e rodinha de verdade (o piloto chama `Aproximar`), E perto de NPC, toque de verdade, navegador (o build `WebGL_itch` é de antes: refazer pelo menu de build).
+
+## Versão de teste no itch.io (build WebGL de 2026-12-03)
+- **Ferramenta**: `Assets/Editor/Build/BuildDeTesteItch.cs`, menu **Cidade Viva > Build > Versão de teste WebGL (itch.io)**. Guarda as configurações em `Temp/build_itch_antes.json` (e os `.meta` dos 64 sons em `Temp/build_itch_metas`), aplica as do build leve, gera `Builds/WebGL_itch` e `Builds/CidadeViva_itch.zip` (index.html na raiz) e volta tudo (Player Settings, alvo Windows, `.meta` dos sons, apaga a pasta `Data/Plugins` do Burst). Se algo falhar no meio: **Cidade Viva > Build > Voltar as configurações de antes do build de teste**. Build leve: sem Development, Gzip com Decompression Fallback, Strip Engine Code, Managed Stripping **High**, exceções "Explicitly Thrown Exceptions Only", Data Caching, texturas em no máximo 1024 só no build (`EditorUserBuildSettings.overrideMaxTextureSize`, nenhum asset muda), sons em Vorbis 0,5 (só no build) e a música em streaming.
+- **Cuidado**: rodar a ferramenta **só uma vez por comando**. Em 2026-12-03 um agendamento (`delayCall`) dado como perdido rodou de novo depois do build, durante a volta para Windows: apagou a pasta do build e refez a volta (o zip ficou bom e a pasta foi tirada dele de novo).
+- **Página** (`Assets/WebGLTemplates/CidadeViva`, template `PROJECT:CidadeViva`, usada só nesse build): o jogo ocupa a janela inteira, com uma faixa fina embaixo ("Cidade Viva · versão de teste" e o botão "Tela cheia"), fora do jogo pra não cobrir botões. Grava o tempo de carregamento em `window.cidadeVivaCarregouEm`.
+- **"Versão de teste" no menu**: o símbolo `VERSAO_DE_TESTE` só entra nesse build (`extraScriptingDefines`); com ele, o `MenuInicial.MarcarVersaoDeTeste` troca o texto `Versao` por "v1.0 · Versão de teste". No Editor e nos outros builds continua "v1.0".
+- **Resultado**: zip de 55 MB (`.data` 46,9 MB, `.wasm` 8,2 MB), 0 erros. Carregamento por servidor local no Chrome: 20,4 s na primeira vez, 10,5 s na segunda, 2,7 s com o cache de dados.
+- **Testado no Chrome** (`python -m http.server`): menu; criar perfil (nome pelo teclado, bichinho, código, repetição); abertura inteira com "Ouvir" (o navegador falou, voz pt-BR); "Pular" na abertura; Hub; Mapa (botão e tecla M) e "Ir para"; conversa com o mecânico (Ouvir aparece depois do primeiro balão, quando o navegador carrega as vozes); a Oficina nível 1 jogada até o fim (3 veículos, 3 estrelas, cartões com "Ouvir") e a volta ao Hub (agradecimento, conserto, 30 moedas, 3/38); o perfil continuou guardado depois de recarregar a página; "Jogar sem conta"; entrar nas Obras pelo círculo; redimensionar a janela.
+- **Problemas vistos**: (1) **um travamento** na primeira sessão: a página abriu uma caixa de alerta logo depois de entrar no Hub pelo mapa e andar até a Oficina. Não deu pra ler a mensagem e **não se repetiu** em três tentativas pelo mesmo caminho (com uma página de diagnóstico que pega os alertas). (2) **O pós-processamento não roda no navegador**: o URP avisa que o shader do FSR ("Edge Adaptive Spatial Upsampling") não existe no WebGL e desliga todos os passes de pós-processamento (cores, bloom, vinheta). Vem do `URP_PipelineAsset` com `m_UpscalingFilter: 0` (Automático); não foi mexido. Provavelmente acontece também nos builds WebGL antigos. (3) O ícone do perfil no canto de cima à esquerda do Hub não aparece porque o `Painel_Do_Perfil` não está mais na cena (saiu numa edição à mão).
+
+## Placas dos lugares marrons e no lugar certo (2026-12-03)
+Pedido da usuária: as placas com o nome dos lugares (`Cidade/Monumentos/Placa_*`) ficam marrons (antes verde-petróleo) e ao lado de cada prédio. Feito na cena, com Undo, só nas placas: a chapa (`Letreiro/Placa`) usa `Pal_Marrom`; moldura branca e letras continuam. As 7 placas viraram marrons (as 6 de `Monumentos` e a antiga desligada da `Superquadra`). Movidas (centro do desenho): **Catedral** (-93; 60), na praça da Catedral, de frente pro Eixo; **Museu Nacional** (-170; 52), na frente da cúpula; **Congresso Nacional** (121; 94), de frente pro oeste, onde acaba a parte andável do Eixo; **Esplanada dos Ministérios** (2; 75,5), na calçada sul do Eixo, ao lado do primeiro ministério. Ficaram onde estavam: **Praça dos Três Poderes** (214; 108) e **Rodoviária** (22,5; 103; a usuária vai mudar a Rodoviária de lugar e deve levar a placa junto). **Torre de TV**: a placa existe, mas a torre não (objeto vazio). A abertura foi remontada (a placa da Catedral é uma das que boiam). Fotos em `Temp/placas`.
+
+## Revisão do mapa antigo e código do perfil (2026-12-03)
+- **Código do perfil, ao criar**: depois de escolher as 3 figuras e tocar "Pronto!", abre a `Tela_Guardar` ("Guarde o seu código!", as 3 figuras grandes numeradas, botão "Já guardei!" = `MenuInicial.ComecarARepetir`); a criança repete o código na tela das figuras (título "Agora repita o seu código", sem o botão Pronto: confere sozinho com 3 figuras). Errou: "Ops, não foi igual. Tente de novo!"; no 3º erro: "Vamos escolher o código de novo!" e volta a escolher do zero. O perfil só é criado quando a repetição confere. A seta de voltar na repetição volta pra "Guarde o seu código!"; nela, volta a escolher. A tela foi posta na cena sem reconstruir o menu (**Cidade Viva > Menu > Pôr a tela Guarde o seu código**; o `Reconstruir` do menu também a cria). Piloto `menu` testa os 3 erros, a volta a escolher, um erro fora de ordem e o acerto.
+- **Câmera do Hub**: embaixo de teto (plataforma da Rodoviária) subir não adiantava e ela ficava colada no jogador; agora, se subir não acha lugar livre, ela desce (olha por baixo do teto). Medido em grade (3 m, 8 direções) na área andável: posições sem lugar livre caíram de 676 pra 216 (as que sobram ficam entre os pilares e os ônibus embaixo da Rodoviária e perto do galpão da Oficina; ali a câmera só chega mais perto).
+- **Mapa**: rótulos Catedral, Museu, Esplanada e Congresso levados pra onde os prédios estão hoje; rótulo novo "Tenda da Glotec". **Placas no mundo**: `Placa_Catedral` e `Placa_Museu_Nacional` (estavam no Eixo, longe dos prédios) foram pra calçada sul do Eixo na frente de cada um (x -75 e -170); `Placa_Esplanada_dos_Ministérios` da superquadra antiga ("Siga reto até o Eixo Monumental") desligada.
+- **Conferido e sem mudança**: falas dos NPCs e da mãe (só citam os lugares da tenda), objetivos, ponto de início e ponto de retorno (os dois na praça da tenda, (-224,2; 167,4)).
+- **Abertura e final ainda com a cidade antiga** (refazer depois): Eixo de 15 m cruzado por uma avenida (no Hub: Eixo largo com canteiro cruzado pelo Eixão e pelas pistas do leste); Congresso no fim do Eixo a 84 m, Catedral e Museu dos lados do cruzamento, Palácio dos Arcos e blocos de superquadra (no Hub: Catedral em (-75; 39), Museu em (-170; 30), Esplanada com 10 ministérios, Rodoviária, Torre de TV, Congresso em (156; 101), Planalto realista); escola e padaria no cruzamento (não existem no Eixo do Hub); 4 semáforos e 5 placas num cruzamento só; sem a tenda e o portal da Glotec; grama verde lisa (no Hub, textura de grama, e na cidade bagunçada grama seca, árvores secas e lama); bagunça própria (não é a da `CidadeBaguncada`). O cenário do menu inicial também é da cidade antiga (escola, padaria).
+
+## Eixo Monumental aberto e acabamento da cidade (2026-12-03, cena editada; ferramenta `EixoFinal.cs`)
+
+Pedido da usuária: deixar as crianças irem ao Eixo Monumental que ela montou (**só a reta do Eixo**; os arredores são paisagem), refazer o tracejado das pistas, pôr semáforos nos cruzamentos (cidade bagunçada e arrumada), arborizar em fileiras arrumadas sem mexer nas árvores dela, devolver o nome GLOTEC ao portal, trocar o rosa por roxo #381149/#250D30, limpar o que estava solto e pôr textura de grama. Cópia antes em `Assets/Scenes/Backup/Hub_antes_do_eixo_final.unity`. Tudo com Undo, pelos passos de `Assets/Editor/ArteCidadeViva/EixoFinal.cs` (`Limpar`, `Portal`, `Tracejado`, `Semaforos`, `Arvores`, `Texturas`, `Caminho`), que mexem só no que o nome diz.
+- **Objetos que a usuária apagou sem querer e voltaram**: no commit dela `57ae84b` (03/12) a cena já estava **sem o `Campanha`** (mãe, ajudantes, consertos, missões) **e sem o `Ambiente_Padrao`** (sol e céu: por isso tudo parecia escuro). Os dois foram trazidos do commit `bbad6b3` (cópia em `Backup/Hub_commit_bbad6b3.unity`), com as 17 referências pra interface religadas pelo caminho, e os NPCs e consertos levados de novo às estações da tenda (mesmo movimento de 02/12). A tenda pequena e os enfeites dela (varal, guarda-sol, cone, lixeiras, banco, alambrado) também sumiram nesse commit e **não** foram trazidos de volta (podem ter saído de propósito).
+- **Caminho**: `Evento_Glotec/Paredes` refeitas pela união de três retângulos (dentro da tenda; o vão do portal GLOTEC, x -233 a -210; a reta do Eixo, x -392 a 117, z 76,5 a 124, de calçada a calçada, com as duas pistas e o canteiro do meio); `Chao_Solido` ganhou o chão do Eixo e do portal; `Cidade/Limites` (paredes da superquadra antiga, que cortavam o Eixo) foi desligado. Conferido por busca em grade com a física: alcança o portal, o canteiro, as pistas, o cruzamento com o Eixão, as duas pontas do Eixo e as 4 estações; não alcança o sul do Eixo, o Eixão ao sul, além do leste nem atrás da tenda.
+- **Pistas**: os 121 tracinhos velhos (do mapa antigo) saíram; tracejado novo no meio de cada pista (2,2 m a cada 6 m), parando nos cruzamentos e nas faixas, **uma malha por pista** (`Cidade/Pintura_Das_Vias/Tracejado_0..7`, `Art/Malhas/Combinadas/Hub_Tracejado_*`): 8 pistas, 540 traços. Faixas de pedestre novas no cruzamento do Eixo com as pistas do leste (x 92 e 112), copiadas das do Eixão (32 listras). Pista repetida apagada (`Eixo_Pista_Sul (3)` = `(13)`) e duas encurtadas onde ficavam uma em cima da outra (chão piscando).
+- **Semáforos** (5 cruzamentos: Eixo x Eixão, Eixo x leste, pista sul x Eixão, pista norte x Eixão, pista norte x leste): 20 de carros (um por entrada, na esquina da direita de quem chega, mão brasileira) e 16 de pedestres nas faixas do Eixo. **Ligados à Central de Sinais**: de pé em `Area_CruzamentoCentral/Ordem_3_No_Lugar/Semaforos_Da_Cidade`, caídos em `Caos_3_Tombados/Semaforos_Da_Cidade`; o `ChaosController` troca um pelo outro conforme a criança desbloqueia os verbetes de sinais (cidade bagunçada -> arrumada).
+- **Árvores**: 228 em fileiras a cada 14 m (`Cidade/Arborizacao/Fileira_*`): `Arvore_Comum_3` dos dois lados do Eixo e `Arvore_LowPoly` (157 triângulos) ao longo do Eixão, das pistas do leste e das pistas norte e sul; nenhuma em cima de piso, a menos de 3,5 m de outra coisa ou na tenda. As 198 árvores espalhadas ao acaso da superquadra antiga saíram. As árvores dela ficaram como estavam.
+- **Limpeza**: poste enterrado 8 m (`Poste_Duplo`) e o parquinho da superquadra antiga (sozinho na grama) apagados.
+- **Portal GLOTEC**: colunas `Assets/Materials/Hub/Roxo_Glotec` (#381149), viga `Roxo_Glotec_Escuro` (#250D30) (antes era o `Default-Material`, que no URP sai rosa); letreiro "GLOTEC" refeito nos dois lados (o "Oficina" do portal laranja também tinha sumido e foi refeito), copiados do portal das Obras.
+- **Texturas** (da pasta `Assets_Baixados/novo5`, CC0): grama `spring-grass` (ambientCG Grass006) no `Gramado_Externo (1)` (`Materials/Hub/Grama_Hub`, ladrilho de 7,5 m, cor clareada) e a água estilizada (CraftPBR) nos 7 pedaços de lago (`Materials/Hub/Agua_Hub_*`); arquivos em `Assets/Art/Texturas/Chao`, importados a 1024 px. A grama escura (Grass001) não foi usada.
 
 ## Evento Glotec: tudo dentro da tenda (2026-12-02, cena editada; vale por cima das duas seções de mapa abaixo)
 
@@ -140,7 +483,7 @@ Pedido da coordenação: o Hub tinha padaria na frente de ministério, escola so
 - **Piloto**: `PilotoDeCliques.Comecar("menu","abertura","campanha","mapa")`; as partes `obras`, `motorista` etc. agora vão até a área pela mesma trilha da campanha (as rotas fixas do mapa antigo saíram); parte nova `fim_do_dia` (só o fim do Dia 1).
 
 **Mapa rápido do projeto** (o detalhe de cada parte está nas seções abaixo):
-- **Cenas em Build Settings, na ordem** (desde 2026-11-18): `Menu_Inicial`, `Hub`, `Abertura`, `Final`, `Minigame_TravessiaSegura`, `Minigame_CorreCorrendo`, `Album_Glotransito`, `Minigame_Oficina`, `Minigame_Obras`, `Minigame_Sinais`, `Minigame_RuaViva_Carro`, `Minigame_RuaViva_Pedalada`. Fora do build (arquivos mantidos): `Galeria_Assets`, `Minigame_Template` e os 6 antigos (`_OndeEuVou`, `_ReciclaComigo`, `_PedalSeguro`, `_SobeSobe`, `_SemaforoMagico`, `_OlhoVivo`). Quem tira é `HubConstrutor.TirarDoBuild` (lista `CenasForaDoBuild`; roda a cada reconstrução do Hub e pelo menu **Cidade Viva > Hub > Tirar os minigames antigos do Build Settings**).
+- **Cenas em Build Settings, na ordem** (desde 2026-11-18): `Menu_Inicial`, `Hub`, `Minigame_TravessiaSegura`, `Minigame_CorreCorrendo`, `Album_Glotransito`, `Minigame_Oficina`, `Minigame_Obras`, `Minigame_Sinais`, `Minigame_RuaViva_Carro`, `Minigame_RuaViva_Pedalada`. Fora do build (arquivos mantidos): `Abertura` e `Final` (desde 2026-12-03 a história roda dentro do Hub), `Galeria_Assets`, `Minigame_Template` e os 6 antigos (`_OndeEuVou`, `_ReciclaComigo`, `_PedalSeguro`, `_SobeSobe`, `_SemaforoMagico`, `_OlhoVivo`). Quem tira é `HubConstrutor.TirarDoBuild` (lista `CenasForaDoBuild`; roda a cada reconstrução do Hub e pelo menu **Cidade Viva > Hub > Tirar os minigames antigos do Build Settings**).
 - **Scripts** (`Assets/Scripts`): `Core` (MinigameBase, GameProgress, Perfis, LevelConfig, TelaFimDeJogo, Verbete/VerbeteDatabase, CartaoVerbete, Narracao, AmbientePadrao), `Hub`, `Menu`, `Album`, e `Minigames/<Nome>` (um por minigame: `Oficina`, `Obras`, `Sinais`, `RuaViva`, `TravessiaSegura`, `CorreCorrendo`, `Runner` e os antigos). Regras gerais: `Assets/Scripts/PADRAO_MINIGAME.md` (ler antes de criar ou refazer minigame) e `Assets/Scripts/ARQUITETURA.md`.
 - **Construtores** (`Assets/Editor/ArteCidadeViva`, namespace `CidadeViva.EditorArte`, menu **Cidade Viva**): `RevisaoConstrutor` (documento da coordenação), `HistoriaConstrutor` (abertura e final), `CreditosConstrutor`, `LojaConstrutor`, `HubConstrutor`, `MenuConstrutor` (menu, painel do Hub e peças de UI reutilizáveis), `NiveisConstrutor`, `AlbumConstrutor`, `VerbetesConstrutor`, `AmbienteConstrutor`, `OficinaConstrutor`, `ObrasConstrutor`, `SinaisConstrutor`, `RuaVivaCarroConstrutor`, `RuaVivaPedaladaConstrutor`, `TravessiaConstrutor`, `CorreConstrutor`, `ArteImportador`/`ArteGaleria`/`ArtePaleta`/`ArteFormas`... (arte) e `TesteMenu` (atalhos de teste em Play Mode).
 - **Dados**: configs de cada minigame em `Assets/Configs/<Nome>_Config.asset`, níveis em `Assets/Configs/Niveis/Niveis_<Nome>.asset`, verbetes em `Assets/Data/verbetes.json` + `Assets/Resources/VerbeteDatabase.asset`, receitas e problemas em `Assets/Resources/{Veiculos,Obras}`.

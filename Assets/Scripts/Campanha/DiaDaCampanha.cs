@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Um dia da campanha: a conversa da mãe e as missões.
+// Uma etapa da campanha (o nome da classe ficou "Dia" por causa dos assets): a conversa da mãe e as missões.
 [CreateAssetMenu(menuName = "Cidade Viva/Campanha: dia", fileName = "Dia")]
 public class DiaDaCampanha : ScriptableObject
 {

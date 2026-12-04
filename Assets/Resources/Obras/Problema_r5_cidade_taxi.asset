@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Problema_r5_cidade_taxi
   m_EditorClassIdentifier: Assembly-CSharp::ObraProblema
   modo: 1
-  nivel: 5
+  nivel: 0
   ordem: 1
   enunciado: "O t\xE1xi vai do pr\xE9dio at\xE9 a padaria, dentro da cidade."
   obstaculo: 4

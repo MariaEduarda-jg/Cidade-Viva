@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d4_planejar4
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d4_planejar4
+  npc: 2
+  objetivo: Entre nas Obras e planeje as ruas com a engenheira Ana.
+  falas:
+  - Com os carros de volta, eles precisam de um lugar pra ficar parados.
+  - "O estacionamento est\xE1 cheio de lama! Vamos planejar? Entre nas Obras!"
+  agradecimento: O estacionamento ficou limpo!
+  cena: Minigame_Obras
+  modo: 1
+  nomeDaArea: Planejar a rua
+  nivel: 4
+  areaDoHub: Area_ObrasDaCidade
+  conserto: A lama e o entulho do estacionamento somem.
+  reconstruido: Estacionamento limpo
+  ligaOTransito: 0

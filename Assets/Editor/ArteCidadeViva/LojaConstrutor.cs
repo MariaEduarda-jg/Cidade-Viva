@@ -31,7 +31,7 @@ namespace CidadeViva.EditorArte
             new Def { id = "camiseta_azul", nome = "Camiseta azul", tipo = TipoDeItemDaLoja.Roupa, preco = 30, cor = "Petroleo_Claro" },
             new Def { id = "camiseta_rosa", nome = "Camiseta rosa", tipo = TipoDeItemDaLoja.Roupa, preco = 30, cor = "Rosa" },
             new Def { id = "bone", nome = "Boné", tipo = TipoDeItemDaLoja.Acessorio, preco = 40, naCabeca = new Vector3(0, .37f, -.02f) },
-            new Def { id = "oculos", nome = "Óculos escuros", tipo = TipoDeItemDaLoja.Acessorio, preco = 50, naCabeca = new Vector3(0, .19f, .255f) },
+            new Def { id = "oculos", nome = "Óculos escuros", tipo = TipoDeItemDaLoja.Rosto, preco = 50, naCabeca = new Vector3(0, .19f, .255f) },
             new Def { id = "chapeu_de_festa", nome = "Chapéu de festa", tipo = TipoDeItemDaLoja.Acessorio, preco = 60, naCabeca = new Vector3(0, .53f, -.02f) },
         };
 

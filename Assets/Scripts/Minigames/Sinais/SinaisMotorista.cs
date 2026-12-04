@@ -105,6 +105,7 @@ public class SinaisMotorista : MonoBehaviour
         float verde = nivel.Extra("tempoVerde", 6f), amarelo = nivel.Extra("tempoAmarelo", 5f), vermelho = nivel.Extra("tempoVermelho", 5f);
         for (int i = 0; i < cruzamentos.Length; i++)
         {
+            cruzamentos[i].carrinho = carro;
             bool usado = i >= Primeiro && i <= Ultimo;
             cruzamentos[i].Usar(usado);
             if (!usado)

@@ -13,6 +13,10 @@ public class ObraEstrutura : MonoBehaviour
     public bool caminhoCompleto;
     [Tooltip("Estacionamento: vagas dos outros veículos que esperam junto.")]
     public Transform[] vagas = new Transform[0];
+    [Tooltip("Quem vai a pé passa por aqui deslocado pro lado (calçada da ponte), em metros; 0 = pelo meio.")]
+    public float xAPe;
+    [Tooltip("Altura a mais da calçada sobre o caminho dos veículos.")]
+    public float alturaAPe;
     [Tooltip("De quão fundo as peças sobem, em metros.")]
     public float profundidade = 6f;
 

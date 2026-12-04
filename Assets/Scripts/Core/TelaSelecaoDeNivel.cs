@@ -49,10 +49,16 @@ public class TelaSelecaoDeNivel : MonoBehaviour
             }
 
             bool liberado = GameProgress.NivelDesbloqueado(dono.nomeDaArea, nivel);
+            // Campanha: nível de uma etapa futura fica com cadeado, mas dá pra tocar (quem explica aparece embaixo).
+            bool daCampanha = liberado && dono.Bloqueio(nivel) != null;
             int ganhas = GameProgress.ObterEstrelasDoNivel(dono.nomeDaArea, nivel);
             b.botao.interactable = liberado;
-            b.cadeado.SetActive(!liberado);
-            b.conteudo.SetActive(liberado);
+            b.cadeado.SetActive(!liberado || daCampanha);
+            b.conteudo.SetActive(liberado && !daCampanha);
+            if (daCampanha)
+            {
+                liberado = false;
+            }
             for (int e = 0; e < b.estrelas.Length; e++)
             {
                 b.estrelas[e].color = e < ganhas ? estrelaGanha : estrelaApagada;
@@ -142,6 +148,15 @@ public class TelaSelecaoDeNivel : MonoBehaviour
 
     public void Escolher(int nivel)
     {
+        string bloqueio = minigame != null ? minigame.Bloqueio(nivel) : null;
+        if (bloqueio != null)
+        {
+            if (dica != null)
+            {
+                dica.text = bloqueio;
+            }
+            return;
+        }
         if (minigame != null)
         {
             minigame.JogarNivel(nivel);

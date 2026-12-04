@@ -9,6 +9,26 @@ public class VoltarAoHub : MonoBehaviour
     // de lá, "voltar" leva de volta ao menu, não ao Hub.
     public static bool voltarProMenu;
 
+    // O Hub é uma cena grande (demora pra carregar). O Álbum já começa a carregar o Hub por trás (sem mostrar),
+    // e o "Voltar" só ativa a cena pronta: a volta fica imediata (2026-12-04).
+    private static AsyncOperation hubPreCarregado;
+
+    public static void PreCarregarHub()
+    {
+        if (hubPreCarregado != null) return;
+        hubPreCarregado = SceneManager.LoadSceneAsync("Hub");
+        if (hubPreCarregado != null) hubPreCarregado.allowSceneActivation = false;
+    }
+
+    // Abre o Hub pré-carregado (se houver). Toda troca de cena enquanto ele espera tem de passar por aqui.
+    public static bool AbrirHubPreCarregado()
+    {
+        if (hubPreCarregado == null) return false;
+        hubPreCarregado.allowSceneActivation = true;
+        hubPreCarregado = null;
+        return true;
+    }
+
     public void Voltar()
     {
         voltandoDeMinigame = true;
@@ -21,6 +41,7 @@ public class VoltarAoHub : MonoBehaviour
             SceneManager.LoadScene("Menu_Inicial");
             return;
         }
+        if (AbrirHubPreCarregado()) return;
         SceneManager.LoadScene("Hub");
     }
 }

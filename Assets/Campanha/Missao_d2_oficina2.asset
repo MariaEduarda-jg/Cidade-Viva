@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d2_oficina2
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d2_oficina2
+  npc: 1
+  objetivo: "Entre na Oficina e ajude o mec\xE2nico Z\xE9."
+  falas:
+  - "Oi de novo! Chegaram mais ve\xEDculos da enchente pra consertar."
+  - "Um deles \xE9 grande e leva muita gente. Outro ajuda quem est\xE1 doente."
+  - Bora consertar? Entre na Oficina!
+  agradecimento: "Consertados! O \xF4nibus voltou pro Eixo, e a ambul\xE2ncia e o quadriciclo est\xE3o na pista perto do estacionamento."
+  cena: Minigame_Oficina
+  modo: -1
+  nomeDaArea: "Oficina de Ve\xEDculos"
+  nivel: 2
+  areaDoHub: Area_Oficina
+  conserto: "Um \xF4nibus aparece na pista do Eixo; a ambul\xE2ncia e o quadriciclo aparecem parados na pista ao sul do estacionamento."
+  reconstruido: "\xD4nibus, ambul\xE2ncia e quadriciclo de volta"
+  ligaOTransito: 0

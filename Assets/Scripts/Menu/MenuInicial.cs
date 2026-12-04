@@ -50,7 +50,15 @@ public class MenuInicial : MonoBehaviour
     public string mensagemAoCriar = "Guarde bem! Você vai usar para entrar.";
     public string mensagemDeErro = "Ops! Não é esse. Tente de novo!";
 
-    private enum Tela { Inicio, Lista, Nome, Avatar, Codigo, Visitante, Creditos, MaisJogos }
+    [Header("Guardar e repetir o código (só ao criar)")]
+    public GameObject telaGuardar;
+    public Image[] figurasGuardadas;
+    public string tituloAoRepetir = "Agora repita o seu código";
+    public string mensagemRepeticaoErrada = "Ops, não foi igual. Tente de novo!";
+    public string mensagemEscolherDeNovo = "Vamos escolher o código de novo!";
+    public int errosAteEscolherDeNovo = 3;
+
+    private enum Tela { Inicio, Lista, Nome, Avatar, Codigo, Guardar, Visitante, Creditos, MaisJogos }
 
     private Tela telaAtual;
     private bool criando;
@@ -59,11 +67,39 @@ public class MenuInicial : MonoBehaviour
     private Perfil perfilEscolhido;
     private readonly List<int> tentativa = new List<int>();
     private bool conferindo;
+    // Ao criar: o código escolhido fica guardado aqui enquanto a criança o repete.
+    private readonly List<int> codigoEscolhido = new List<int>();
+    private bool repetindo;
+    private int errosNaRepeticao;
 
     private void Start()
     {
         Mostrar(Tela.Inicio);
+        ModoDoProfessor.Montar(this);
+#if VERSAO_DE_TESTE
+        MarcarVersaoDeTeste();
+#endif
     }
+
+#if VERSAO_DE_TESTE
+    // Build de teste (itch.io, 2026-12-03): o símbolo VERSAO_DE_TESTE só entra no build feito pra isso
+    // (extraScriptingDefines), então o projeto e os outros builds continuam mostrando só "v1.0".
+    private void MarcarVersaoDeTeste()
+    {
+        foreach (var t in FindObjectsByType<Text>(FindObjectsInactive.Include))
+        {
+            if (t.name != "Versao") continue;
+            t.text = "v" + Application.version + " · Versão de teste";
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            t.alignment = TextAnchor.MiddleLeft;
+            // mesma borda esquerda de antes (sem sair da tela), só mais largo
+            var r = t.rectTransform;
+            float esquerda = Mathf.Max(24f, r.anchoredPosition.x - r.pivot.x * r.sizeDelta.x);
+            r.sizeDelta = new Vector2(440f, r.sizeDelta.y);
+            r.anchoredPosition = new Vector2(esquerda + r.pivot.x * 440f, r.anchoredPosition.y);
+        }
+    }
+#endif
 
     private void Update()
     {
@@ -164,7 +200,11 @@ public class MenuInicial : MonoBehaviour
         switch (telaAtual)
         {
             case Tela.Avatar: Mostrar(Tela.Nome); break;
-            case Tela.Codigo: Mostrar(criando ? Tela.Avatar : Tela.Lista); break;
+            case Tela.Codigo:
+                if (criando && repetindo) { repetindo = false; Mostrar(Tela.Guardar); }
+                else Mostrar(criando ? Tela.Avatar : Tela.Lista);
+                break;
+            case Tela.Guardar: AbrirCodigo(); break;
             default: Mostrar(Tela.Inicio); break;
         }
     }
@@ -183,6 +223,7 @@ public class MenuInicial : MonoBehaviour
         }
 
         List<Perfil> perfis = Perfis.Listar();
+        perfis.RemoveAll(p => p.professor); // o perfil do Professor só entra pelo botão "Professor"
         avisoListaVazia.SetActive(perfis.Count == 0);
         foreach (Perfil p in perfis)
         {
@@ -277,6 +318,8 @@ public class MenuInicial : MonoBehaviour
     {
         tentativa.Clear();
         conferindo = false;
+        repetindo = false;
+        codigoEscolhido.Clear();
         tituloDoCodigo.text = criando ? tituloAoCriar : tituloAoEntrar;
         avatarNoCodigo.sprite = icones.Avatar(criando ? avatar : perfilEscolhido.avatar);
         nomeNoCodigo.text = criando ? Perfis.LimparNome(nome) : perfilEscolhido.nome;
@@ -293,8 +336,8 @@ public class MenuInicial : MonoBehaviour
 
         tentativa.Add(indice);
         bool completo = tentativa.Count == Perfis.TamanhoDoCodigo;
-        AtualizarCodigo(criando && completo ? mensagemAoCriar : "");
-        if (completo && !criando)
+        AtualizarCodigo(criando && !repetindo && completo ? mensagemAoCriar : "");
+        if (completo && (!criando || repetindo))
         {
             StartCoroutine(ConferirCodigo());
         }
@@ -311,22 +354,102 @@ public class MenuInicial : MonoBehaviour
         AtualizarCodigo("");
     }
 
-    // Só ao criar: a criança vê as 3 figuras e confirma.
+    // Só ao criar: a criança escolheu as 3 figuras. Antes de criar o perfil ela vê o código grande
+    // ("Guarde o seu código!") e depois tem de repeti-lo.
     public void CodigoPronto()
     {
-        if (!criando || tentativa.Count != Perfis.TamanhoDoCodigo)
+        if (!criando || repetindo || tentativa.Count != Perfis.TamanhoDoCodigo)
         {
             return;
         }
 
-        Perfis.Entrar(Perfis.Criar(nome, avatar, tentativa.ToArray()));
+        codigoEscolhido.Clear();
+        codigoEscolhido.AddRange(tentativa);
+        if (telaGuardar == null)
+        {
+            CriarPerfil();
+            return;
+        }
+        for (int i = 0; i < figurasGuardadas.Length; i++)
+        {
+            figurasGuardadas[i].sprite = icones.Figura(codigoEscolhido[i]);
+        }
+        Mostrar(Tela.Guardar);
+    }
+
+    // "Já guardei!": volta à tela das figuras, agora pra repetir o código.
+    public void ComecarARepetir()
+    {
+        if (!criando || codigoEscolhido.Count != Perfis.TamanhoDoCodigo)
+        {
+            return;
+        }
+
+        repetindo = true;
+        errosNaRepeticao = 0;
+        conferindo = false;
+        tentativa.Clear();
+        tituloDoCodigo.text = tituloAoRepetir;
+        AtualizarCodigo("");
+        Mostrar(Tela.Codigo);
+    }
+
+    private void CriarPerfil()
+    {
+        Perfis.Entrar(Perfis.Criar(nome, avatar, codigoEscolhido.ToArray()));
         Historia.EntrarNoJogo();
+    }
+
+    private bool RepeticaoConfere()
+    {
+        if (tentativa.Count != codigoEscolhido.Count)
+        {
+            return false;
+        }
+        for (int i = 0; i < tentativa.Count; i++)
+        {
+            if (tentativa[i] != codigoEscolhido[i])
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     private IEnumerator ConferirCodigo()
     {
         conferindo = true;
         yield return new WaitForSeconds(0.35f);
+        if (repetindo)
+        {
+            if (RepeticaoConfere())
+            {
+                CriarPerfil();
+                yield break;
+            }
+
+            errosNaRepeticao++;
+            bool escolherDeNovo = errosNaRepeticao >= errosAteEscolherDeNovo;
+            string recado = escolherDeNovo ? mensagemEscolherDeNovo : mensagemRepeticaoErrada;
+            AtualizarCodigo(recado);
+            yield return new WaitForSeconds(escolherDeNovo ? 1.8f : 1.1f);
+            tentativa.Clear();
+            if (escolherDeNovo)
+            {
+                // Depois de 3 erros: volta a escolher o código, do zero.
+                repetindo = false;
+                codigoEscolhido.Clear();
+                tituloDoCodigo.text = tituloAoCriar;
+                AtualizarCodigo("");
+            }
+            else
+            {
+                AtualizarCodigo(recado);
+            }
+            conferindo = false;
+            yield break;
+        }
+
         if (Perfis.CodigoConfere(perfilEscolhido, tentativa))
         {
             Perfis.Entrar(perfilEscolhido);
@@ -351,7 +474,7 @@ public class MenuInicial : MonoBehaviour
             espacosDoCodigo[i].enabled = preenchido;
         }
         mensagemDoCodigo.text = mensagem;
-        botaoCodigoPronto.gameObject.SetActive(criando);
+        botaoCodigoPronto.gameObject.SetActive(criando && !repetindo);
         botaoCodigoPronto.interactable = tentativa.Count == Perfis.TamanhoDoCodigo;
     }
 
@@ -365,6 +488,10 @@ public class MenuInicial : MonoBehaviour
         telaNome.SetActive(tela == Tela.Nome);
         telaAvatar.SetActive(tela == Tela.Avatar);
         telaCodigo.SetActive(tela == Tela.Codigo);
+        if (telaGuardar != null)
+        {
+            telaGuardar.SetActive(tela == Tela.Guardar);
+        }
         telaVisitante.SetActive(tela == Tela.Visitante);
         if (telaCreditos != null)
         {

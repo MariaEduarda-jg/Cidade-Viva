@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d4_passeio3
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d4_passeio3
+  npc: 4
+  objetivo: "Entre na Rua Viva e passeie com a vizinha L\xFAcia."
+  falas:
+  - "Hoje \xE9 dia de escola! Vamos levar as crian\xE7as."
+  - "E as barreiras da pista do Eixo v\xE3o sair: os carros v\xE3o voltar a andar!"
+  - Vamos? Entre na Rua Viva!
+  agradecimento: 'Chegamos na escola! E olha: os carros voltaram a circular, e mais carros chegaram ao estacionamento.'
+  cena: Minigame_RuaViva_Carro
+  modo: -1
+  nomeDaArea: Rua Viva
+  nivel: 3
+  areaDoHub: Area_RuaViva
+  conserto: Os cavaletes da pista do Eixo somem, os carros voltam a circular e oito carros aparecem no estacionamento.
+  reconstruido: Carros circulando de novo
+  ligaOTransito: 1

@@ -91,6 +91,8 @@ public class SinaisConfig : ScriptableObject
 
     [Header("Textos do Sinaleiro")]
     public string recadoDoSinaleiro = "Abra o sinal de uma via de cada vez!";
+    // Duas vias que se cruzam (ou a via azul e a faixa) nunca ficam abertas juntas (2026-12-04).
+    public string balaoFecheOOutro = "Primeiro feche o sinal de {0}! Quem se cruza não pode passar junto.";
     [Tooltip("{0} = quantos já passaram, {1} = quantos precisam passar.")]
     public string textoDoContador = "Passaram {0} de {1}";
     public string nomeDaViaA = "Via azul";

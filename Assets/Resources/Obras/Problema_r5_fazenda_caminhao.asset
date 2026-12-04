@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Problema_r5_fazenda_caminhao
   m_EditorClassIdentifier: Assembly-CSharp::ObraProblema
   modo: 1
-  nivel: 5
+  nivel: 0
   ordem: 0
   enunciado: "O caminh\xE3o vai da fazenda at\xE9 a cidade."
   obstaculo: 3

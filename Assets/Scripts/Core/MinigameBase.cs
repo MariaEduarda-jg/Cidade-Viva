@@ -40,7 +40,16 @@ public abstract class MinigameBase : MonoBehaviour
 
     public bool TemProximoNivel
     {
-        get { return TemNiveis && NivelAtual < niveis.Quantidade; }
+        get { return TemNiveis && NivelAtual < niveis.Quantidade && Bloqueio(NivelAtual + 1) == null; }
+    }
+
+    // Campanha: devolve a fala de quem explica por que o nível ainda não abre (nível de uma etapa futura),
+    // ou null. Quem preenche é a Campanha; sem campanha, nada é bloqueado além da ordem dos níveis.
+    public static System.Func<string, int, string> MotivoDoBloqueio;
+
+    public string Bloqueio(int nivel)
+    {
+        return MotivoDoBloqueio != null ? MotivoDoBloqueio(nomeDaArea, nivel) : null;
     }
 
     // O nível escolhido precisa sobreviver ao recarregar a cena (é assim que a partida começa
@@ -117,7 +126,7 @@ public abstract class MinigameBase : MonoBehaviour
     // Começa (ou recomeça) a partida no nível pedido, se ele já estiver liberado.
     public void JogarNivel(int nivel)
     {
-        if (!TemNiveis || nivel < 1 || nivel > niveis.Quantidade || !GameProgress.NivelDesbloqueado(nomeDaArea, nivel))
+        if (!TemNiveis || nivel < 1 || nivel > niveis.Quantidade || !GameProgress.NivelDesbloqueado(nomeDaArea, nivel) || Bloqueio(nivel) != null)
         {
             return;
         }

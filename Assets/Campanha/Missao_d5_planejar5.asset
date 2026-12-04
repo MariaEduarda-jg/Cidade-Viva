@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2918fd948aefa42a7d39db17229a51, type: 3}
+  m_Name: Missao_d5_planejar5
+  m_EditorClassIdentifier: Assembly-CSharp::MissaoDaCampanha
+  id: d5_planejar5
+  npc: 2
+  objetivo: Entre nas Obras e planeje as ruas com a engenheira Ana.
+  falas:
+  - "Muita gente vai andar a p\xE9 perto da Catedral."
+  - "A cal\xE7ada de l\xE1 ainda est\xE1 cheia de lama. Vamos planejar? Entre nas Obras!"
+  agradecimento: "A cal\xE7ada perto da Catedral ficou limpa e segura!"
+  cena: Minigame_Obras
+  modo: 1
+  nomeDaArea: Planejar a rua
+  nivel: 5
+  areaDoHub: Area_ObrasDaCidade
+  conserto: "A lama da cal\xE7ada sul do Eixo, perto da Catedral, some; aparecem pilaretes na beira da pista."
+  reconstruido: "Cal\xE7ada perto da Catedral consertada"
+  ligaOTransito: 0
