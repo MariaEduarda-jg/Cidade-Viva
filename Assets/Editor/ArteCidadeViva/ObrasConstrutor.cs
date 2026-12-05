@@ -977,10 +977,12 @@ namespace CidadeViva.EditorArte
 
             // ---- via rural: estrada de terra com cerca de madeira dos dois lados.
             p = NovaEstrutura("via_rural", out raiz);
-            SemSombra(F.Cubo(p, "Terra", "Marrom_Claro", F.V(0, -.04f, 0), F.V(4.6f, .1f, 9.2f)));
+            // A terra fica um pouco acima do chão do lote (2026-12-04: antes ficava embaixo dele e só as duas
+            // trilhas apareciam, e a estrada parecia pela metade).
+            SemSombra(F.Cubo(p, "Terra", "Marrom_Claro", F.V(0, -.015f, 0), F.V(4.6f, .1f, 9.4f)));
             g = F.Grupo("Trilhas", p).transform;
             foreach (float x in new[] { -.9f, .9f })
-                SemSombra(F.Cubo(g, "Trilha", "Marrom", F.V(x, .014f, 0), F.V(.5f, .012f, 9.2f)));
+                SemSombra(F.Cubo(g, "Trilha", "Marrom", F.V(x, .042f, 0), F.V(.5f, .012f, 9.4f)));
             foreach (float lado in new[] { -1f, 1f })
             {
                 g = F.Grupo(lado < 0 ? "Cerca_Esquerda" : "Cerca_Direita", p).transform;

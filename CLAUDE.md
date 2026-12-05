@@ -34,6 +34,10 @@ Jogo educativo 3D para crianças de 6 a 9 anos, parte do projeto de extensão Gl
 - **Hub** ampliado pro norte (Eixo + Avenida) com as quatro áreas dos verbetes, cada uma abrindo o seu minigame; a câmera gira com o mouse.
 - Álbum, cartão do verbete, narração, perfis, níveis: prontos (ver as seções abaixo).
 
+**Personagem, loja e gente variada (2026-12-04, véspera da apresentação)**: ver a seção "Personagem, loja maior e gente variada".
+
+**Correções da 2ª rodada (2026-12-04/05)**: ver a seção "Correções da usuária, 2ª rodada" (mapa, Obras, Corre, Pedalada, Oficina, ciclofaixa do Hub).
+
 **Correções de 2026-12-04** (depois de a usuária jogar tudo; a Rua Viva tem seção própria, "Rua Viva: correções da usuária"): ver a seção "Correções depois de a usuária jogar tudo", com a REGRA DOS CONSERTOS e a tabela missão > conserto > onde.
 
 **Falta fazer** (a lista do que entra na entrega está em "Versão final", no topo):
@@ -71,6 +75,78 @@ Jogo educativo 3D para crianças de 6 a 9 anos, parte do projeto de extensão Gl
   - **Motorista Mirim**: os pedestres dos cruzamentos andam à direita do caminho (`SinaisCruzamento.maoDireita` 0,4 m), pra quem chega e quem sai não se atravessarem. **Não medido em Play.**
   - Não mexido (já tinham colisão ou não têm gente se cruzando): Travessia (carro que encosta = tropeço), Corre (batida), Passeio de Carro (o carro freia ou buzina pra pessoa distraída), Obras e Oficina.
 - Cenas reconstruídas: Obras, Oficina, Sinais, Pedalada e Hub. **Não testado**: jogar as Obras com as estruturas novas (o caminho de quem passa não mudou; os pontos `Caminho` são os mesmos), sombra/desempenho das árvores novas no Hub no WebGL.
+
+## Correções da usuária, 2ª rodada (2026-12-04/05; vale por cima das seções abaixo)
+
+- **Mapa do Hub** (`MapaDoHub`, `ToqueNoMapa` novo, `LimitesDoEixo.MaisPerto`):
+  - Os nomes foram reposicionados (tabela `LugarDosNomes`, no desenho de 800x600). "Torre de TV" fica escondido (a torre não existe). Nome que ainda encosta em outro some, pela ordem de `Importancia`. No quadro da tenda, as estações do fundo ficam com o nome em cima e as da frente com o nome embaixo.
+  - **Tocar em qualquer lugar do mapa leva a criança até lá** (`ToqueNoMapa` nos dois desenhos; `MapaDoHub.NoMundo` e `IrPara`). Ponto fora da área andável vai pro ponto andável mais perto (`MaisPerto`), que precisa ter 1,5 m de chão andável em volta, pra não cair na beira da pista. Os textos não pegam o toque. A dica diz "Toque em qualquer lugar do mapa pra ir até lá."
+  - Testado em Play: o toque no Congresso levou a criança pra (116; 120), andável.
+- **Obras, Pontes nível 2**: quem já passou e não vai seguir viagem (sem rota da ambulância, sem vagas e com outra obra depois) encolhe e some com poeira depois do cartão (`ObrasManager`, `Sumir`). Antes, o táxi do viaduto ficava parado no caminho da menina. Piloto: em todos os níveis com outra obra depois, o primeiro que passa vai embora.
+- **Via rural pela metade**: a terra ficava embaixo do chão do lote e só os sulcos apareciam. A terra foi pra y -0,015 e os sulcos pra 0,042, os dois com 9,4 m (`ObrasConstrutor` e o prefab `Estrutura_via_rural`, editado direto, sem reconstruir a cena das Obras).
+- **Oficina**: ambulância, viatura e caminhão de bombeiro tocam a sirene em loop (volume 0,35) durante o teste na pista (`OficinaConfig.somDeSirene`, `OficinaManager.LigarSirene/DesligarSirene`). Conferido em Play: a sirene liga no teste da viatura e desliga no fim.
+- **Corre, Correndo!**:
+  - Cones e barreira agora também se pulam (`pulavel`), com os avisos "Pule ou desvie!".
+  - Conta como pulado se a criança estiver no pulo (`Pulando`) ou acima de 0,2 m. Antes exigia 0,35 m, e o começo e o fim do pulo batiam.
+  - Apertar pular ainda no ar guarda o toque por 0,45 s e pula de novo ao pousar (`CorreJogador.pediuPuloEm`).
+  - Piloto `corre_pulos` (parte nova): 22 pulos nos 5 níveis, em momentos diferentes (1,2 / 2,4 / 3,6 m antes), 0 batidas pulando.
+- **Pedalada, engarrafamento**: a bicicleta não entra na fila. Tentar mudar pra faixa dela balança a bicicleta e mostra "Os carros estão parados aí! Siga pela ciclofaixa." (`PedaladaManager.recadoDaFila`; regra no `NaoVemDasDefinicoes`). Piloto: no nível 3, a tentativa não mudou de faixa e não contou batida (foto `tentou_entrar_na_fila`).
+- **Hub, consertos que não combinavam** (`CampanhaConstrutor.ConsertosDasEtapas`, rodado; Hub salvo):
+  - `d2_planejar1` e `d2_planejar2` agora também desligam a bagunça da `Cidade_Baguncada` na pista norte (23 itens) e na calçada norte (42) em frente à tenda; `d4_planejar4` (3) e `d5_planejar5` (1) também (função `Limpar`). Antes a fala dizia que estava limpo e continuava sujo.
+  - **`d2_planejar3` virou uma ciclofaixa de verdade**: faixa vermelha de x -292 a -138 na beira da pista norte do Eixo (z 116,3 a 118), com linha branca, tachões, desenho de bicicleta e duas placas. Ela só aparece depois da missão. Textos novos: "Ficou ótimo! Já tem ciclofaixa pintada na pista do Eixo, na frente da tenda." e "Ciclofaixa na pista do Eixo". O caminho pintado antigo, minúsculo, no canteiro, saiu.
+  - Os ciclistas da `d4_pedalada1` andam nela, nos dois sentidos.
+  - A rota `Leste_Eixo` do trânsito foi de z 116 pra 115,1, pra os carros não passarem em cima dela (só os pontos da rota na cena; o `Transito()` não foi rodado).
+  - Conferido em Play: com perfil novo, a ciclofaixa fica escondida e a bagunça ligada; com tudo feito, a ciclofaixa aparece, com o ciclista em cima, e a pista fica limpa (foto `Temp/ciclofaixa_hub.png`).
+- **Pendência achada**: a `d4_passeio2` mostra os ônibus da Rodoviária, mas `Cidade/Monumentos/Rodoviaria/Onibus` e `.../Onibus_Urbano` não existem mais na cena (apagados na edição à mão). Hoje essa missão não mostra nada no Hub.
+- `Docs/Falas_Da_Campanha.md` gerado de novo. **`Docs/Revisao_Coordenacao.md` NÃO**: o `RevisaoConstrutor.Gerar` começa com `SaveCurrentModifiedScenesIfUserWantsTo` (abre a pergunta de salvar a cena do menu, que está com edições dela não salvas). Não chamar por comando enquanto o menu estiver sujo; ela roda pelo menu depois.
+- **Não testado**: toque de verdade no mapa, ouvir a sirene, pular com o dedo de verdade, build.
+
+## Personagem, loja maior e gente variada (2026-12-04, véspera da apresentação; vale por cima de "Versão final: loja")
+
+- **Cabelo do personagem da criança** (filho mais velho): o cabelo do Médico, em preto (`Pal_Cabelo_Preto`), no **prefab** `Familia_FilhoMaisVelho_Animado`, então vale em todas as cenas (Hub, menu, filmes, Passeio, Pedalada, Obras) sem reconstruir nenhuma. Sem boca nova.
+  - O corpo usa uma cópia da malha sem o cabelo antigo (`Art/Personagens/Malhas/FilhoMaisVelho_SemCabelo.asset`).
+  - O cabelo é a malha `Cabelo_Do_Jogador.asset`, filho `Cabelo` do osso `Head`. Foi passado pro espaço da cabeça pelo bindpose: todos os vértices do cabelo do Médico seguem só a cabeça.
+  - Menu **Cidade Viva > Personagens > Pôr o cabelo novo no filho mais velho** (`PersonagensConstrutor.CabeloDoJogador`). O `ArteImportador.GerarPrefabs` chama de novo sozinho quando refaz o prefab.
+  - No Passeio de Carro, o `RuaVivaCarroManager.Start` põe a camada 30 de novo em quem é "voce", pra pegar o cabelo. Conferido em foto: o cabelo não entra na câmera do passeio.
+- **Loja**: 17 itens, de 50 a 300 moedas, **1.210 no total** (`LojaConstrutor.Itens`).
+  - Quanto se ganha: uma passada pela campanha dá ~800 moedas. Com 3 estrelas em toda a campanha, 1.080 (930 das estrelas + 150 dos bônus de etapa); com os extras, 1.380. Ou seja, pra ter tudo é preciso voltar e buscar estrelas.
+  - **Camisetas** (Roupa, material 0 do corpo): vermelha, amarela, azul e rosa a 50; laranja a 60.
+  - **Calças** (tipo novo `Calca`, material 2): jeans e preta, a 50.
+  - **Cabelos** (tipo novo `Cabelo`, material do filho `Cabelo`): castanho e loiro a 50, azul a 80.
+  - **Acessórios**: boné 50, laço 50, chapéu de festa 60, fone de ouvido 70, mochila 80 (no osso `Torso`: campo novo `ItemDaLoja.osso`) e coroa de festa 300. Laço, fone, mochila e coroa são formas da paleta (`Prefabs/Art/Loja/Acessorio_*`).
+  - **Rosto**: óculos escuros, 60.
+  - Nada parece capacete ou colete. O boné ficou maior pra cobrir o cabelo novo.
+  - Pode vestir **ao mesmo tempo** camiseta + calça + cabelo + um acessório + óculos (`Perfil.calcaVestida`, `Perfil.cabeloVestido`, novos; perfil antigo carrega com vazio = o de sempre).
+  - As posições (`LojaConstrutor.Pos*`) foram medidas com o cabelo novo, em fotos de frente e de lado. Figuras dos 17 cartões refeitas.
+  - **A cena do Hub não mudou**: o `LojaDoHub.ArrumarEmMaisColunas` arruma os cartões em 6 colunas, menores, quando há mais de 8 itens. Não rodar o `LojaConstrutor.Painel`.
+- **Gente variada** (`Scripts/Core/VariacaoDeGente.cs`, `TabelaDeGente.cs`, asset `Assets/Resources/TabelaDeGente.asset`, menu **Cidade Viva > Personagens > Refazer a tabela de cores das pessoas da cidade**):
+  - **Quem varia**: em toda cena, no jogo, cada pessoa dos modelos `Pedestre_Mulher`, `Trabalhador(a)`, `Medico/Medica` e `Idoso/Idosa`.
+  - **O que varia**: ganha pele (3), camisa (13), calça (9) e cabelo (5; idosos, 3 grisalhos) sorteados da paleta.
+  - **O que fica como é**: o colete e o capacete dos trabalhadores, o jaleco dos médicos e o chapéu dos idosos.
+  - **Sorteio**: depende da cena e do caminho do objeto, então a mesma pessoa sai igual toda vez. Pessoa criada depois também entra (um vigia olha a cada 1 s).
+  - **Nada das cenas mudou.**
+  - **Não variam**: NPCs da campanha (`NpcDaCampanha`), a família do carro (`OcupanteDoCarro`), os voluntários dos filmes (`Voluntario*`), a família (outros modelos) e quem tiver o componente `SemVariacao`.
+  - **Ciclistas**: nenhum usa o modelo da criança. A ciclista do parque é a Trabalhadora; os da `d4_pedalada1` são Médica, Trabalhador e Idoso. A única bicicleta com o personagem da criança é a da própria Pedalada.
+- **Item 5 (trocar os bonequinhos Kenney do Hub, dos filmes e da Central de Sinais) não foi feito**: arriscado na véspera.
+- **Testado** (Play no `Menu_Inicial`, piloto):
+  - **`PilotoDeCliques.Comecar("loja_varios")`**, perfil novo:
+    - a loja tem 17 cartões e nenhum sai da grade;
+    - comprar sem moedas dá o recado;
+    - com 1.200 moedas dadas pelo código, comprou e vestiu juntos camiseta laranja, calça jeans, cabelo loiro, coroa e óculos, conferidos nos materiais do boneco;
+    - a mochila troca a coroa e os óculos continuam;
+    - recarregando o Hub e relendo o JSON, tudo ficou;
+    - 0 notas.
+  - **`PilotoDeCliques.Comecar("estacoes")`** (parte nova, Visitante): o nível 1 de Oficina, Pontes, Planejar, Motorista, Sinaleiro, Passeio e Pedalada até a tela de fim. 0 erros no Console. As notas são só as "ponta aparece na tela" das Obras, que são do próprio teste.
+  - Na Pedalada, 19 pessoas com 19 combinações diferentes.
+  - Perfil Piloto apagado.
+  - Fotos em `Temp/personagens` (`icones_loja.png`, `acessorios.png`, `jogador_vestido_hub.png`, `grupo_variado.png`) e `Temp/fotos_finais`.
+- **Não testado**:
+  - toque de verdade na loja;
+  - as roupas novas vistas em celular;
+  - o laço e o fone animados em movimento (só parados);
+  - o desempenho da variação no WebGL (ela só troca materiais, uma vez por pessoa);
+  - build.
+- **A cena do menu (`Menu_Inicial`) ficou aberta com as edições dela ainda não salvas** (apagou Catedral e Congresso duplicados). Nada foi salvo nela.
 
 ## Obras da Cidade: correções da usuária (2026-12-04; vale por cima dos itens "Obras da Cidade" mais abaixo)
 
@@ -225,7 +301,18 @@ Cópia do Hub antes: `Assets/Scenes/Backup/Hub_antes_das_correcoes_0412.unity`. 
 - **Voluntários na entrada do portal maior da estação**: Zé (-245,2; 173,3), Ana (-202,1; 173,3), Beto (-234,9; 192,7), Lúcia (-209,1; 192,7), virados pra praça.
 - **Por onde se anda** (`Scripts/Hub/LimitesDoEixo.cs`, objeto `Limites_Do_Eixo` criado no jogo): tenda, portal GLOTEC e calçada norte do Eixo; paredes invisíveis (camada Ignore Raycast) na beira das pistas; o Eixão e as pistas do leste só se atravessam pela faixa, e as faixas só abrem com a `d2_pontes3`; o gramado da festa abre depois do final. As `Evento_Glotec/Paredes` antigas só são desligadas no jogo. `Andavel(p)` é usado pela trilha e pelo "Ir".
 - **"Ir" e Mapa**: o destino passa por `MapaDoHub.PontoLivre` (célula livre da grade, depois uma espiral testando cápsula e `Andavel`): nunca em cima de poste nem fora do caminho.
-- **Menu inicial**: fundo = foto do Hub atual (`Assets/Art/UI/Menu/fundo_do_menu.png`, portal GLOTEC e tenda vistos do Eixo, Canvas `Fundo_Do_Menu`); o `Cenario` antigo fica desligado; "Ver abertura" saiu (desligado); no "Mais jogos" só a Travessia Segura (o Corre fica escondido até o fim da campanha e aparece na festa, `Area_CorreCorrendo`). Feito na cena e também no `MenuConstrutor`.
+- **Menu inicial, fundo editável à mão (2026-12-04, pedido da usuária: não gostou do fundo da tenda)**: `Fundo_Do_Menu` (a foto) desligado e o `Cenario` 3D da cena ligado, pra ela montar o fundo à mão (pode copiar objetos do Hub, aberto junto no editor). Cópia antes: `Assets/Scenes/Backup/Menu_Inicial_antes_do_cenario_editavel.unity`. **Desde então não rodar o `MenuConstrutor.Reconstruir`** (desfaria o que ela montou); mudanças no menu, na cena.
+- **Menu inicial, fundo = foto do Eixo (2026-12-05; vale por cima do item do fundo editável à mão)**: pedido da usuária, uma vista de cima do Eixo Monumental com os monumentos. Ferramenta `Editor/ArteCidadeViva/FotoDoFundoDoMenu.cs`:
+  - **Cidade Viva > Menu > Fundo do menu: 1. Pôr a câmera do fundo no Hub**: abre o Hub junto (aditivo) e seleciona o `Camera_Do_Fundo_Do_Menu` (raiz do Hub, câmera desligada, não desenha no jogo). Ela move/gira a câmera (ou GameObject > Align With View) e salva o Hub.
+  - **Fundo do menu: 2. Tirar a foto e pôr no menu**: fotografa o Hub por essa câmera (1920x1080, sem neblina, com o menu escondido) em `Assets/Art/UI/Menu/fundo_do_menu.png` e, na cena do menu aberta, liga o `Fundo_Do_Menu` e desliga o `Cenario` (sem salvar).
+  - Pose atual (3ª versão, 2026-12-05: a usuária achou a 2ª distante demais, com terreno vazio atrás do Congresso): (-240; 30; 75), olhando (60; 0; 90), campo de visão 40°. O Congresso fica logo abaixo da faixa do subtítulo e a Catedral logo acima dos botões.
+  - Texto novo **"Glotec · Glotrânsito"** (`Tela_Inicio/Glotec_Glotransito`, Baloo2 38, creme com sombra petróleo, embaixo no meio, entre o "v1.0" e o "Professor"). Precisa de `verticalOverflow = Overflow`: com a Baloo2, texto em caixa baixa demais some sem aviso.
+  - (2ª versão, antiga: a usuária pediu a câmera mais pra trás pra Catedral não ficar atrás dos botões): (-420; 75; 85), olhando (40; 0; 85), campo de visão 35°. O Congresso fica logo abaixo do título e a Catedral entre o botão do meio e o da direita. A faixa livre entre o título e os botões é estreita: câmera alta deixa os dois monumentos longe um do outro na tela.
+  - O passo 2 fecha o Hub no fim (pergunta antes se quer salvar o Hub, se ele mudou). Com o Hub aberto junto, a interface e o cenário dele aparecem por cima do menu na janela Game (a usuária viu "uma coisa em cima da outra").
+  - Os botões do menu não são mexidos pelo código: ela arrasta na cena. Exceção: o botão "Professor" é criado na hora (`ModoDoProfessor`), com posição fixa no código.
+  - **Cuidado**: a cena ativa precisa voltar ANTES de religar objetos de outra cena, senão o `AmbientePadrao` (ExecuteAlways) do menu troca o sol do Hub (aconteceu uma vez; o `m_Sun` do Hub foi restaurado).
+  - A cena do menu ficou com o fundo trocado e sem salvar (junto com as edições dela).
+- **Menu inicial (antes)**: fundo = foto do Hub atual (`Assets/Art/UI/Menu/fundo_do_menu.png`, portal GLOTEC e tenda vistos do Eixo, Canvas `Fundo_Do_Menu`); o `Cenario` antigo fica desligado; "Ver abertura" saiu (desligado); no "Mais jogos" só a Travessia Segura (o Corre fica escondido até o fim da campanha e aparece na festa, `Area_CorreCorrendo`). Feito na cena e também no `MenuConstrutor`.
 - **Álbum**: abre já carregando o Hub por trás (`VoltarAoHub.PreCarregarHub`); "Voltar" e "Ver o final" só ativam a cena pronta (`AbrirHubPreCarregado`). Qualquer troca de cena nova dentro do Álbum tem de passar por aí.
 - **Loja**: os óculos viraram tipo `Rosto` (`Perfil.rostoVestido`): dá pra usar camiseta + boné/chapéu + óculos juntos. Camiseta + acessório já funcionava (conferido em Play); perfil antigo com óculos no lugar do acessório passa sozinho pro rosto.
 - **Níveis só de revisão um pouco mais curtos**: Sinaleiro 4 e 5: 16 -> 13 carros, 8 -> 6 pedestres, tempo 130/140 -> 110/120 s; Pontes 5: sem o cachorro da passagem subterrânea (`Problema_n5_rua_cachorro` com `nivel = 0`), 4 -> 3 obras, 180 -> 150 s; Planejar 5: sem o táxi da via urbana (`Problema_r5_cidade_taxi`, `nivel = 0`), 4 -> 3 obras, 200 -> 160 s. Construtores atualizados.
@@ -320,11 +407,11 @@ Pedido: refazer a abertura (~45 s, 8 planos) e o final (~20 s) na própria cena 
      - há relâmpagos com o som `impactPunch_medium` e a câmera treme;
      - os pedestres correm pra baixo da Rodoviária.
   4. Enchente:
-     - a água nasce no espelho d'água da Catedral e sobe pelo Eixo: um disco com ondas por vértice (`AguaDaEnchente`), de raio 20 a 125 m e altura até 1,3 m;
+     - **desde 2026-12-04 a água é da chuva**: o disco (`AguaDaEnchente`, ondas por vértice) já começa com os 125 m e só sobe, até 1,3 m, aparecendo do chão em toda a cidade ao mesmo tempo (a usuária achou esquisito a água nascer da Catedral). O `CinematicaDoHub.Preparar` põe `raioMinimo = raioMaximo` no jogo, e o construtor também;
      - os semáforos do cruzamento Eixo x Eixão e as placas da Catedral viram cópias com física (`Flutuante`: empuxo, correnteza e giro) que tombam e boiam; cones e lixeiras extras boiam também;
      - os carros somem durante a mistura dos planos.
   5. A água baixa, o sol volta e aparece a bagunça da `CidadeBaguncada`; a câmera recua pelo Eixo.
-  6. A família, de frente pro Eixo, na **praça da Catedral** (-76; 64): a câmera gira na frente dela e a mãe aponta (`ApontarOBraco`). **Mudança em relação ao pedido**: o canteiro do Eixo é todo ocupado por árvores e canteiros dela, e a família ficava escondida.
+  6. A família, de frente pro Eixo, na **praça da Catedral** (-76; 64). **Desde 2026-12-04 ela fica escondida até a água baixar** (antes ficava lá parada e ficava embaixo da água) e chega andando 4,5 m de trás, do começo do plano até 3 s depois (`EsconderAFamilia`, `AndarAFamilia`, `distanciaDaChegada`); a mãe aponta depois de parar. Testado em Play ("Ver abertura"; fotos `Temp/fotos_finais/*_Hub_abertura_4_*` e `*_6_*`). A cena do Hub não mudou. a câmera gira na frente dela e a mãe aponta (`ApontarOBraco`). **Mudança em relação ao pedido**: o canteiro do Eixo é todo ocupado por árvores e canteiros dela, e a família ficava escondida.
   7. A tenda se monta: o toldo desce com um pequeno amassado, as tendas das estações crescem, os portais pulam um a um com som e 6 voluntários entram pelo portal GLOTEC. A câmera sobe como uma grua, com o Museu ao lado.
   8. A câmera desce, entra por baixo do toldo e chega à câmera do jogo.
 - **Final** (20 s):

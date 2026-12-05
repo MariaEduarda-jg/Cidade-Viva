@@ -173,6 +173,7 @@ public class CinematicaDoHub : MonoBehaviour
         {
             GuardarETirarATenda();
             if (agua != null) agua.nivel = 0f;
+        DevolverAFamilia();
             if (chaoDaEnchente != null) chaoDaEnchente.SetActive(false);
             foreach (var f in levadosPelaAgua) if (f != null) { f.gameObject.SetActive(false); f.Prender(); }
             if (chuva != null) chuva.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -180,6 +181,10 @@ public class CinematicaDoHub : MonoBehaviour
             foreach (var a in arvoresComVento) if (a != null) arvores.Add((a, a.localRotation));
             foreach (var a in familiaDaAbertura) if (a != null) a.SetFloat(Velocidade, 0f);
             if (maeAponta != null) maeAponta.peso = 0f;
+            EsconderAFamilia();
+            // A água vem da chuva (2026-12-04, pedido da usuária: nascendo da Catedral ficava esquisito):
+            // o disco já começa do tamanho todo e só sobe, então a água aparece do chão em toda a cidade.
+            if (agua != null) agua.raioMinimo = agua.raioMaximo;
         }
         CapturarCeu();
         if (trafego != null) trafego.Ligar();
@@ -303,9 +308,10 @@ public class CinematicaDoHub : MonoBehaviour
         if (t > t5) tempestade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(t5, t5 + 3.2f, t));
         if (Uma("sem_copias", t, P[5].inicio) && chaoDaEnchente != null) chaoDaEnchente.SetActive(false);
 
-        // 6: a família olha a cidade; a mãe aponta
+        // 6: a família chega andando (só depois que a água baixou), para, olha a cidade; a mãe aponta
         float t6 = P[5].inicio;
-        if (maeAponta != null) maeAponta.peso = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(t6 + 1.8f, t6 + 2.6f, t)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(t6 + 5.2f, t6 + 6f, t)));
+        AndarAFamilia(t, t6 - 0.3f, t6 + 3f);
+        if (maeAponta != null) maeAponta.peso = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(t6 + 3.2f, t6 + 3.9f, t)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(t6 + 5.6f, t6 + 6.3f, t)));
 
         // 7: a tenda se monta
         Montagem(t - P[6].inicio);
@@ -328,6 +334,47 @@ public class CinematicaDoHub : MonoBehaviour
             Transform c = cameraDoJogo.transform;
             chuva.transform.position = c.position + Vector3.up * 14f + Vector3.ProjectOnPlane(c.forward, Vector3.up).normalized * 9f;
         }
+    }
+
+    // A família não fica na praça durante a enchente (2026-12-04, pedido da usuária: ficava embaixo da água).
+    // Ela fica escondida e chega andando de trás, alguns metros, depois que a água baixou.
+    public float distanciaDaChegada = 4.5f;
+    readonly List<(Transform t, Vector3 p, Animator a)> familia = new List<(Transform, Vector3, Animator)>();
+
+    void EsconderAFamilia()
+    {
+        familia.Clear();
+        foreach (var a in familiaDaAbertura)
+        {
+            if (a == null) continue;
+            Transform t = a.transform;
+            while (t.parent != null && t.parent.name != "Familia") t = t.parent;
+            if (familia.Exists(f => f.t == t)) continue;
+            familia.Add((t, t.position, a));
+            t.gameObject.SetActive(false);
+        }
+    }
+
+    void AndarAFamilia(float t, float chega, float para)
+    {
+        if (familia.Count == 0 || t < chega) return;
+        float u = Mathf.Clamp01(Mathf.InverseLerp(chega, para, t));
+        float k = Mathf.Lerp(u, Mathf.SmoothStep(0f, 1f, u), 0.5f);
+        foreach (var (tr, p, a) in familia)
+        {
+            if (tr == null) continue;
+            if (!tr.gameObject.activeSelf) tr.gameObject.SetActive(true);
+            Vector3 frente = Vector3.ProjectOnPlane(tr.forward, Vector3.up).normalized;
+            tr.position = p - frente * distanciaDaChegada * (1f - k);
+            if (a != null) a.SetFloat(Velocidade, u < 1f ? 0.5f : 0f);
+        }
+    }
+
+    void DevolverAFamilia()
+    {
+        foreach (var (tr, p, a) in familia)
+            if (tr != null) { tr.position = p; tr.gameObject.SetActive(true); if (a != null) a.SetFloat(Velocidade, 0f); }
+        familia.Clear();
     }
 
     void Montagem(float m)

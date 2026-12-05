@@ -17,56 +17,153 @@ MonoBehaviour:
   - id: camiseta_vermelha
     nome: Camiseta vermelha
     tipo: 0
-    preco: 20
+    preco: 50
     corDaRoupa: {fileID: 2100000, guid: 9aa321327e8d45c49936cb6417ac2cd8, type: 2}
     acessorio: {fileID: 0}
     posicaoNaCabeca: {x: 0, y: 0, z: 0}
+    osso: 
     icone: {fileID: -974147939501380015, guid: 1880f1748e325e745ba5dab0df3e3d8e, type: 3}
   - id: camiseta_amarela
     nome: Camiseta amarela
     tipo: 0
-    preco: 20
+    preco: 50
     corDaRoupa: {fileID: 2100000, guid: f264aa50010132943b735d6340e7227f, type: 2}
     acessorio: {fileID: 0}
     posicaoNaCabeca: {x: 0, y: 0, z: 0}
+    osso: 
     icone: {fileID: 8058840963001017324, guid: 46d4184ea1a03774aa3f3363797a52e0, type: 3}
   - id: camiseta_azul
     nome: Camiseta azul
     tipo: 0
-    preco: 30
+    preco: 50
     corDaRoupa: {fileID: 2100000, guid: aff6f28b4e55cbc42989c02e04944021, type: 2}
     acessorio: {fileID: 0}
     posicaoNaCabeca: {x: 0, y: 0, z: 0}
+    osso: 
     icone: {fileID: -8723572205345728511, guid: 3ecc0367f17e8d24d8311ace8fa2e090, type: 3}
   - id: camiseta_rosa
     nome: Camiseta rosa
     tipo: 0
-    preco: 30
+    preco: 50
     corDaRoupa: {fileID: 2100000, guid: 7d8c1dfd4737d0146b01d62a99783f98, type: 2}
     acessorio: {fileID: 0}
     posicaoNaCabeca: {x: 0, y: 0, z: 0}
+    osso: 
     icone: {fileID: 3651388388812265879, guid: eea054b3cc652e849b0fef878d241a61, type: 3}
+  - id: camiseta_laranja
+    nome: Camiseta laranja
+    tipo: 0
+    preco: 60
+    corDaRoupa: {fileID: 2100000, guid: dffef8bade294b5489248afa7360408c, type: 2}
+    acessorio: {fileID: 0}
+    posicaoNaCabeca: {x: 0, y: 0, z: 0}
+    osso: 
+    icone: {fileID: -3657725755682264311, guid: 8f81ef7ba2a69ae46b394a24e14ccc1a, type: 3}
+  - id: calca_jeans
+    nome: "Cal\xE7a jeans"
+    tipo: 3
+    preco: 50
+    corDaRoupa: {fileID: 2100000, guid: 4b853a5b9a4d67346809cdf92cb0abba, type: 2}
+    acessorio: {fileID: 0}
+    posicaoNaCabeca: {x: 0, y: 0, z: 0}
+    osso: 
+    icone: {fileID: 3552175652868741, guid: 242fee2ba85f3c642a92637cdce175f0, type: 3}
+  - id: calca_preta
+    nome: "Cal\xE7a preta"
+    tipo: 3
+    preco: 50
+    corDaRoupa: {fileID: 2100000, guid: 8a729d6f165ce394983fc019858014d6, type: 2}
+    acessorio: {fileID: 0}
+    posicaoNaCabeca: {x: 0, y: 0, z: 0}
+    osso: 
+    icone: {fileID: 325613123216921714, guid: 18397b652c0c6cf4280feb9e9e33081c, type: 3}
+  - id: cabelo_castanho
+    nome: Cabelo castanho
+    tipo: 4
+    preco: 50
+    corDaRoupa: {fileID: 2100000, guid: d8fe6450cabecc74b8a16c0db8725ce0, type: 2}
+    acessorio: {fileID: 0}
+    posicaoNaCabeca: {x: 0, y: 0, z: 0}
+    osso: 
+    icone: {fileID: -3051899078612283581, guid: ed45ee050add75c4dbd76abb7574badd, type: 3}
+  - id: cabelo_loiro
+    nome: Cabelo loiro
+    tipo: 4
+    preco: 50
+    corDaRoupa: {fileID: 2100000, guid: f264aa50010132943b735d6340e7227f, type: 2}
+    acessorio: {fileID: 0}
+    posicaoNaCabeca: {x: 0, y: 0, z: 0}
+    osso: 
+    icone: {fileID: 5069408178550802002, guid: d0cfb9b8a0bfbd347b80c1d75f7758d3, type: 3}
+  - id: cabelo_azul
+    nome: Cabelo azul
+    tipo: 4
+    preco: 80
+    corDaRoupa: {fileID: 2100000, guid: 4b853a5b9a4d67346809cdf92cb0abba, type: 2}
+    acessorio: {fileID: 0}
+    posicaoNaCabeca: {x: 0, y: 0, z: 0}
+    osso: 
+    icone: {fileID: 4779228375210703435, guid: c1df43d8043ac7c498d308650972ed44, type: 3}
   - id: bone
     nome: "Bon\xE9"
     tipo: 1
-    preco: 40
-    corDaRoupa: {fileID: 0}
-    acessorio: {fileID: 5584042374616169055, guid: 4153339dd76968c48934ff2d019a8efd, type: 3}
-    posicaoNaCabeca: {x: 0, y: 0.37, z: -0.02}
-    icone: {fileID: 6238187460106050167, guid: 88a4fd83626423c49940ac6295427760, type: 3}
-  - id: oculos
-    nome: "\xD3culos escuros"
-    tipo: 2
     preco: 50
     corDaRoupa: {fileID: 0}
-    acessorio: {fileID: 8726626336652310544, guid: daf52eee7b9518a419cf82cd6f2bfd46, type: 3}
-    posicaoNaCabeca: {x: 0, y: 0.19, z: 0.255}
-    icone: {fileID: -5475823026644283332, guid: 42e0f0747f86b4e4a9e3e8b24d547794, type: 3}
+    acessorio: {fileID: 5584042374616169055, guid: 4153339dd76968c48934ff2d019a8efd, type: 3}
+    posicaoNaCabeca: {x: 0, y: 0.41, z: -0.03}
+    osso: 
+    icone: {fileID: 6238187460106050167, guid: 88a4fd83626423c49940ac6295427760, type: 3}
+  - id: laco
+    nome: "La\xE7o"
+    tipo: 1
+    preco: 50
+    corDaRoupa: {fileID: 0}
+    acessorio: {fileID: 6018497112455763902, guid: a6f305af96a790147b5191e4739abb92, type: 3}
+    posicaoNaCabeca: {x: 0.15, y: 0.47, z: 0.02}
+    osso: 
+    icone: {fileID: -2557643833871199046, guid: 791891982b66d0f4fbe48860e241b36b, type: 3}
   - id: chapeu_de_festa
     nome: "Chap\xE9u de festa"
     tipo: 1
     preco: 60
     corDaRoupa: {fileID: 0}
     acessorio: {fileID: 4262254465887586998, guid: 03b864a5ddffee74cb4320a50884367c, type: 3}
-    posicaoNaCabeca: {x: 0, y: 0.53, z: -0.02}
+    posicaoNaCabeca: {x: 0, y: 0.5, z: -0.02}
+    osso: 
     icone: {fileID: 226624246793715962, guid: ad77a7e76fd81524fa848ea48b059731, type: 3}
+  - id: oculos
+    nome: "\xD3culos escuros"
+    tipo: 2
+    preco: 60
+    corDaRoupa: {fileID: 0}
+    acessorio: {fileID: 8726626336652310544, guid: daf52eee7b9518a419cf82cd6f2bfd46, type: 3}
+    posicaoNaCabeca: {x: 0, y: 0.19, z: 0.255}
+    osso: 
+    icone: {fileID: -5475823026644283332, guid: 42e0f0747f86b4e4a9e3e8b24d547794, type: 3}
+  - id: fone
+    nome: Fone de ouvido
+    tipo: 1
+    preco: 70
+    corDaRoupa: {fileID: 0}
+    acessorio: {fileID: 337708970115820235, guid: ef387fa7f2eadc246b24919d9f40a460, type: 3}
+    posicaoNaCabeca: {x: 0, y: 0.2, z: -0.03}
+    osso: 
+    icone: {fileID: -533130910986788084, guid: de741861ded09414691f729090bd18ea, type: 3}
+  - id: mochila
+    nome: Mochila
+    tipo: 1
+    preco: 80
+    corDaRoupa: {fileID: 0}
+    acessorio: {fileID: 7607380119888974971, guid: 1ebd8ad3f443cd74aa3e30d82bf17ea8, type: 3}
+    posicaoNaCabeca: {x: 0, y: 0.05, z: -0.2}
+    osso: Torso
+    icone: {fileID: 4271663865507447742, guid: 92f61d6e24c5967479f45e1bee94c8d1, type: 3}
+  - id: coroa
+    nome: Coroa de festa
+    tipo: 1
+    preco: 300
+    corDaRoupa: {fileID: 0}
+    acessorio: {fileID: 8393352608234912973, guid: ff140eec9cea9104394b4c86946a3e57, type: 3}
+    posicaoNaCabeca: {x: 0, y: 0.47, z: -0.02}
+    osso: 
+    icone: {fileID: -7602549134569939718, guid: 1b85836179deb4b4fb8985cda60bf24a, type: 3}

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A água da enchente da abertura: um disco de água que cresce a partir do espelho d'água da Catedral e sobe,
+// A água da enchente da abertura: um disco de água que sobe (desde 2026-12-04 já começa do tamanho todo: é água da chuva),
 // com ondas mexendo os vértices (leve: 24 anéis x 48 raios, calculado na CPU). A borda afunda no chão,
 // pra não aparecer o contorno do disco.
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]

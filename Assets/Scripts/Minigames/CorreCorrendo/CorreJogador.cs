@@ -76,7 +76,18 @@ public class CorreJogador : MonoBehaviour
             {
                 Pulando = false;
                 Altura = 0f;
-                VoltarACorrer();
+                // Apertou pular ainda no ar (obstáculos em sequência): pula de novo ao pousar.
+                if (Time.time - pediuPuloEm < 0.45f)
+                {
+                    pediuPuloEm = -99f;
+                    Pulando = true;
+                    tempoDoPulo = 0f;
+                    TocarPrimeiro(estadosDePulo);
+                }
+                else
+                {
+                    VoltarACorrer();
+                }
             }
             else
             {
@@ -111,8 +122,15 @@ public class CorreJogador : MonoBehaviour
         return true;
     }
 
+    private float pediuPuloEm = -99f;
+
     public bool Pular()
     {
+        if (Pulando && !emCena)
+        {
+            pediuPuloEm = Time.time;
+            return false;
+        }
         if (emCena || Pulando)
         {
             return false;

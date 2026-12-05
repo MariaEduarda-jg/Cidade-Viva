@@ -35,11 +35,11 @@ MonoBehaviour:
     aviso: "Buraco! Pule para n\xE3o cair."
   - id: cones
     regra: 
-    pulavel: 0
+    pulavel: 1
     deslizavel: 0
     meioComprimento: 0.4
     peso: 1
-    aviso: 'Cones: tem obra. Desvie!'
+    aviso: 'Cones: tem obra. Pule ou desvie!'
   - id: poca
     regra: pocas
     pulavel: 1
@@ -56,11 +56,11 @@ MonoBehaviour:
     aviso: Carro parado! Passe pelo lado.
   - id: barreira
     regra: barreiras
-    pulavel: 0
+    pulavel: 1
     deslizavel: 0
     meioComprimento: 0.45
     peso: 0.7
-    aviso: 'Barreira: rua em obra. Desvie!'
+    aviso: 'Barreira: rua em obra. Pule ou desvie!'
   - id: galho
     regra: galhos
     pulavel: 0

@@ -130,7 +130,7 @@ namespace CidadeViva.EditorArte
                     pontos = Caminho(new Canto(-6, 96), new Canto(22, 96, 7f), new Canto(36, 88, 7f), new Canto(110, 88, 10f), new Canto(110, 263)) },
                 // quem desce as pistas do leste pela faixa da direita vira à direita e entra no Eixo pela pista norte (oeste);
                 // o ônibus parado dela fica na faixa da esquerda (x -30), então a rota segue pela da direita
-                Rota("Leste_Eixo", 10.5f, 30f, 55f, 0.12f, new Canto(90, 263), new Canto(90, 112, 6f), new Canto(62, 112, 30f), new Canto(42, 116, 30f), new Canto(-392, 116)),
+                Rota("Leste_Eixo", 10.5f, 30f, 55f, 0.12f, new Canto(90, 263), new Canto(90, 112, 6f), new Canto(62, 112, 30f), new Canto(42, 115.1f, 30f), new Canto(-392, 115.1f)),  // z 115,1 (antes 116): a ciclofaixa da d2_planejar3 fica na beira, de z 116,3 a 118
                 // Eixão, faixa da direita de cada sentido
                 Rota("Eixao_Sul", 13f, 45f, 80f, 0.12f, new Canto(-127.4f, 300), new Canto(-127.4f, -160)),
                 Rota("Eixao_Norte", 13f, 45f, 80f, 0.12f, new Canto(-102.2f, -160), new Canto(-102.2f, 300)),
@@ -377,7 +377,7 @@ namespace CidadeViva.EditorArte
             agua.transform.SetParent(gEnch, false);
             agua.transform.position = V(-76f, 0.02f, 38f);
             var aguaComp = agua.AddComponent<AguaDaEnchente>();
-            aguaComp.raioMinimo = 20f; aguaComp.raioMaximo = 125f; aguaComp.alturaMaxima = 1.3f;
+            aguaComp.raioMinimo = 125f; aguaComp.raioMaximo = 125f; aguaComp.alturaMaxima = 1.3f; // água da chuva: sobe em todo lugar (2026-12-04)
             aguaComp.correnteza = V(-0.35f, 0, 1f);
             var matAgua = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Hub/Agua_Da_Poca.mat") ?? AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Paleta/Pal_Agua.mat");
             var mr = agua.GetComponent<MeshRenderer>();

@@ -86,6 +86,50 @@ public class LimitesDoEixo : MonoBehaviour
         return livre[i, j];
     }
 
+    // O ponto andável mais perto (pra quem toca no mapa fora do caminho): procura em anéis na grade.
+    public Vector3 MaisPerto(Vector3 p)
+    {
+        if (livre == null) return p;
+        int ci = Mathf.Clamp(Mathf.FloorToInt((p.x - X0) / Celula), 0, NX - 1);
+        int cj = Mathf.Clamp(Mathf.FloorToInt((p.z - Z0) / Celula), 0, NZ - 1);
+        if (Folgado(ci, cj)) return p;
+        int max = Mathf.Max(NX, NZ);
+        for (int r = 1; r < max; r++)
+        {
+            int melhorI = -1, melhorJ = -1; float melhor = float.MaxValue;
+            for (int di = -r; di <= r; di++)
+                foreach (int dj in (Mathf.Abs(di) == r ? Faixa(r) : new[] { -r, r }))
+                {
+                    int i = ci + di, j = cj + dj;
+                    if (i < 0 || j < 0 || i >= NX || j >= NZ || !Folgado(i, j)) continue;
+                    float d = di * di + dj * dj;
+                    if (d < melhor) { melhor = d; melhorI = i; melhorJ = j; }
+                }
+            if (melhorI >= 0) return new Vector3(X0 + (melhorI + .5f) * Celula, p.y, Z0 + (melhorJ + .5f) * Celula);
+        }
+        return p;
+    }
+
+    // Andável com 1,5 m de chão andável em volta (não fica na beira da pista nem colado na parede).
+    private bool Folgado(int i, int j)
+    {
+        const int k = 3;
+        for (int di = -k; di <= k; di++)
+            for (int dj = -k; dj <= k; dj++)
+            {
+                int a = i + di, b = j + dj;
+                if (a < 0 || b < 0 || a >= NX || b >= NZ || !livre[a, b]) return false;
+            }
+        return true;
+    }
+
+    private static int[] Faixa(int r)
+    {
+        var a = new int[2 * r + 1];
+        for (int k = 0; k < a.Length; k++) a[k] = k - r;
+        return a;
+    }
+
     private static bool DaBagunca(Transform t)
     {
         for (; t != null; t = t.parent) if (t.name == "Cidade_Baguncada") return true;

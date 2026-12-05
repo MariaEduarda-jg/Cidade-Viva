@@ -1,6 +1,6 @@
 # Falas da campanha "As 5 etapas da reconstrução"
 
-Gerado pelo `CampanhaConstrutor` (menu **Cidade Viva > Campanha > Gerar o documento das falas**) em 04/12/2026. Pra a coordenação revisar.
+Gerado pelo `CampanhaConstrutor` (menu **Cidade Viva > Campanha > Gerar o documento das falas**) em 05/12/2026. Pra a coordenação revisar.
 
 **Regra das falas:** os personagens só dão o motivo da missão. Nenhuma fala explica um verbete nem resume uma definição: quem ensina o verbete é o cartão, com a definição copiada do glossário. Frases curtas, pra crianças de 6 a 9 anos. **Nada aqui vem do glossário.**
 
@@ -161,9 +161,9 @@ Cada passo mostra o desenho do que apertar; quando a criança faz, aparece o par
 - Conversa:
   - "As bicicletas também precisam de um caminho no Eixo."
   - "Vamos planejar mais ruas? Entre nas Obras!"
-- Agradecimento (na volta): "Ficou ótimo! Já tem caminho de bicicleta pintado no canteiro do Eixo."
-- O que se conserta no Hub: No canteiro do Eixo, o entulho some e aparece um caminho de bicicleta pintado de vermelho, com placa.
-- Na tela de fim de etapa ("O que foi reconstruído"): "Caminho de bicicleta no canteiro do Eixo"
+- Agradecimento (na volta): "Ficou ótimo! Já tem ciclofaixa pintada na pista do Eixo, na frente da tenda."
+- O que se conserta no Hub: Na beira da pista norte do Eixo, na frente da tenda, aparece uma ciclofaixa vermelha, ao lado dos carros, com placas.
+- Na tela de fim de etapa ("O que foi reconstruído"): "Ciclofaixa na pista do Eixo"
 
 **Tela de fim de etapa:** "Etapa 2 concluída!", com "O que foi reconstruído" (a lista acima), "Palavras novas" (as figurinhas ganhas na etapa; se nenhuma: "Nenhuma palavra nova nesta etapa."), "+30 moedas de bônus!" e o botão "Continuar".
 

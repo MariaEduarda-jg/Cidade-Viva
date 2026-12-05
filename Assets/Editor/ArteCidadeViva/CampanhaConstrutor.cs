@@ -181,10 +181,10 @@ namespace CidadeViva.EditorArte
                 Missao("d2_planejar3", QuemFala.Engenheira, ObjAnaRua,
                     new[] { "As bicicletas também precisam de um caminho no Eixo.",
                             "Vamos planejar mais ruas? Entre nas Obras!" },
-                    "Ficou ótimo! Já tem caminho de bicicleta pintado no canteiro do Eixo.",
+                    "Ficou ótimo! Já tem ciclofaixa pintada na pista do Eixo, na frente da tenda.",
                     Obras, 1, "Planejar a rua", 3, AOb,
-                    "No canteiro do Eixo, o entulho some e aparece um caminho de bicicleta pintado de vermelho, com placa.",
-                    "Caminho de bicicleta no canteiro do Eixo"),
+                    "Na beira da pista norte do Eixo, na frente da tenda, aparece uma ciclofaixa vermelha, ao lado dos carros, com placas.",
+                    "Ciclofaixa na pista do Eixo"),
             };
 
             // ---------------- Etapa 3: os sinais
@@ -726,6 +726,24 @@ namespace CidadeViva.EditorArte
                 var l = Q(pai, "Enchente/Chao_De_Lama", dx, dz, dx * 37f % 360f, escala);
                 l.transform.position += Vector3.up * .015f;
             }
+            // Bagunça da cidade (CidadeBaguncada, Faixa_1..4) dentro do retângulo: some com o conserto
+            // (2026-12-04: a fala dizia "pista lisinha" e a bagunça da cidade continuava em cima dela).
+            Transform bagunca = Achar("Cidade_Baguncada")?.transform;
+            void Limpar(Transform g, float x0, float x1, float z0, float z1)
+            {
+                if (bagunca == null) return;
+                var lista = new List<GameObject>(Obj(g).somem);
+                foreach (Transform faixa in bagunca)
+                    foreach (Transform t in faixa)
+                    {
+                        var rs = t.GetComponentsInChildren<Renderer>(true);
+                        Vector3 c = t.position;
+                        if (rs.Length > 0) { var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds); c = b.center; }
+                        if (c.x >= x0 && c.x <= x1 && c.z >= z0 && c.z <= z1) lista.Add(t.gameObject);
+                    }
+                Obj(g).somem = lista.ToArray();
+                avisos.AppendLine($"{g.name}: {lista.Count} coisas da bagunça somem com o conserto");
+            }
             // Semáforos da cidade (feitos pelo EixoFinal): de pé em Ordem_3_No_Lugar, caídos em Caos_3_Tombados.
             Transform dePe = Achar("Area_CruzamentoCentral/Ordem_3_No_Lugar/Semaforos_Da_Cidade")?.transform;
             Transform caidos = Achar("Area_CruzamentoCentral/Caos_3_Tombados/Semaforos_Da_Cidade")?.transform;
@@ -765,6 +783,7 @@ namespace CidadeViva.EditorArte
             Q(a, "Enchente/Buraco_No_Chao", 0, 0, 20);
             Q(a, "Enchente/Asfalto_Quebrado", 2.2f, .4f, 60);
             Q(a, "Enchente/Asfalto_Quebrado", -2.4f, -.3f, 150);
+            Limpar(raiz.Find("Conserto_d2_planejar1"), -300f, -133f, 108.5f, 118.4f);
             Grupo("d2_oficina2", -30f, 112f, out a, out d, Achar("Cidade/Monumentos/Onibus_Urbano"));
             Grupo("d2_oficina2__2", -43f, -16.6f, out a, out d);
             Q(d, "Carros/Ambulancia", 3f, 0, 270);
@@ -790,13 +809,49 @@ namespace CidadeViva.EditorArte
             Lama(a, 0, 0, 1.1f); Lama(a, 3f, .3f);
             Q(a, "Enchente/Buraco_No_Chao", -2.6f, .2f, 70, .8f);
             Q(a, "Enchente/Papeis_Espalhados", 1.4f, -.6f, 0);
-            Grupo("d2_planejar3", -300f, 100f, out a, out d);
-            Q(a, "Enchente/Entulho_De_Concreto", 0, 0, 30);
-            Q(a, "Enchente/Bloco_Concreto", 2.5f, .5f, 10);
-            var ciclo = F.Cubo(d, "Ciclovia_Pintada", "Vermelho", Vector3.zero, new Vector3(16f, .02f, 1.8f));
-            ciclo.transform.position = d.position + Vector3.up * .015f;
-            SemSombra(ciclo);
-            Q(d, "Props/Placa_Ciclovia", -8.6f, 1.3f, 90);
+            Limpar(raiz.Find("Conserto_d2_planejar2"), -300f, -133f, 118.4f, 131f);
+            // Ciclofaixa de verdade (2026-12-04; antes era um pedaço vermelho de 16 m no canteiro): na beira da
+            // pista norte do Eixo, na frente da tenda, de x -292 a -138, colada no meio-fio (z 116,3 a 118), mão
+            // dupla, separada dos carros por linha branca com tachões, com o desenho da bicicleta a cada 14 m.
+            // Os carros dessa pista passam em z 115,1 (Rota "Leste_Eixo"). Só aparece depois da missão.
+            Grupo("d2_planejar3", -215f, 117.15f, out a, out d);
+            {
+                const float x0 = -292f, x1 = -138f, zc = 117.15f, y = .02f;
+                float meio = (x0 + x1) / 2f, comp = x1 - x0;
+                GameObject Pintar(string nome, string cor, float x, float yy, float z, Vector3 tam)
+                {
+                    var go = F.Cubo(d, nome, cor, Vector3.zero, tam);
+                    go.transform.position = new Vector3(x, yy, z);
+                    SemSombra(go);
+                    return go;
+                }
+                Pintar("Ciclofaixa_Vermelha", "Vermelho", meio, y, zc, new Vector3(comp, .012f, 1.7f));
+                Pintar("Linha_Dos_Carros", "Branco", meio, y + .008f, 116.33f, new Vector3(comp, .012f, .14f));
+                for (float x = x0 + 1f; x < x1 - 1f; x += 3f)
+                    Pintar("Tracejado_Do_Meio", "Branco", x + .6f, y + .008f, zc, new Vector3(1.2f, .012f, .08f));
+                for (float x = x0 + 2f; x < x1; x += 4f)
+                {
+                    var t = F.Cubo(d, "Tachao", "Mostarda", Vector3.zero, new Vector3(.36f, .08f, .18f));
+                    t.transform.position = new Vector3(x, y + .04f, 116.2f);
+                }
+                for (float x = x0 + 6f; x < x1 - 4f; x += 14f)
+                    foreach (float z in new[] { zc + .42f, zc - .42f })
+                    {
+                        foreach (float dx in new[] { -.36f, .36f })
+                        {
+                            var r1 = F.Cilindro(d, "Roda", "Branco", Vector3.zero, new Vector3(.5f, .006f, .5f));
+                            r1.transform.position = new Vector3(x + dx, y + .01f, z); SemSombra(r1);
+                            var r2 = F.Cilindro(d, "Roda_Dentro", "Vermelho", Vector3.zero, new Vector3(.34f, .006f, .34f));
+                            r2.transform.position = new Vector3(x + dx, y + .013f, z); SemSombra(r2);
+                        }
+                        Pintar("Quadro", "Branco", x, y + .016f, z, new Vector3(.72f, .01f, .08f));
+                    }
+                var placa = P(d, "Props/Placa_Ciclovia", Vector3.zero, 90);
+                placa.transform.position = new Vector3(x0 + 1f, Chao(x0 + 1f, 119.2f), 119.2f);
+                var placa2 = P(d, "Props/Placa_Ciclovia", Vector3.zero, 270);
+                placa2.transform.position = new Vector3(x1 - 1f, Chao(x1 - 1f, 119.2f), 119.2f);
+                Obj(raiz.Find("Conserto_d2_planejar3")).distanciaDaCamera = 32f;
+            }
 
             // ---------------- Etapa 3
             Semaforos("d3_sinaleiro1", "Eixo_Eixao", false);
@@ -814,11 +869,13 @@ namespace CidadeViva.EditorArte
 
             // ---------------- Etapa 4
             Grupo("d4_passeio2", 0f, 100f, out a, out d, Achar("Cidade/Monumentos/Rodoviaria/Onibus"), Achar("Cidade/Monumentos/Rodoviaria/Onibus_Urbano"));
-            Grupo("d4_pedalada1", -300f, 100f, out a, out d);
+            Grupo("d4_pedalada1", -215f, 117.15f, out a, out d);
             // Três ciclistas diferentes (2026-12-04: eram três iguais ao menino da criança), pedalando em volta
             // do caminho de bicicleta pintado: cada um na mão direita, um atrás do outro, ninguém atravessa ninguém.
             {
-                var volta = new[] { F.V(-7.2f, 0, .45f), F.V(7.2f, 0, .45f), F.V(7.2f, 0, -.45f), F.V(-7.2f, 0, -.45f) };
+                // Na ciclofaixa da pista norte (d2_planejar3), mão dupla: pro oeste do lado do meio-fio (+z), pro
+                // leste do lado dos carros; cada um na sua mão.
+                var volta = new[] { F.V(74f, 0, .42f), F.V(-74f, 0, .42f), F.V(-74f, 0, -.42f), F.V(74f, 0, -.42f) };
                 var quem = new[] { ("Medica", "Bicicleta_Q1", "Azul"), ("Trabalhador", "Bicicleta_Q2", "Laranja"), ("Idoso", "Bicicleta_Q1", "Verde") };
                 for (int i = 0; i < quem.Length; i++)
                 {
@@ -829,7 +886,7 @@ namespace CidadeViva.EditorArte
                     anda.pontos = volta;
                     anda.velocidade = 2.2f;
                     anda.comecarComACameraA = 0f;
-                    anda.partida = i * 10.5f;
+                    anda.partida = i * 100f;
                     anda.pedalar = pedalar;
                     go.transform.localPosition = volta[0];
                 }
@@ -847,6 +904,7 @@ namespace CidadeViva.EditorArte
             Lama(a, 0, 0, 1.4f); Lama(a, 3.5f, .5f, 1.2f); Lama(a, -3.5f, -.4f, 1.2f); Lama(a, 2f, 20f, 1.3f);
             Q(a, "Enchente/Entulho_De_Concreto", -1.5f, 1f, 40);
             Q(a, "Enchente/Papeis_Espalhados", 4f, 19f, 0);
+            Limpar(raiz.Find("Conserto_d4_planejar4"), -27f, -3f, 14f, 46f);
             Grupo("d4_pedalada2", -33f, 66.3f, out a, out d,
                 Achar("Bicicleta_Q1 (2)"), Achar("Bicicleta_Q1 (3)"), Achar("Bicicleta_Q1 (4)"), Achar("Bicicleta_Q1 (5)"),
                 Achar("Bicicleta_Q1 (8)"), Achar("Bicicleta_Q1 (9)"), Achar("Bicicleta_Q1 (10)"), Achar("Bicicleta_Q1 (11)"));
@@ -872,6 +930,7 @@ namespace CidadeViva.EditorArte
             Grupo("d5_planejar5", -80f, 78.8f, out a, out d);
             Lama(a, 0, 0, 1.2f); Lama(a, -2.8f, .3f); Lama(a, 2.8f, -.2f);
             foreach (float px in new[] { -4.5f, -1.5f, 1.5f, 4.5f }) Q(d, "Props/Pilarete", px, 1.6f, 0);
+            Limpar(raiz.Find("Conserto_d5_planejar5"), -95f, -65f, 74f, 82.5f);
             Semaforos("d5_sinaleiro5", "Sul_Eixao", false);
             {
                 var carros = new List<GameObject>();

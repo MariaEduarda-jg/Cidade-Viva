@@ -364,6 +364,27 @@ public static class PilotoDeCliques
             L("FIM");
             yield break;
         }
+        if (Faz("corre_pulos"))
+        {
+            yield return TodosOsNiveis("Minigame_CorreCorrendo", null, 5, CorrePulos);
+            L("FIM");
+            yield break;
+        }
+        if (Faz("estacoes"))
+        {
+            // Um nível de cada estação (2026-12-04, conferência antes da apresentação).
+            limiteDeNiveis = 1;
+            yield return TodosOsNiveis("Minigame_Oficina", null, 5, OficinaNivel);
+            yield return TodosOsNiveis("Minigame_Obras", "Pontes e Passagens", 5, ObrasNivel);
+            yield return TodosOsNiveis("Minigame_Obras", "Planejar a rua", 5, ObrasNivel);
+            yield return TodosOsNiveis("Minigame_Sinais", "Motorista Mirim", 3, MotoristaNivel);
+            yield return TodosOsNiveis("Minigame_Sinais", "Sinaleiro", 5, SinaleiroNivel);
+            yield return TodosOsNiveis("Minigame_RuaViva_Carro", null, 5, CarroNivel);
+            yield return TodosOsNiveis("Minigame_RuaViva_Pedalada", null, 3, PedaladaNivel);
+            limiteDeNiveis = 0;
+            if (!Faz("loja_varios")) { L("FIM"); yield break; }
+        }
+        if (Faz("loja_varios")) { yield return LojaVarios(); L("FIM"); yield break; }
         if (Faz("menu")) yield return Menu();
         if (Faz("entrar")) yield return Entrar();
         if (Faz("abertura")) yield return Abertura();
@@ -1480,8 +1501,12 @@ public static class PilotoDeCliques
 
     // ------------------------------------------------------------------ todos os níveis de um minigame (2026-12-04)
     // Abre a cena direto (Visitante), joga o nível 1 e segue pelo "Próximo nível" até o último.
+    static int limiteDeNiveis;
+
     static IEnumerator TodosOsNiveis(string cena, string aba, int quantos, Func<int, IEnumerator> jogo)
     {
+        bool cortado = limiteDeNiveis > 0 && limiteDeNiveis < quantos;
+        if (cortado) quantos = limiteDeNiveis;
         L($"== todos os níveis: {cena} ({aba ?? "-"})");
         // Visitante (só na memória) com tudo liberado, como o professor: senão a campanha tranca os níveis.
         if (Perfis.Ativo.visitante) Perfis.Ativo.professor = true;
@@ -1509,7 +1534,7 @@ public static class PilotoDeCliques
             yield return Foto($"fim_nivel_{n}");
             if (n == quantos)
             {
-                if (fim.botaoProximoNivel != null && fim.botaoProximoNivel.gameObject.activeInHierarchy) Nota($"{cena}: 'Próximo nível' aparece depois do último");
+                if (!cortado && fim.botaoProximoNivel != null && fim.botaoProximoNivel.gameObject.activeInHierarchy) Nota($"{cena}: 'Próximo nível' aparece depois do último");
                 break;
             }
             if (fim.botaoProximoNivel == null || !fim.botaoProximoNivel.gameObject.activeInHierarchy) { Nota($"{cena}: sem 'Próximo nível' depois do {n}"); yield break; }
@@ -1858,6 +1883,7 @@ public static class PilotoDeCliques
             yield return 0.5f;
         }
         L($"obras nível {nivel}: finalizado={m.Finalizado} erros={m.Erros} resolvidos={m.Resolvidos}; carros que voltaram ao começo {voltasDeCarro}, na tela {carrosSumindoNaTela}");
+        L("quem passou: " + string.Join(", ", m.Lotes.Select(l => l.problema.name + (l.quem != null && l.quem.gameObject.activeInHierarchy ? " ficou" : " foi embora"))));
     }
 
     static IEnumerator Obras()
@@ -2155,7 +2181,7 @@ public static class PilotoDeCliques
         if (nivel == 1) yield return Foto("capacete_na_cabeca");
         var tr = m.Roteiro.trechos;
         float t0 = Time.unscaledTime;
-        bool foto = false, testouCarro = nivel != 2, fotoJam = false;
+        bool foto = false, testouCarro = nivel != 2, fotoJam = false, testouFila = false;
         float menorAoPedestre = 99f, menorAoCarro = 99f, menorAFila = 99f;
         int esperas = 0;
         var esperando = new HashSet<Transform>();
@@ -2192,6 +2218,18 @@ public static class PilotoDeCliques
             if (m.EtapaAtual == PedaladaManager.Etapa.Pedalando)
             {
                 if (!foto && m.S > 20f) { foto = true; yield return Foto("pedalando"); }
+                // Depois do engarrafamento: tentar entrar no meio da fila (não pode).
+                if (m.ViuOEngarrafamento && !testouFila && m.Rota.engarrafamento.Any(c => c != null && Mathf.Abs(m.Rota.transform.InverseTransformPoint(c.position).z - bici.z) < 3f))
+                {
+                    testouFila = true;
+                    int faixaAntes = m.Faixa, batidasAntes = m.BatidasEmCarro;
+                    yield return Tecla(m.Faixa >= 0 ? KeyCode.LeftArrow : KeyCode.RightArrow);
+                    yield return 0.8f;
+                    L($"teste: tentou entrar na fila do engarrafamento; faixa {faixaAntes} -> {m.Faixa}, batidas em carro {batidasAntes} -> {m.BatidasEmCarro}");
+                    if (m.Faixa != faixaAntes) Nota("pedalada: a bicicleta entrou na fila do engarrafamento");
+                    yield return Foto("tentou_entrar_na_fila");
+                    continue;
+                }
                 int k = m.TrechoAtual;
                 float inicioProx = 0f; for (int i = 0; i <= k; i++) inicioProx += tr[i].comprimento;
                 int alvo = (k + 1 < tr.Length && inicioProx - m.S <= 11f) ? tr[k + 1].FaixaCerta : tr[k].FaixaCerta;
@@ -2320,6 +2358,60 @@ public static class PilotoDeCliques
         L($"corre: finalizado={m.Finalizado} escudos={m.Escudos} batidas={m.Batidas} moedas={m.Moedas}");
     }
 
+    // Corre, Correndo! (2026-12-04): pula TUDO que dá pra pular na própria faixa (buraco, poça, cones, barreira),
+    // em momentos diferentes (cedo, no meio, tarde), e desvia do resto. Nenhum pulo pode gastar escudo.
+    static IEnumerator CorrePulos(int nivel)
+    {
+        var m = UnityEngine.Object.FindAnyObjectByType<CorreManager>();
+        yield return 1f;
+        float t0 = Time.unscaledTime;
+        int pulos = 0, batidasNoPulo = 0, n = 0;
+        var pulados = new HashSet<CorreObjeto>();
+        bool foto = false;
+        while (!m.Finalizado && Time.unscaledTime - t0 < 150f)
+        {
+            if (CartaoVerbete.EstaAberto) { yield return FecharCartao(); continue; }
+            if (!m.Correndo) { yield return 0.1f; continue; }
+            float larg = 2.4f;
+            int faixa = m.jogador.Faixa;
+            var naFrente = m.pista.objetos.Where(o => o != null && !o.resolvido && o.categoria == CorreObjeto.Categoria.Obstaculo
+                && Mathf.RoundToInt(o.x / larg) == faixa && o.z > 0.3f && o.z < 9f).OrderBy(o => o.z).FirstOrDefault();
+            if (naFrente != null && naFrente.tipo.pulavel && !pulados.Contains(naFrente))
+            {
+                // Distância do pulo: varia de 1,2 a 3,6 m (a criança aperta em momentos diferentes).
+                float quando = 1.2f + (n % 3) * 1.2f;
+                if (naFrente.z <= quando)
+                {
+                    pulados.Add(naFrente); n++;
+                    int antes = m.Batidas;
+                    m.Pular(); pulos++;
+                    if (!foto) { foto = true; yield return 0.25f; yield return Foto($"corre_n{nivel}_pulando_{naFrente.tipo.id}"); }
+                    yield return 1.0f;
+                    if (m.Batidas > antes)
+                    {
+                        batidasNoPulo++;
+                        var perto = m.pista.objetos.Where(o => o != null && o.resolvido && o.categoria == CorreObjeto.Categoria.Obstaculo && Mathf.Abs(o.z) < 14f)
+                            .Select(o => $"{o.tipo.id}(faixa {Mathf.RoundToInt(o.x / larg)}, z {o.z:0.0})");
+                        Nota($"corre nível {nivel}: pulou {naFrente.tipo.id} a {quando:0.0} m e bateu; resolvidos perto: {string.Join(", ", perto)}; faixa {m.jogador.Faixa}");
+                    }
+                    continue;
+                }
+            }
+            else if (naFrente != null && !naFrente.tipo.pulavel && naFrente.z < 7f)
+            {
+                if (naFrente.tipo.deslizavel) { m.Deslizar(); yield return 0.9f; continue; }
+                bool Bloq(int f) => m.pista.objetos.Any(o => o != null && !o.resolvido && o.categoria == CorreObjeto.Categoria.Obstaculo
+                    && !o.tipo.pulavel && Mathf.RoundToInt(o.x / larg) == f && o.z > -1f && o.z < 9f);
+                int livre = new[] { faixa - 1, faixa + 1 }.Where(f => f >= -1 && f <= 1).FirstOrDefault(f => !Bloq(f));
+                if (livre < faixa) m.IrParaAEsquerda(); else m.IrParaADireita();
+                yield return 0.35f;
+                continue;
+            }
+            yield return 0.03f;
+        }
+        L($"corre nível {nivel}: {pulos} pulos, {batidasNoPulo} batidas pulando, batidas no total {m.Batidas}, escudos {m.Escudos}, finalizado {m.Finalizado}");
+    }
+
     static IEnumerator Album()
     {
         yield return EsperarAte(() => Cena == "Hub", 10);
@@ -2356,6 +2448,122 @@ public static class PilotoDeCliques
         yield return 1f;
         yield return Foto("hub_vestido");
         L($"loja: tem {item.id}={Loja.Tem(item.id)} vestido={Loja.Vestido(item.id)} moedas={Loja.Moedas}");
+    }
+
+    // Loja maior (2026-12-04): perfil novo, moedas dadas pelo código, compra e veste camiseta, calça,
+    // cabelo, acessório e óculos juntos; troca o acessório; recarrega o Hub e confere que ficou.
+    static IEnumerator LojaVarios()
+    {
+        if (Cena != "Menu_Inicial") { SceneManager.LoadScene("Menu_Inicial"); yield return EsperarAte(() => Cena == "Menu_Inicial", 10); }
+        var p = Perfis.Criar("Piloto", 0, new[] { 0, 1, 2 });
+        p.viuAbertura = true;
+        Perfis.Salvar(p);
+        Perfis.Entrar(p);
+        SceneManager.LoadScene("Hub");
+        yield return EsperarAte(() => Cena == "Hub" && GameObject.Find("Player") != null, 15, "Hub");
+        yield return 2f;
+        if (TutorialDosControles.Atual != null) { TutorialDosControles.Atual.Terminar(); yield return 0.6f; }
+        var cat = Loja.Catalogo;
+        int total = cat.itens.Sum(i => i.preco);
+        L($"loja: {cat.itens.Count} itens, preços de {cat.itens.Min(i => i.preco)} a {cat.itens.Max(i => i.preco)}, total {total}");
+        if (cat.itens.Count < 15 || cat.itens.Count > 18) Nota("a loja não tem de 15 a 18 itens");
+        Clicar("Botao_Loja");
+        yield return 0.8f;
+        yield return Foto("loja_sem_moedas");
+        // Comprar sem moedas.
+        var b0 = BotaoDoItem("coroa");
+        Clicar(b0, "Comprar coroa sem moedas");
+        yield return 0.4f;
+        L($"sem moedas: tem coroa={Loja.Tem("coroa")} recado \"{Recado()}\"");
+        if (Loja.Tem("coroa")) Nota("comprou sem moedas");
+        // Cartões dentro do painel.
+        var painel = GameObject.Find("Painel_Da_Loja");
+        var cartoes = painel.GetComponentsInChildren<RectTransform>(true).Where(t => t.name.StartsWith("Item_")).ToList();
+        var cantos = new Vector3[4];
+        var grade = cartoes.Count > 0 ? cartoes[0].parent as RectTransform : null;
+        if (grade != null)
+        {
+            grade.GetWorldCorners(cantos);
+            var area = new Rect(cantos[0].x - 2, cantos[0].y - 2, cantos[2].x - cantos[0].x + 4, cantos[2].y - cantos[0].y + 4);
+            int fora = 0;
+            foreach (var c in cartoes)
+            {
+                var cc = new Vector3[4]; c.GetWorldCorners(cc);
+                if (!area.Contains(cc[0]) || !area.Contains(cc[2])) fora++;
+            }
+            L($"cartões na tela: {cartoes.Count}, fora da grade: {fora}");
+            if (cartoes.Count != cat.itens.Count) Nota("nem todo item virou cartão");
+            if (fora > 0) Nota($"{fora} cartões saem da grade da loja");
+        }
+        Loja.Ganhar(1200);
+        yield return 0.4f;
+        L("moedas dadas: " + Loja.Moedas);
+        string[] compra = { "camiseta_laranja", "calca_jeans", "cabelo_loiro", "coroa", "oculos" };
+        foreach (string id in compra)
+        {
+            Clicar(BotaoDoItem(id), "Comprar " + id);
+            yield return 0.4f;
+            Clicar(BotaoDoItem(id), "Vestir " + id);
+            yield return 0.4f;
+        }
+        yield return Foto("loja_varios_vestidos");
+        string Estado() => string.Join(", ", compra.Select(i => $"{i}={(Loja.Vestido(i) ? "vestido" : Loja.Tem(i) ? "comprado" : "não")}"));
+        L("depois de vestir: " + Estado() + $" | moedas {Loja.Moedas}");
+        foreach (string id in compra) if (!Loja.Vestido(id)) Nota(id + " não ficou vestido junto com os outros");
+        var jogador = GameObject.Find("Player");
+        var corpo = jogador.GetComponentInChildren<SkinnedMeshRenderer>();
+        var cabelo = jogador.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Cabelo")?.GetComponent<Renderer>();
+        L($"no boneco: camiseta {corpo.sharedMaterials[0].name}, calça {corpo.sharedMaterials[2].name}, cabelo {(cabelo != null ? cabelo.sharedMaterial.name : "SEM CABELO")}, acessórios {string.Join(",", jogador.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Acessorio_")).Select(t => t.name))}");
+        if (corpo.sharedMaterials[0] != cat.Buscar("camiseta_laranja").corDaRoupa) Nota("a camiseta não mudou no boneco");
+        if (corpo.sharedMaterials[2] != cat.Buscar("calca_jeans").corDaRoupa) Nota("a calça não mudou no boneco");
+        if (cabelo == null || cabelo.sharedMaterial != cat.Buscar("cabelo_loiro").corDaRoupa) Nota("o cabelo não mudou no boneco");
+        // Trocar o acessório: mochila no lugar da coroa.
+        Clicar(BotaoDoItem("mochila"), "Comprar mochila");
+        yield return 0.4f;
+        Clicar(BotaoDoItem("mochila"), "Vestir mochila");
+        yield return 0.4f;
+        L($"mochila vestida={Loja.Vestido("mochila")} coroa vestida={Loja.Vestido("coroa")} óculos={Loja.Vestido("oculos")}");
+        if (!Loja.Vestido("mochila") || Loja.Vestido("coroa") || !Loja.Vestido("oculos")) Nota("trocar o acessório não funcionou como esperado");
+        Clicar(BotaoDoItem("mochila"), "Tirar mochila");
+        yield return 0.3f;
+        Clicar(BotaoDoItem("coroa"), "Vestir coroa de novo");
+        yield return 0.4f;
+        Clicar(painel.transform.Find("Cartao/Botao_Voltar")?.GetComponent<Button>(), "fechar a loja");
+        yield return 1f;
+        yield return FotoDoJogador("jogador_vestido");
+        // Recarrega o Hub.
+        SceneManager.LoadScene("Hub");
+        yield return EsperarAte(() => Cena == "Hub" && GameObject.Find("Player") != null, 15, "Hub de novo");
+        yield return 2f;
+        var p2 = JsonUtility.FromJson<Perfil>(File.ReadAllText(Path.Combine(Perfis.Pasta, "perfil_" + p.id + ".json")));
+        L($"relido do disco: camiseta {p2.roupaVestida}, calça {p2.calcaVestida}, cabelo {p2.cabeloVestido}, acessório {p2.acessorioVestido}, rosto {p2.rostoVestido}, moedas {p2.moedas}");
+        if (p2.roupaVestida != "camiseta_laranja" || p2.calcaVestida != "calca_jeans" || p2.cabeloVestido != "cabelo_loiro" || p2.acessorioVestido != "coroa" || p2.rostoVestido != "oculos") Nota("o perfil não guardou tudo que estava vestido");
+        yield return FotoDoJogador("jogador_vestido_depois_de_recarregar");
+    }
+
+    static Button BotaoDoItem(string id) => GameObject.Find("Item_" + id)?.transform.Find("Botao")?.GetComponent<Button>();
+    static string Recado() => UnityEngine.Object.FindAnyObjectByType<LojaDoHub>()?.mensagem?.text ?? "";
+
+    // Foto de perto do personagem da criança, de frente.
+    static IEnumerator FotoDoJogador(string nome)
+    {
+        var j = GameObject.Find("Player");
+        if (j == null) yield break;
+        var go = new GameObject("Camera_Da_Foto");
+        var cam = go.AddComponent<Camera>();
+        cam.fieldOfView = 30;
+        Vector3 alvo = j.transform.position + Vector3.up * 1f;
+        go.transform.position = alvo + j.transform.forward * 3.2f + Vector3.up * .3f + j.transform.right * .6f;
+        go.transform.LookAt(alvo);
+        var rt = new RenderTexture(1200, 1200, 24);
+        cam.targetTexture = rt; cam.Render();
+        RenderTexture.active = rt;
+        var tex = new Texture2D(1200, 1200, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, 1200, 1200), 0, 0); tex.Apply();
+        RenderTexture.active = null; cam.targetTexture = null;
+        File.WriteAllBytes(Path.Combine(PastaDasFotos, $"{++fotos:000}_{nome}.png"), tex.EncodeToPNG());
+        UnityEngine.Object.Destroy(go); UnityEngine.Object.Destroy(rt);
+        yield return 0f;
     }
 
     static IEnumerator Sair()

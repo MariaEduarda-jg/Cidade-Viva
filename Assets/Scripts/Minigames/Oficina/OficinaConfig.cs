@@ -83,6 +83,7 @@ public class OficinaConfig : ScriptableObject
     public AudioClip somDeDica;
     public AudioClip somDeMotorLigando;
     public AudioClip somDeCampainha;
+    public AudioClip somDeSirene;
     public AudioClip somDeMoeda;
     public AudioClip somDeEngate;
 

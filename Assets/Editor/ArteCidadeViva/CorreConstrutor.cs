@@ -380,10 +380,10 @@ namespace CidadeViva.EditorArte
                 config.tipos = new List<TipoDeObstaculo>
                 {
                     T("buraco", "", true, false, .55f, 1f, "Buraco! Pule para não cair."),
-                    T("cones", "", false, false, .4f, 1f, "Cones: tem obra. Desvie!"),
+                    T("cones", "", true, false, .4f, 1f, "Cones: tem obra. Pule ou desvie!"),
                     T("poca", "pocas", true, false, .6f, 1f, "Poça escorrega! Pule ou desvie."),
                     T("carro", "carros", false, false, 1.9f, .8f, "Carro parado! Passe pelo lado."),
-                    T("barreira", "barreiras", false, false, .45f, .7f, "Barreira: rua em obra. Desvie!"),
+                    T("barreira", "barreiras", true, false, .45f, .7f, "Barreira: rua em obra. Pule ou desvie!"),
                     T("galho", "galhos", false, true, .4f, 1.1f, "Galho baixo! Deslize por baixo."),
                     T(CorreConfig.IdCarroEmMovimento, CorrePista.RegraCarrosEmMovimento, false, false, 1.9f, 1f, "Carro vindo! Saia da frente."),
                 };

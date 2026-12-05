@@ -107,6 +107,36 @@ public class LojaDoHub : MonoBehaviour
             c.transform.Find("Botao").GetComponent<Button>().onClick.AddListener(() => Tocar(id));
             cartoes[id] = c;
         }
+        ArrumarEmMaisColunas();
+    }
+
+    // A grade da cena cabe 8 cartões (4 x 2). Com mais itens (loja maior, 2026-12-04) os cartões ficam
+    // menores, 6 por linha, sem mudar nada da cena: a grade automática é desligada e cada cartão é
+    // posto e reduzido aqui (o cartão continua com o tamanho de sempre por dentro).
+    private void ArrumarEmMaisColunas()
+    {
+        int n = cartoes.Count;
+        if (n <= 8) return;
+        var layout = grade.GetComponent<GridLayoutGroup>();
+        Vector2 celula = layout != null ? layout.cellSize : new Vector2(350, 345);
+        if (layout != null) layout.enabled = false;
+        RectTransform area = (RectTransform)grade;
+        int colunas = n <= 12 ? 4 : 6;
+        int linhas = Mathf.CeilToInt(n / (float)colunas);
+        float largura = area.rect.width / colunas, altura = area.rect.height / linhas;
+        float escala = Mathf.Min((largura - 12f) / celula.x, (altura - 12f) / celula.y, 1f);
+        int i = 0;
+        foreach (GameObject c in cartoes.Values)
+        {
+            var rt = (RectTransform)c.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
+            rt.pivot = new Vector2(.5f, .5f);
+            rt.sizeDelta = celula;
+            rt.localScale = Vector3.one * escala;
+            int col = i % colunas, lin = i / colunas;
+            rt.anchoredPosition = new Vector2(largura * (col + .5f), -altura * (lin + .5f));
+            i++;
+        }
     }
 
     public void Atualizar()

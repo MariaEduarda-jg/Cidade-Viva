@@ -572,6 +572,7 @@ namespace CidadeViva.EditorArte
             config.somDeDica = TravessiaConstrutor.Som("Interface/question_001.ogg");
             config.somDeMotorLigando = AssetDatabase.LoadAssetAtPath<AudioClip>(CaminhoDoMotor);
             config.somDeCampainha = TravessiaConstrutor.Som("Efeitos/campainha_bicicleta.wav");
+            config.somDeSirene = TravessiaConstrutor.Som("Efeitos/sirene.wav");
             config.somDeMoeda = TravessiaConstrutor.Som("Efeitos/moeda.wav");
             config.somDeEngate = TravessiaConstrutor.Som("Efeitos/impactMetal_light_002.ogg");
             EditorUtility.SetDirty(config);

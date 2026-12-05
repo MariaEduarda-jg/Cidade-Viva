@@ -21,19 +21,41 @@ namespace CidadeViva.EditorArte
 
         struct Def
         {
-            public string id, nome, cor; public TipoDeItemDaLoja tipo; public int preco; public Vector3 naCabeca;
+            public string id, nome, cor, osso; public TipoDeItemDaLoja tipo; public int preco; public Vector3 naCabeca;
         }
 
+        public const int IndiceDaCalca = 2;
+
+        // Onde fica cada acessório, a partir do osso (cabeça ou tronco), medido com o cabelo novo.
+        public static readonly Vector3 PosBone = new Vector3(0, .41f, -.03f), PosChapeu = new Vector3(0, .5f, -.02f),
+            PosOculos = new Vector3(0, .19f, .255f), PosLaco = new Vector3(.15f, .47f, .02f), PosFone = new Vector3(0, .2f, -.03f),
+            PosMochila = new Vector3(0, .05f, -.2f), PosCoroa = new Vector3(0, .47f, -.02f);
+
+        // Loja maior (2026-12-04): 17 itens, 1.210 moedas no total. Uma passada pela campanha dá ~800 moedas
+        // (31 níveis, 10 por estrela nova, +30 por etapa); com 3 estrelas em todos os níveis da campanha, 1.080;
+        // com os extras (Travessia e Corre) também, 1.380. Ou seja: pra ter tudo, é preciso voltar e buscar 3 estrelas.
         static readonly Def[] Itens =
         {
-            new Def { id = "camiseta_vermelha", nome = "Camiseta vermelha", tipo = TipoDeItemDaLoja.Roupa, preco = 20, cor = "Vermelho" },
-            new Def { id = "camiseta_amarela", nome = "Camiseta amarela", tipo = TipoDeItemDaLoja.Roupa, preco = 20, cor = "Mostarda" },
-            new Def { id = "camiseta_azul", nome = "Camiseta azul", tipo = TipoDeItemDaLoja.Roupa, preco = 30, cor = "Petroleo_Claro" },
-            new Def { id = "camiseta_rosa", nome = "Camiseta rosa", tipo = TipoDeItemDaLoja.Roupa, preco = 30, cor = "Rosa" },
-            new Def { id = "bone", nome = "Boné", tipo = TipoDeItemDaLoja.Acessorio, preco = 40, naCabeca = new Vector3(0, .37f, -.02f) },
-            new Def { id = "oculos", nome = "Óculos escuros", tipo = TipoDeItemDaLoja.Rosto, preco = 50, naCabeca = new Vector3(0, .19f, .255f) },
-            new Def { id = "chapeu_de_festa", nome = "Chapéu de festa", tipo = TipoDeItemDaLoja.Acessorio, preco = 60, naCabeca = new Vector3(0, .53f, -.02f) },
+            new Def { id = "camiseta_vermelha", nome = "Camiseta vermelha", tipo = TipoDeItemDaLoja.Roupa, preco = 50, cor = "Vermelho" },
+            new Def { id = "camiseta_amarela", nome = "Camiseta amarela", tipo = TipoDeItemDaLoja.Roupa, preco = 50, cor = "Mostarda" },
+            new Def { id = "camiseta_azul", nome = "Camiseta azul", tipo = TipoDeItemDaLoja.Roupa, preco = 50, cor = "Petroleo_Claro" },
+            new Def { id = "camiseta_rosa", nome = "Camiseta rosa", tipo = TipoDeItemDaLoja.Roupa, preco = 50, cor = "Rosa" },
+            new Def { id = "camiseta_laranja", nome = "Camiseta laranja", tipo = TipoDeItemDaLoja.Roupa, preco = 60, cor = "Laranja" },
+            new Def { id = "calca_jeans", nome = "Calça jeans", tipo = TipoDeItemDaLoja.Calca, preco = 50, cor = "Azul" },
+            new Def { id = "calca_preta", nome = "Calça preta", tipo = TipoDeItemDaLoja.Calca, preco = 50, cor = "Grafite" },
+            new Def { id = "cabelo_castanho", nome = "Cabelo castanho", tipo = TipoDeItemDaLoja.Cabelo, preco = 50, cor = "Marrom" },
+            new Def { id = "cabelo_loiro", nome = "Cabelo loiro", tipo = TipoDeItemDaLoja.Cabelo, preco = 50, cor = "Mostarda" },
+            new Def { id = "cabelo_azul", nome = "Cabelo azul", tipo = TipoDeItemDaLoja.Cabelo, preco = 80, cor = "Azul" },
+            new Def { id = "bone", nome = "Boné", tipo = TipoDeItemDaLoja.Acessorio, preco = 50, naCabeca = PosBone },
+            new Def { id = "laco", nome = "Laço", tipo = TipoDeItemDaLoja.Acessorio, preco = 50, naCabeca = PosLaco },
+            new Def { id = "chapeu_de_festa", nome = "Chapéu de festa", tipo = TipoDeItemDaLoja.Acessorio, preco = 60, naCabeca = PosChapeu },
+            new Def { id = "oculos", nome = "Óculos escuros", tipo = TipoDeItemDaLoja.Rosto, preco = 60, naCabeca = PosOculos },
+            new Def { id = "fone", nome = "Fone de ouvido", tipo = TipoDeItemDaLoja.Acessorio, preco = 70, naCabeca = PosFone },
+            new Def { id = "mochila", nome = "Mochila", tipo = TipoDeItemDaLoja.Acessorio, preco = 80, naCabeca = PosMochila, osso = "Torso" },
+            new Def { id = "coroa", nome = "Coroa de festa", tipo = TipoDeItemDaLoja.Acessorio, preco = 300, naCabeca = PosCoroa },
         };
+
+
 
         [MenuItem("Cidade Viva/Hub/Reconstruir os itens da loja")]
         public static CatalogoDaLoja Gerar()
@@ -44,9 +66,10 @@ namespace CidadeViva.EditorArte
             {
                 ["bone"] = Acessorio("Bone", r =>
                 {
-                    F.M(r, "Copa", "Semiesfera", "Vermelho", F.V(0, 0, 0), F.V(.56f, .46f, .58f));
-                    F.Cubo(r, "Aba", "Vermelho", F.V(0, .02f, .34f), F.V(.42f, .03f, .22f));
-                    F.Esfera(r, "Botao", "Branco", F.V(0, .23f, 0), F.V(.05f, .035f, .05f));
+                    // Copa maior desde o cabelo novo (2026-12-04), pra cobrir o cabelo.
+                    F.M(r, "Copa", "Semiesfera", "Vermelho", F.V(0, 0, 0), F.V(.68f, .52f, .72f));
+                    F.Cubo(r, "Aba", "Vermelho", F.V(0, .02f, .42f), F.V(.48f, .03f, .24f));
+                    F.Esfera(r, "Botao", "Branco", F.V(0, .26f, 0), F.V(.05f, .035f, .05f));
                 }),
                 ["oculos"] = Acessorio("Oculos", r =>
                 {
@@ -60,6 +83,48 @@ namespace CidadeViva.EditorArte
                         F.Cubo(r, "Haste", "Grafite", F.V(x, .02f, -.13f), F.V(.015f, .02f, .26f));
                     foreach (float x in new[] { -.205f, .205f })
                         F.Cubo(r, "Canto", "Grafite", F.V(x, .02f, 0), F.V(.07f, .02f, .02f));
+                }),
+                ["laco"] = Acessorio("Laco", r =>
+                {
+                    F.Esfera(r, "No", "Vermelho", F.V(0, 0, 0), F.V(.11f, .11f, .1f));
+                    F.Esfera(r, "Lado_E", "Rosa", F.V(-.14f, .02f, 0), F.V(.24f, .17f, .08f), F.V(0, 0, -18));
+                    F.Esfera(r, "Lado_D", "Rosa", F.V(.14f, .02f, 0), F.V(.24f, .17f, .08f), F.V(0, 0, 18));
+                }),
+                ["fone"] = Acessorio("Fone", r =>
+                {
+                    // Arco mais alto que largo, pra passar por cima do cabelo novo.
+                    const int partes = 15; const float raio = .3f, altura = .44f;
+                    for (int i = 0; i < partes; i++)
+                    {
+                        float a = Mathf.PI * i / (partes - 1);
+                        float giro = Mathf.Atan2(Mathf.Cos(a) * altura, -Mathf.Sin(a) * raio) * Mathf.Rad2Deg;
+                        F.Cubo(r, "Arco", "Grafite", F.V(Mathf.Cos(a) * raio, Mathf.Sin(a) * altura, 0), F.V(.09f, .04f, .08f), F.V(0, 0, giro));
+                    }
+                    foreach (float x in new[] { -raio, raio })
+                    {
+                        F.Cilindro(r, "Concha", "Azul", F.V(x, -.02f, 0), F.V(.17f, .035f, .17f), F.V(0, 0, 90));
+                        F.Cilindro(r, "Almofada", "Grafite", F.V(x * .93f, -.02f, 0), F.V(.15f, .02f, .15f), F.V(0, 0, 90));
+                    }
+                }),
+                ["mochila"] = Acessorio("Mochila", r =>
+                {
+                    F.Cubo(r, "Corpo", "Laranja", F.V(0, 0, 0), F.V(.36f, .4f, .16f));
+                    F.Esfera(r, "Tampa", "Laranja", F.V(0, .19f, 0), F.V(.36f, .1f, .16f));
+                    F.Cubo(r, "Bolso", "Mostarda", F.V(0, -.07f, -.09f), F.V(.26f, .16f, .05f));
+                    foreach (float x in new[] { -.11f, .11f })
+                        F.Cubo(r, "Alca", "Grafite", F.V(x, .2f, .12f), F.V(.05f, .025f, .22f));
+                }),
+                ["coroa"] = Acessorio("Coroa", r =>
+                {
+                    F.Cilindro(r, "Aro", "Mostarda", F.V(0, 0, 0), F.V(.46f, .05f, .46f));
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float a = i * Mathf.PI * 2 / 8;
+                        F.M(r, "Ponta", "Cone", "Mostarda", F.V(Mathf.Sin(a) * .2f, .1f, Mathf.Cos(a) * .2f), F.V(.09f, .12f, .09f));
+                    }
+                    F.Esfera(r, "Joia", "Vermelho", F.V(0, .01f, .23f), F.V(.06f, .06f, .03f));
+                    F.Esfera(r, "Joia", "Azul", F.V(-.13f, .01f, .19f), F.V(.045f, .045f, .03f));
+                    F.Esfera(r, "Joia", "Azul", F.V(.13f, .01f, .19f), F.V(.045f, .045f, .03f));
                 }),
                 ["chapeu_de_festa"] = Acessorio("Chapeu_De_Festa", r =>
                 {
@@ -78,8 +143,8 @@ namespace CidadeViva.EditorArte
             catalogo.moedasPorEstrela = 10;
             catalogo.itens = Itens.Select(d => new ItemDaLoja
             {
-                id = d.id, nome = d.nome, tipo = d.tipo, preco = d.preco, posicaoNaCabeca = d.naCabeca,
-                corDaRoupa = d.tipo == TipoDeItemDaLoja.Roupa ? ArtePaleta.Mat(d.cor) : null,
+                id = d.id, nome = d.nome, tipo = d.tipo, preco = d.preco, posicaoNaCabeca = d.naCabeca, osso = d.osso ?? "",
+                corDaRoupa = d.cor != null ? ArtePaleta.Mat(d.cor) : null,
                 acessorio = acessorios.TryGetValue(d.id, out var go) ? go : null,
             }).ToList();
             foreach (var item in catalogo.itens) item.icone = Icone(item);
@@ -107,27 +172,34 @@ namespace CidadeViva.EditorArte
                 ? animator.runtimeAnimatorController.animationClips.FirstOrDefault(c => c.name.ToLower().Contains("idle")) : null;
             if (parado != null) parado.SampleAnimation(animator.gameObject, 0f);
             var corpo = go.GetComponentInChildren<SkinnedMeshRenderer>();
+            var cabeca = go.GetComponentsInChildren<Transform>().First(t => t.name == "Head");
             if (item.corDaRoupa != null)
             {
                 var mats = corpo.sharedMaterials;
-                mats[IndiceDaCamiseta] = item.corDaRoupa;
+                if (item.tipo == TipoDeItemDaLoja.Roupa) mats[IndiceDaCamiseta] = item.corDaRoupa;
+                if (item.tipo == TipoDeItemDaLoja.Calca) mats[IndiceDaCalca] = item.corDaRoupa;
                 corpo.sharedMaterials = mats;
+                var cabelo = cabeca.Find("Cabelo");
+                if (item.tipo == TipoDeItemDaLoja.Cabelo && cabelo != null) cabelo.GetComponent<Renderer>().sharedMaterial = item.corDaRoupa;
             }
-            var cabeca = go.GetComponentsInChildren<Transform>().First(t => t.name == "Head");
+            bool nasCostas = !string.IsNullOrEmpty(item.osso) && item.osso != "Head";
             if (item.acessorio != null)
             {
+                var osso = nasCostas ? go.GetComponentsInChildren<Transform>().First(t => t.name == item.osso) : cabeca;
                 var a = (GameObject)PrefabUtility.InstantiatePrefab(item.acessorio);
-                a.transform.SetPositionAndRotation(cabeca.position + go.transform.rotation * item.posicaoNaCabeca, go.transform.rotation);
-                a.transform.SetParent(cabeca, true);
+                a.transform.SetPositionAndRotation(osso.position + go.transform.rotation * item.posicaoNaCabeca, go.transform.rotation);
+                a.transform.SetParent(osso, true);
             }
 
             var cam = new GameObject("Camera_Do_Icone").AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = ArtePaleta.Cor("Mostarda_Clara");
             cam.fieldOfView = 28f;
-            bool roupa = item.tipo == TipoDeItemDaLoja.Roupa;
-            Vector3 alvo = go.transform.position + new Vector3(0, roupa ? .95f : 1.32f, .05f);
-            cam.transform.position = alvo + new Vector3(.55f, .2f, roupa ? 2.6f : 1.9f);
+            bool roupa = item.tipo == TipoDeItemDaLoja.Roupa, calca = item.tipo == TipoDeItemDaLoja.Calca;
+            bool cabeca2 = item.tipo == TipoDeItemDaLoja.Acessorio && !nasCostas;
+            Vector3 alvo = go.transform.position + new Vector3(0, calca ? .75f : roupa || nasCostas ? .95f : cabeca2 ? 1.42f : 1.32f, .05f);
+            cam.transform.position = alvo + new Vector3(.55f, .2f, calca ? 2.9f : roupa || nasCostas ? 2.6f : cabeca2 ? 2.3f : 1.9f);
+            if (nasCostas) cam.transform.position = alvo + new Vector3(-.9f, .3f, -2.4f);
             cam.transform.LookAt(alvo);
             var luz = new GameObject("Luz_Do_Icone").AddComponent<Light>();
             luz.type = LightType.Directional;

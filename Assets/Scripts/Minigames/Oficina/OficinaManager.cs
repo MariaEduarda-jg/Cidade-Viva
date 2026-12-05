@@ -793,6 +793,7 @@ public class OficinaManager : MinigameBase
 
         bool temMotor = Receita.ItemQueAceita(TipoDePeca.Motor) != null || Receita.ItemQueAceita(TipoDePeca.MotorEletrico) != null;
         Tocar(temMotor ? config.somDeMotorLigando : config.somDeCampainha);
+        LigarSirene();
         hud.Recado(pista.EmTrilhos ? config.recadoDoTesteNosTrilhos : config.recadoDoTeste);
         MostrarDicaDaFrente();
     }
@@ -834,8 +835,41 @@ public class OficinaManager : MinigameBase
         Soltar(estrelinhas, onde + Vector3.up * 0.6f);
     }
 
+    // Ambulância (e viatura e caminhão de bombeiro) andam na pista com a sirene tocando baixinho
+    // (2026-12-04, pedido da usuária). Some quando o teste acaba.
+    private static readonly string[] ComSirene = { "ambulancia", "viatura", "caminhao_de_bombeiro" };
+    private AudioSource sirene;
+
+    private void LigarSirene()
+    {
+        if (System.Array.IndexOf(ComSirene, Receita.idDoVerbete) < 0) return;
+        AudioClip clipe = config.somDeSirene != null ? config.somDeSirene : Resources.Load<AudioClip>("sirene");
+        if (clipe == null) return;
+        if (sirene == null)
+        {
+            sirene = gameObject.AddComponent<AudioSource>();
+            sirene.playOnAwake = false;
+            sirene.loop = true;
+            sirene.spatialBlend = 0f;
+        }
+        sirene.clip = clipe;
+        sirene.volume = 0.35f;
+        sirene.Play();
+    }
+
+    private void DesligarSirene()
+    {
+        if (sirene != null) sirene.Stop();
+    }
+
+    private void OnDisable()
+    {
+        DesligarSirene();
+    }
+
     private void AoTerminarOTeste()
     {
+        DesligarSirene();
         EtapaAtual = Etapa.Apresentando;
         hud.Recado(config.recadoDoFimDoTeste);
         Soltar(confete, Chassi.transform.position + Vector3.up);

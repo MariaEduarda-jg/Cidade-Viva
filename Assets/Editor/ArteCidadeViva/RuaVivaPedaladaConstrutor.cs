@@ -712,6 +712,7 @@ namespace CidadeViva.EditorArte
         public static readonly string[] NaoVemDasDefinicoes =
 
         {
+                         "A BICICLETA NÃO ENTRA NA FILA DO ENGARRAFAMENTO: na faixa dos carros parados não dá pra entrar (recado \"Os carros estão parados aí! Siga pela ciclofaixa.\"). Regra do jogo, pra ninguém atravessar os carros.",
                          "OS ROTEIROS DEPOIS DA ENCHENTE: 1 passeio no parque que reabriu com ciclovia nova; 2 ir até a padaria pela rua; 3 atravessar o parque e a avenida até a festa da reconstrução. Lugares, textos e recados são do jogo.",
                          "Boné e chapéu de festa como coisas erradas pra cabeça: a definição só diz que o capacete é equipamento de segurança; dizer que o boné \"não é capacete\" é do jogo. O capacete de primeira vale estrela nos níveis 1 e 2.",
                          "Onde não há ciclofaixa, a bicicleta vai na faixa dos carros da direita (\"pedale na rua, perto da calçada\"). A definição só diz \"quando disponíveis\"; ir mais pra direita é regra de trânsito, não do glossário. A faixa da esquerda também não perde estrela.",

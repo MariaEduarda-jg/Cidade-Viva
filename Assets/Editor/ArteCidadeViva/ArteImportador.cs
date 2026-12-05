@@ -749,6 +749,8 @@ namespace CidadeViva.EditorArte
 
                 PrefabUtility.SaveAsPrefabAsset(raiz, item.CaminhoPrefab);
                 Object.DestroyImmediate(raiz);
+                // O personagem da criança tem o cabelo do Médico (2026-12-04).
+                if (item.CaminhoPrefab == PersonagensConstrutor.PrefabDoJogador) PersonagensConstrutor.CabeloDoJogador();
             }
             if (kits.Length == 0 || System.Array.IndexOf(kits, "Lama") >= 0) GerarChaoDeLama();
             AssetDatabase.SaveAssets();

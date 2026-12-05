@@ -345,6 +345,8 @@ public class PedaladaManager : MinigameBase
         MudarDeFaixa(lado);
     }
 
+    [TextArea] public string recadoDaFila = "Os carros estão parados aí! Siga pela ciclofaixa.";
+
     public bool MudarDeFaixa(int lado)
     {
         if (EtapaAtual != Etapa.Pedalando || Pausado || parado > 0f)
@@ -363,6 +365,14 @@ public class PedaladaManager : MinigameBase
         {
             StartCoroutine(Balancar(visualDoCiclista));
             Dizer(config.recadoDoCanteiro);
+            return false;
+        }
+        // Fila do engarrafamento: os carros estão parados nessa faixa, a bicicleta não entra no meio deles
+        // (2026-12-04, pedido da usuária: ela atravessava os carros).
+        if (EmEngarrafamento(S + 2f, nova, 4f) || EmEngarrafamento(S, nova, 4f))
+        {
+            StartCoroutine(Balancar(visualDoCiclista));
+            Dizer(recadoDaFila);
             return false;
         }
         Faixa = nova;

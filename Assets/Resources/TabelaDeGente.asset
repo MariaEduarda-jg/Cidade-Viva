@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cadc14642e577bc4c873736c38162d13, type: 3}
+  m_Name: TabelaDeGente
+  m_EditorClassIdentifier: Assembly-CSharp::TabelaDeGente
+  modelos:
+  - nome: Pedestre_Mulher
+    malha: {fileID: 2959467708922500008, guid: df725472dbdeaf443aa5753ce4b44c32, type: 3}
+    pele: 1
+    camisa: 0
+    calca: 2
+    cabelo: 5
+    idoso: 0
+  - nome: Trabalhador
+    malha: {fileID: 2959467708922500008, guid: b268ab0012fc36842af7e5c525953bbe, type: 3}
+    pele: 1
+    camisa: 3
+    calca: 2
+    cabelo: -1
+    idoso: 0
+  - nome: Trabalhadora
+    malha: {fileID: 2959467708922500008, guid: a46740eb40a618643b692a04d2e894ed, type: 3}
+    pele: 1
+    camisa: 3
+    calca: 2
+    cabelo: 6
+    idoso: 0
+  - nome: Medico
+    malha: {fileID: 2959467708922500008, guid: a281ccc85efe9df458c7def5e9ac2603, type: 3}
+    pele: 1
+    camisa: 4
+    calca: 3
+    cabelo: 5
+    idoso: 0
+  - nome: Medica
+    malha: {fileID: 2959467708922500008, guid: 290df242191db5048a5595fdc4f71a8b, type: 3}
+    pele: 1
+    camisa: 4
+    calca: 3
+    cabelo: 5
+    idoso: 0
+  - nome: Idoso
+    malha: {fileID: 2959467708922500008, guid: 00ad15357c6bc6f44bc6c41d8ff918a2, type: 3}
+    pele: 3
+    camisa: 0
+    calca: 2
+    cabelo: 6
+    idoso: 1
+  - nome: Idosa
+    malha: {fileID: 2959467708922500008, guid: e0f8fa2d559631a4cbedc1534d6e2551, type: 3}
+    pele: 3
+    camisa: 0
+    calca: 2
+    cabelo: 7
+    idoso: 1
+  peles:
+  - {fileID: 2100000, guid: 45553390eae0afb42928fc2bd249ae8b, type: 2}
+  - {fileID: 2100000, guid: 6bcd3027b0d85ad46834f09c011cf631, type: 2}
+  - {fileID: 2100000, guid: e57a6c21f85d70e4a94856bcfadeeeae, type: 2}
+  camisas:
+  - {fileID: 2100000, guid: 9aa321327e8d45c49936cb6417ac2cd8, type: 2}
+  - {fileID: 2100000, guid: f264aa50010132943b735d6340e7227f, type: 2}
+  - {fileID: 2100000, guid: 4b853a5b9a4d67346809cdf92cb0abba, type: 2}
+  - {fileID: 2100000, guid: 7d8c1dfd4737d0146b01d62a99783f98, type: 2}
+  - {fileID: 2100000, guid: 59d468a70a88aab4e8a11d7445d297fe, type: 2}
+  - {fileID: 2100000, guid: aff6f28b4e55cbc42989c02e04944021, type: 2}
+  - {fileID: 2100000, guid: dffef8bade294b5489248afa7360408c, type: 2}
+  - {fileID: 2100000, guid: 8d5da936a5d00884a9232a4f71679ae7, type: 2}
+  - {fileID: 2100000, guid: 2dbb456e5d4179c40a16e5259ad7f7a2, type: 2}
+  - {fileID: 2100000, guid: 1e890c00779d7c44181d6c712d66880c, type: 2}
+  - {fileID: 2100000, guid: 71f19d5ee8a0b884e8ff28c9b1056324, type: 2}
+  - {fileID: 2100000, guid: 029a9beeb9af5eb499375eb419525b2d, type: 2}
+  - {fileID: 2100000, guid: 7f50fa736bc4f1f428dffcb16abbb204, type: 2}
+  calcas:
+  - {fileID: 2100000, guid: d47164b27beb1564db047f3aebd18e8d, type: 2}
+  - {fileID: 2100000, guid: 4dec52a6f26083943885fac98b20ad6d, type: 2}
+  - {fileID: 2100000, guid: 8a729d6f165ce394983fc019858014d6, type: 2}
+  - {fileID: 2100000, guid: 4b853a5b9a4d67346809cdf92cb0abba, type: 2}
+  - {fileID: 2100000, guid: d8fe6450cabecc74b8a16c0db8725ce0, type: 2}
+  - {fileID: 2100000, guid: b2048aa15397b0c47b8c352f2e3cb783, type: 2}
+  - {fileID: 2100000, guid: 9fc5b75228230e348930df3897480cfc, type: 2}
+  - {fileID: 2100000, guid: 1c06653db98109e48aa33977114ad24b, type: 2}
+  - {fileID: 2100000, guid: f2bb4794eea347c40bb3d39ff5c769aa, type: 2}
+  cabelos:
+  - {fileID: 2100000, guid: f805712905f50eb46b60bfd04117033d, type: 2}
+  - {fileID: 2100000, guid: 1c06653db98109e48aa33977114ad24b, type: 2}
+  - {fileID: 2100000, guid: d8fe6450cabecc74b8a16c0db8725ce0, type: 2}
+  - {fileID: 2100000, guid: f264aa50010132943b735d6340e7227f, type: 2}
+  - {fileID: 2100000, guid: 6a514340792f6de46bd9323adbadfc5a, type: 2}
+  cabelosGrisalhos:
+  - {fileID: 2100000, guid: 7f50fa736bc4f1f428dffcb16abbb204, type: 2}
+  - {fileID: 2100000, guid: 8d5da936a5d00884a9232a4f71679ae7, type: 2}
+  - {fileID: 2100000, guid: f980ae6db6e692441b6fe69c260a4cf8, type: 2}

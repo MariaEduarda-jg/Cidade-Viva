@@ -7,6 +7,8 @@ public enum TipoDeItemDaLoja
     Roupa,      // troca a cor da camiseta
     Acessorio,  // algo no alto da cabeça (boné, chapéu)
     Rosto,      // algo no rosto (óculos): dá pra usar junto com um acessório da cabeça (2026-12-04)
+    Calca,      // troca a cor da calça (2026-12-04, loja maior)
+    Cabelo,     // troca a cor do cabelo (2026-12-04, loja maior)
 }
 
 [Serializable]
@@ -16,12 +18,14 @@ public class ItemDaLoja
     public string nome;
     public TipoDeItemDaLoja tipo;
     public int preco = 20;
-    [Tooltip("Roupa: o material da camiseta.")]
+    [Tooltip("Roupa, Calca e Cabelo: o material (a cor).")]
     public Material corDaRoupa;
     [Tooltip("Acessório: o prefab (formas da paleta).")]
     public GameObject acessorio;
     [Tooltip("Acessório: onde fica, a partir do osso da cabeça, no espaço do personagem (x = direita, y = cima, z = frente).")]
     public Vector3 posicaoNaCabeca;
+    [Tooltip("Acessório: o osso onde fica preso (vazio = Head). A mochila vai no Torso.")]
+    public string osso = "";
     public Sprite icone;
 }
 
@@ -72,7 +76,8 @@ public static class Loja
     public static bool Vestido(string id)
     {
         Perfil p = Perfis.Ativo;
-        return !string.IsNullOrEmpty(id) && (p.roupaVestida == id || p.acessorioVestido == id || p.rostoVestido == id);
+        return !string.IsNullOrEmpty(id) && (p.roupaVestida == id || p.acessorioVestido == id || p.rostoVestido == id
+            || p.calcaVestida == id || p.cabeloVestido == id);
     }
 
     public static Resultado Comprar(string id)
@@ -97,6 +102,8 @@ public static class Loja
         Perfil p = Perfis.Ativo;
         if (item.tipo == TipoDeItemDaLoja.Roupa) p.roupaVestida = p.roupaVestida == id ? "" : id;
         else if (item.tipo == TipoDeItemDaLoja.Rosto) p.rostoVestido = p.rostoVestido == id ? "" : id;
+        else if (item.tipo == TipoDeItemDaLoja.Calca) p.calcaVestida = p.calcaVestida == id ? "" : id;
+        else if (item.tipo == TipoDeItemDaLoja.Cabelo) p.cabeloVestido = p.cabeloVestido == id ? "" : id;
         else p.acessorioVestido = p.acessorioVestido == id ? "" : id;
         Salvar();
         return true;
@@ -118,6 +125,8 @@ public static class Loja
             return item;
         }
     }
+    public static ItemDaLoja CalcaVestida => Catalogo != null ? Catalogo.Buscar(Perfis.Ativo.calcaVestida) : null;
+    public static ItemDaLoja CabeloVestido => Catalogo != null ? Catalogo.Buscar(Perfis.Ativo.cabeloVestido) : null;
     public static ItemDaLoja RostoVestido => Catalogo != null ? Catalogo.Buscar(Perfis.Ativo.rostoVestido) : null;
 
     private static void Salvar()

@@ -18,12 +18,12 @@ MonoBehaviour:
   falas:
   - "As bicicletas tamb\xE9m precisam de um caminho no Eixo."
   - Vamos planejar mais ruas? Entre nas Obras!
-  agradecimento: "Ficou \xF3timo! J\xE1 tem caminho de bicicleta pintado no canteiro do Eixo."
+  agradecimento: "Ficou \xF3timo! J\xE1 tem ciclofaixa pintada na pista do Eixo, na frente da tenda."
   cena: Minigame_Obras
   modo: 1
   nomeDaArea: Planejar a rua
   nivel: 3
   areaDoHub: Area_ObrasDaCidade
-  conserto: No canteiro do Eixo, o entulho some e aparece um caminho de bicicleta pintado de vermelho, com placa.
-  reconstruido: Caminho de bicicleta no canteiro do Eixo
+  conserto: Na beira da pista norte do Eixo, na frente da tenda, aparece uma ciclofaixa vermelha, ao lado dos carros, com placas.
+  reconstruido: Ciclofaixa na pista do Eixo
   ligaOTransito: 0

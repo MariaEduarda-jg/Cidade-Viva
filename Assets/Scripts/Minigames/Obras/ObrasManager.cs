@@ -562,6 +562,12 @@ public class ObrasManager : MinigameBase
             {
                 yield return Mover(lote, new[] { proximoDaFila.raiz.TransformPoint(0f, 0f, config.zDaEspera) });
             }
+            else if (lote.obra.vagas.Length == 0 && TemLoteDepois(lote))
+            {
+                // Quem passou vai embora: a chegada de um lote é o começo do lote seguinte, e quem ficava
+                // parado ali atrapalhava (2026-12-04: o táxi do viaduto ficava em cima do caminho da menina).
+                yield return Sumir(lote.quem);
+            }
 
             EtapaAtual = Etapa.Escolhendo;
             int proximo = lotes.FindIndex(l => !l.resolvido && MotivoPraNaoEscolher(lotes.IndexOf(l)) == null);
@@ -717,6 +723,34 @@ public class ObrasManager : MinigameBase
                 return;
             }
         }
+    }
+
+    // Há outro lote logo depois deste (mais à frente no caminho de quem passa)?
+    private bool TemLoteDepois(Lote lote)
+    {
+        foreach (Lote l in lotes)
+        {
+            if (l == lote) continue;
+            Vector3 d = lote.raiz.InverseTransformPoint(l.raiz.position);
+            if (d.z > 0f && d.z < config.comprimentoDoLote * 1.6f && Mathf.Abs(d.x) < config.comprimentoDoLote * 0.6f) return true;
+        }
+        return false;
+    }
+
+    // Encolhe e some, com estrelinhas.
+    private IEnumerator Sumir(Transform quem)
+    {
+        if (quem == null) yield break;
+        Vector3 escala = quem.localScale;
+        Soltar(poeira, quem.position + Vector3.up * 0.5f);
+        const float duracao = 0.45f;
+        for (float t = 0f; t < duracao; t += Time.deltaTime)
+        {
+            quem.localScale = escala * (1f - t / duracao);
+            yield return null;
+        }
+        quem.gameObject.SetActive(false);
+        quem.localScale = escala;
     }
 
     // Três pulinhos de alegria.

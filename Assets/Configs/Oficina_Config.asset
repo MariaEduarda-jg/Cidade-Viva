@@ -75,5 +75,6 @@ MonoBehaviour:
   somDeDica: {fileID: 8300000, guid: c59878a07e356d9469621080e77decf1, type: 3}
   somDeMotorLigando: {fileID: 8300000, guid: 5c274b58157239044aed353b0e4359f8, type: 3}
   somDeCampainha: {fileID: 8300000, guid: aa9c638a0f56b974e8eeb09fbac37286, type: 3}
+  somDeSirene: {fileID: 8300000, guid: 283093c94a61ba947a2c1092f6271d10, type: 3}
   somDeMoeda: {fileID: 8300000, guid: 059aa93cf2d41c843ac9e02e8387796f, type: 3}
   somDeEngate: {fileID: 8300000, guid: ef0039df72879d54997f8cffb0eddbc2, type: 3}

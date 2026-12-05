@@ -183,6 +183,10 @@ public class RuaVivaCarroManager : MinigameBase
 
     private void Start()
     {
+        // A criança fica escondida da câmera do passeio pela camada. Peças acrescentadas ao prefab depois
+        // da cena montada (o cabelo novo, 2026-12-04) não têm a camada: põe de novo aqui.
+        foreach (OcupanteDoCarro o in pessoas)
+            if (o != null && o.id == "voce") o.Camada(camadaDoJogador);
         hud.Balao(null);
         hud.Figurinha(null, null);
         hud.Pedido(null, null, false);

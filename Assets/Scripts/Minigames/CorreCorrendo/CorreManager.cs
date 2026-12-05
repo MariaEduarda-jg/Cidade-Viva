@@ -213,7 +213,9 @@ public class CorreManager : MinigameBase
         {
             return true;
         }
-        return (o.tipo.pulavel && jogador.Altura > 0.35f) || (o.tipo.deslizavel && jogador.Deslizando);
+        // Pulando: vale o pulo inteiro, do começo ao fim (2026-12-04: antes só valia no alto, e a criança
+        // perdia escudo pulando na hora certa).
+        return (o.tipo.pulavel && (jogador.Pulando || jogador.Altura > 0.2f)) || (o.tipo.deslizavel && jogador.Deslizando);
     }
 
     // O motivo do perigo aparece por um instante, nas primeiras vezes que cada tipo de obstáculo chega perto.

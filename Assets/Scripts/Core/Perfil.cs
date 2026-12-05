@@ -28,6 +28,9 @@ public class Perfil
     public string acessorioVestido = "";
     // Óculos (rosto), à parte do boné/chapéu, pra usar os dois juntos (2026-12-04).
     public string rostoVestido = "";
+    // Cor da calça e do cabelo (2026-12-04, loja maior). Vazio = a de sempre.
+    public string calcaVestida = "";
+    public string cabeloVestido = "";
 
     // Campanha "Os 5 dias da reconstrução" (perfil antigo carrega com tudo zerado; Campanha.Preparar migra).
     public ProgressoDaCampanha campanha = new ProgressoDaCampanha();
